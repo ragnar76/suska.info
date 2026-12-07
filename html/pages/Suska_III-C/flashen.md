@@ -253,17 +253,20 @@ Mit `TESTTOS.PRG` lässt sich ein eigenes Image `C:\TESTTOS.IMG` testen. Auf die
 
 - **Lötbrücke SJ9:** Ist sie offen, bekommt der SDC-AVR nur den 4-MHz-Takt des PS/2-Controllers. Ist sie geschlossen, liefert das FPGA den Takt (`SDC_AVR_CLK`, die Firmware ist für 16 MHz ausgelegt). Laut Udo ist eine offene SJ9 ein Indiz dafür, dass auf dem SDC-AVR noch keine Firmware ist. Liefert ein Core diesen Takt nicht korrekt, kann der SDC-AVR den Config-Flash nicht mehr programmieren. Dann SJ9 öffnen (Board vorher vom Strom trennen) oder den Core per ByteBlaster über Active Serial einspielen.
 
-## Config-Schalter (STE-Cores 68k10 / 68k30l)
+## Config-Schalter SW4 (Cores ab Dezember 2021)
+
+Seit Dezember 2021 ist die Belegung für alle STE- und Falcon-Cores gleich. Schalter 1 ist der linke, On = 1.
 
 | Schalter | Funktion |
 |---|---|
-| 1 | nur 68k10-Core: Umschaltung 68000 / 68010 |
-| 3–2 On-On | Monochrom-Monitor |
-| 3–2 On-Off | 50/60-Hz-kompatible Modi |
-| 3–2 Off-On | 72-Hz-kompatible Modi |
-| 3–2 Off-Off | Legacy 320×200×4 |
+| 1–2 | Video: `11` = 72-Hz-Modi, `10` = VGA Farbe, `01` = RGB-Monitor, `00` = Monochrom bzw. VGA mono (mit SM124 wirkungslos) |
+| 3 | 68K10-Core: On = 68000, Off = 68010 (bei anderen Cores reserviert) |
 | 4 | On = 14 MB RAM, Off = 4 MB RAM |
 | 5 | On = ALTRAM (für ALTRAM-fähige Betriebssysteme) |
 | 6 | On = OS bei 0x00E0, Off = OS bei 0x00FC |
+
+Udos Einstellung für VGA, 14 MB und ALTRAM mit EmuTOS: 1 on, 2 off, 3 on, 4 on, 5 on, 6 on.
+
+**Ältere Cores (vor 12/2021)** hatten eine andere Belegung: Schalter 1 = 68000/68010, Schalter 3–2 = Video (On-On Mono, On-Off 50/60 Hz, Off-On 72 Hz, Off-Off Legacy 320×200×4). Wer ältere Anleitungen liest, muss die Schalter 1–3 neu deuten.
 
 TOS 2.06 verträgt sich nicht mit ALTRAM. Am stabilsten läuft ein aktuelles EmuTOS mit ALTRAM und dem 68k10-Core.

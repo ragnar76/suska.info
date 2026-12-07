@@ -33,7 +33,16 @@ Quellcode und Binaries der Firmware liegen im Repository [umatthe/suska-firmware
 
 Die FPGA-Shell liegt am **3-poligen UART-Anschluss**.
 
-Beim **Suska-III-B** teilt sich dieser Anschluss die Leitungen mit der Tastatur. Deshalb muss man den Bootvorgang anhalten, bevor man in der Shell arbeiten kann. Die Version zeigt dann `show info` an.
+Beim **Suska-III-B** teilt sich dieser Anschluss die Leitungen mit der Tastatur. Die Shell läuft deshalb nicht dauerhaft:
+
+1. Terminal anschließen und öffnen, **bevor** man einschaltet.
+2. Board einschalten.
+3. Sobald die Shell dazu auffordert, **schnell eine Taste drücken**. Dann bleibt das Board in der Shell.
+4. Mit `reset` und anschließend `#` startet das Board wieder normal. Am ausgeschalteten Board schaltet `#` es ein.
+
+Beim **III-BF** gibt es dieses Problem nicht. Es hat eigene UARTs und eine permanente Shell.
+
+Ältere B-Firmware bootete nur mit angeschlossener PS/2-Tastatur und -Maus. Udo hatte 2022 eine Firmware, die das behebt.
 
 Zu den Befehlen der Shell:
 - `reset` schaltet das System aus.
@@ -199,11 +208,10 @@ Mit `TESTTOS.PRG` lässt sich ein eigenes Image `C:\TESTTOS.IMG` testen.
 ## Offene Punkte
 
 - Wie der ISP-Anschluss des System-Controllers auf dem III-B/BF beschriftet ist, steht weder in den Mails noch im Repository noch in der Setup-Procedure. Deren einziges Platinenfoto zeigt ein III-C.
-- Wie genau man beim III-B den Bootvorgang anhält, um an die Shell zu kommen, ist ebenfalls nicht dokumentiert.
 
 ## Quellen
 
 - [umatthe/suska4](https://github.com/umatthe/suska4): `Documents/005_firmware-readme.md`, `006_firmware-userguide.md`, `012_shadow_ram.md`
-- Mails von Udo Matthe (2024)
+- Mails von Udo Matthe (2022, 2024)
 - Suska-III-B setup procedure, Rev. 1.0 (Inventronik, 2016): Fuses, `-B 10`
 - Daten-CD Suska-III-B (Januar 2022): `readme.txt`, `userguide.txt`, `tos_suska-iii-b_bf.txt`, Cores 2K21A

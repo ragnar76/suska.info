@@ -18,7 +18,7 @@ Drei Anleitungen in `anleitungen/` (noch nicht in `html/pages/` übernommen):
 
 ## Noch offen
 - III-B/BF: Beschriftung des ISP-Steckers auf dem Board
-- III-B: Wie man den Bootvorgang anhält, um an die FPGA-Shell zu kommen
+- ~~III-B: Bootvorgang anhalten~~ geklärt: beim Einschalten am Terminal schnell eine Taste drücken (Udo, 2022)
 
 ## Widersprüche (an Udo/Wolfgang weitergeben)
 - IV-B: Udo schreibt von zwei µSD-Slots, Bestückungsplan zeigt nur einen
@@ -40,9 +40,15 @@ Das Programm `suska-flasher` liegt nirgends in refs/.
 - BF-HFuse: alte Readme 0x97, Repo 0xD7
 - III-B-Schalter 1–2: CD-Readme 2020 andere Belegung als aktuelle Doku (core-abhängig)
 
+- III-C Config-Schalter 3 (68K10-Core): Core-Listing „On = 68K00“, Udo-Mail „off = 68k00“
+- III-B ALTRAM-Slots: Doku „> 1000“, Quellcode „> 0101“, Udo auch „> 1010“
+- III-C Config-Schalter: Belegung seit Cores 12/2021 neu (Handbuch Rev. 1.4 zeigt alte)
+
 ## Nächste Schritte
 - Erledigt (2026-12-07): Flash-Seiten `html/pages/<Board>/flashen.md` (erzeugt aus `anleitungen/`,
   Quelle bleibt `anleitungen/`), `Dokumentation/avr_flashen.md` und `fpga-shell.md` neu geschrieben,
   `quartus_flashen.md` korrigiert (13.0 für III-Boards, aktuelle Version für IV-B; .sof = JTAG), Tabellen-CSS
-- Offen: Platzhalterseiten `anschluesse`, `hardware`, `tipps` je Board, `Suska_IV-B/übersicht.md`
+- Erledigt: `anschluesse.md` und `tipps.md` je Board, neue Seite `Dokumentation/allgemeine_tipps.md`
+  (Tipps aus den Mails, Auszug: `mails/Suska` → Textextrakt ohne Zitate)
+- Offen: Platzhalterseiten `hardware.md` je Board, `Suska_IV-B/übersicht.md`
 - Lokale Vorschau: `php -S 127.0.0.1:8088 -t html` (auch in `.claude/launch.json`)
