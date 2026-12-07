@@ -15,12 +15,13 @@ Die Suska-IV-B ist ein Falcon-kompatibles Board mit Cyclone-10-FPGA und 64 MB SD
 | USB (2×, beschriftet *Keyboard* und *Mouse*) | USB-Tastatur und -Maus über die Lightning-Treiber auf der mitgelieferten SD-Karte |
 | Line-Out | 3,5-mm-Klinke |
 | SD-Card | Festplatte für den Atari und Dateien für die FPGA-Shell |
+| Config-Schalter 1–10 | durch die Öffnung **sys config** von außen erreichbar, siehe unten |
 
 Die Front- und Rückblende sind aus Kunststoff, damit ein eingebautes Pico W funken kann.
 
 ## Innen
 
-Für alle inneren Anschlüsse muss man das Gehäuse öffnen: Rückwand abnehmen, Rändelmutter an der Klinkenbuchse abschrauben, Platine nach hinten herausziehen.
+Für die inneren Anschlüsse (z. B. zum Flashen) muss man das Gehäuse öffnen: Rückwand abnehmen, Rändelmutter an der Klinkenbuchse abschrauben, Platine nach hinten herausziehen.
 
 | Anschluss | Bemerkung |
 |---|---|
@@ -33,7 +34,6 @@ Für alle inneren Anschlüsse muss man das Gehäuse öffnen: Rückwand abnehmen,
 | PS/2 Option | für die PS/2-Option (Zubehör) |
 | Extension | für das Extension-Board (Zubehör) |
 | Pico WIFI (Micro-USB) | internes WLAN mit einem picoWifi-Modul |
-| Configuration (Schalter 1–10) | siehe unten |
 | Batterie | Knopfzelle Renata 364, Varta 364 oder kompatibel, für die Uhr |
 
 Der USB-Chip (ISP1164) hat einen Root-Hub mit 4 Ports. Drei davon sind herausgeführt: zwei hinten, einer innen für das picoWifi. Mit den originalen Lightning-Treibern funktionieren nur die zwei hinteren Ports, die Treiber auf der mitgelieferten SD-Karte können alle.
@@ -59,6 +59,8 @@ Wie man die Firmware, den Core und das TOS flasht, steht unter [Suska IV-B flash
 Bei älteren Cores sind die Farben vertauscht: Blau ↔ Grün und Gelb ↔ Rot.
 
 ## Config-Schalter (1–10)
+
+Die Schalter sitzen hinter der Öffnung **sys config** im Gehäuse. Zum Umstellen muss man das Gehäuse nicht öffnen, ein kleiner Schraubendreher oder Zahnstocher reicht.
 
 | Schalter | Funktion |
 |---|---|

@@ -22,7 +22,7 @@ Die Dateien gibt es im GitHub-Repository [umatthe/suska4](https://github.com/uma
 
 ### Gehäuse öffnen
 
-Für alle Arbeiten am Flash muss das Gehäuse geöffnet werden:
+Für die Arbeit mit FPGA-Shell, ISP oder USB-Blaster muss das Gehäuse geöffnet werden. Die Config-Schalter (z. B. für den TOS-Slot) sind dagegen von außen durch die Öffnung **sys config** erreichbar.
 
 1. Rückwand abnehmen.
 2. Rändelmutter an der Klinkenbuchse abschrauben.
