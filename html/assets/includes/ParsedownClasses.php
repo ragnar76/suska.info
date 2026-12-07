@@ -52,5 +52,42 @@ class ParsedownClasses extends Parsedown
         
         return $Block;
     }
+
+    /**
+     * Externe Links (http/https auf fremde Hosts) öffnen in einem neuen Tab.
+     * Interne Links wie ?p=... oder #anker bleiben unverändert.
+     */
+    protected function inlineLink($Excerpt)
+    {
+        return $this->markExternalLink(parent::inlineLink($Excerpt));
+    }
+
+    protected function inlineUrl($Excerpt)
+    {
+        return $this->markExternalLink(parent::inlineUrl($Excerpt));
+    }
+
+    protected function inlineUrlTag($Excerpt)
+    {
+        return $this->markExternalLink(parent::inlineUrlTag($Excerpt));
+    }
+
+    private function markExternalLink($Inline)
+    {
+        if (!isset($Inline['element']['attributes']['href'])) {
+            return $Inline;
+        }
+
+        $href = $Inline['element']['attributes']['href'];
+        $host = parse_url($href, PHP_URL_HOST);
+        $own_host = $_SERVER['HTTP_HOST'] ?? '';
+
+        if (preg_match('#^https?://#i', $href) && $host && strcasecmp($host, $own_host) !== 0) {
+            $Inline['element']['attributes']['target'] = '_blank';
+            $Inline['element']['attributes']['rel'] = 'noopener noreferrer';
+        }
+
+        return $Inline;
+    }
 }
 ?>

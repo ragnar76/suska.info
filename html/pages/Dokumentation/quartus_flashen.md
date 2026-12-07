@@ -25,8 +25,9 @@ Bevor du loslegst, brauchst du:
    | Board | FPGA | Quartus-Version |
    |---|---|---|
    | Suska III-C | Cyclone II (EP2C35) | **Quartus II 13.0** (SP1) Web Edition. Ab 13.1 wird das FPGA nicht mehr unterstützt. |
-   | Suska III-B / BF | Cyclone III (EP3C25) | Quartus II 13.0 (SP1) Web Edition |
-   | Suska IV-B | Cyclone 10 | aktuelle Quartus Prime Lite (kostenlos) |
+   | Suska III-B | Cyclone III (EP3C25) | Quartus II 13.0 (SP1) Web Edition |
+   | Suska III-BF | Cyclone 10 LP (10CL120) | aktuelle Quartus Prime Lite (kostenlos) |
+   | Suska IV-B | Cyclone 10 LP | aktuelle Quartus Prime Lite (kostenlos) |
 
    Wer beide Board-Generationen hat, installiert beide Versionen nebeneinander.
 3. Installiere Quartus, je nach Version z. B. unter

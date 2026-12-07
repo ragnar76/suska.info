@@ -27,7 +27,7 @@ Quellcode und Binaries der Firmware liegen im Repository [umatthe/suska-firmware
 - SD-Karte, FAT16 oder FAT32, max. 32 GB, für den **unteren** SD-Slot
 - Terminalprogramm, eingestellt auf **38400 Baud, 8N1**
 - für die AVR-Firmware: AVR-ISP-Programmer (z. B. AVRISP mkII) und avrdude
-- optional: ByteBlaster / USB-Blaster mit **Quartus 13.0**
+- optional: ByteBlaster / USB-Blaster mit Quartus: **13.0** für das III-B (Cyclone III), eine aktuelle Quartus Prime Lite für das III-BF (Cyclone 10 LP)
 
 ## 1. Verbindung zur FPGA-Shell
 
@@ -110,7 +110,7 @@ avrdude> quit
 
 Zeigt `info` danach „Unknown Core“ an, hilft ein weiterer Kaltstart. Nach dem Programmieren war die AVR-Seite dann noch nicht synchron.
 
-### Variante B: mit ByteBlaster und Quartus 13.0
+### Variante B: mit ByteBlaster und Quartus
 
 | Datei | Anschluss | Wirkung |
 |---|---|---|

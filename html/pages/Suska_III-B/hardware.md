@@ -1,8 +1,55 @@
-Suska Hardware
+Suska III-B Hardware
 ---
-description: Die offizielle Seite, die unser kleines, aber feines CMS-Projekt beschreibt.
+description: Aufbau und Bausteine des Suska-III-B und III-BF
 status: 200
 ---
-Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.
+<div class="alert alert-secondary" role="alert">
+Zum III-B gibt es kein ausführliches Handbuch. Diese Seite fasst zusammen, was aus Readmes, Core-Dateien und Mails bekannt ist. Ergänzungen sind willkommen!
+</div>
 
-Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi. Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat.
+Das Suska-III-B ist eine kompakte, günstigere Variante der Suska-III-Reihe, seit Herbst 2020 erhältlich. Es bildet einen **Atari STE** nach. Anders als beim III-C übernimmt hier ein einziger Mikrocontroller alle Hilfsaufgaben, und die Festplatte hängt über die **Gigafile** (ACSI-zu-SD) an der SD-Karte.
+
+## Eckdaten
+
+| | III-B | III-BF |
+|---|---|---|
+| FPGA | Altera Cyclone III, **EP3C25** | Intel Cyclone 10 LP, **10CL120** |
+| System-Controller | ATmega644, 8 MHz | ATmega649a, 16 MHz |
+| ALTRAM | 16 MB | 32 Bit breit, im selben Chip wie das ST-RAM |
+| TOS-Flash | 8 MB, 16 Slots à 512 KB | 8 MB, 16 Slots à 512 KB |
+| SD-Karte | am AVR, unterer Slot (Gigafile + FPGA-Shell) | 2 µSD-Slots |
+| FPGA-Shell | nur beim Einschalten erreichbar | dauerhaft, eigene UARTs |
+| Stromversorgung | | USB-C |
+
+Weitere Bausteine laut Core: SDRAM, Video-DAC, Audio-DAC über SPI und die Echtzeituhr DS1392 (wie beim III-C).
+
+## Der System-Controller
+
+Beim B- und BF-Board ist die [FPGA-Shell](?p=Dokumentation/fpga-shell) **Pflicht**. Der AVR
+
+* schaltet das Board ein und aus,
+* lädt das FPGA,
+* bedient PS/2-Tastatur, -Maus und den Joystick,
+* stellt die SD-Karte als Festplatte bereit und
+* flasht Core und TOS von der SD-Karte.
+
+Die Firmware ist ab Werk installiert. Beim III-B teilt sich die Shell die serielle Leitung mit der Tastatur, deshalb muss man sie beim Einschalten mit einem Tastendruck „festhalten“.
+
+## Cores
+
+Auf der Daten-CD (Januar 2022) liegen Cores der Version **2K21A** für drei CPUs, jeweils mit und ohne Floppy-Emulation:
+
+| Core | Bemerkung |
+|---|---|
+| STE 68K00 | ab Werk installiert |
+| STE 68K10 | wählt den CPU-Modus über die TOS-Adresse (0xFC.. = 68000, 0xE0.. = 68010) |
+| STE 68K30L | 68030 ohne MMU, das Maximum für das B-Board |
+
+Für einen Falcon-Core ist das FPGA des B-Boards zu klein. Das BF hat mit dem Cyclone 10 LP deutlich mehr Platz. Udo empfiehlt Cores **ohne** Floppy-Emulation, siehe [Tipps](?p=Suska_III-B/tipps).
+
+## Unterlagen
+
+* Daten-CD Suska-III-B (Januar 2022): Readme, Userguide, Cores, TOS-Kollektion und SD-Karten-Image
+* *Suska-III-B setup procedure* (Inventronik, 2016)
+* Firmware: [umatthe/suska-firmware](https://github.com/umatthe/suska-firmware)
+* Cores und Releasenotes: [experiment-s.de](http://www.experiment-s.de/en/download/)

@@ -1,8 +1,43 @@
-Übersicht
+Suska IV-B Übersicht
 ---
 description: Die Suska IV-B in der Übersicht
 status: 200
 ---
-Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.
+<img class="img-fluid mx-auto d-block mb-3" src="assets/images/suska4b.jpg" alt="Die Suska IV-B">
 
-Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi. Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat.
+Die **Suska-IV-B** ist ein Atari-Falcon-kompatibler Rechner auf FPGA-Basis. Sie wurde im August 2025 von Wolfgang Förster (Inventronik) vorgestellt, Firmware und viele Tools stammen von Udo Matthe. In einem kleinen Gehäuse stecken ein großes Cyclone-10-FPGA, ein 68030, 14 MB ST-RAM und 48 MB ALTRAM, USB und optional WLAN.
+
+## Auf einen Blick
+
+* **Falcon-Core** mit 68030, Blitter und Videl, ab Werk mit EmuTOS
+* **64 MB SDRAM:** 14 MB ST-RAM und 48 MB ALTRAM
+* **USB** für Tastatur, Maus, Sticks (Lightning-kompatibel), **WLAN** über ein internes picoWifi
+* **SD-Karte** als Festplatte, ein fertiges Image mit Treibern liegt bei
+* **16 TOS-Slots** im Flash, umschaltbar per DIP-Schalter
+* Versorgung über **USB-C** (5 V)
+
+## Erste Schritte
+
+1. USB-Tastatur und -Maus hinten anstecken, Monitor an DVI anschließen.
+2. Ein USB-Netzteil mit mindestens 1,5 A anschließen.
+3. Die rechte Taste etwa 2 Sekunden drücken: Die Suska schaltet ein und bootet EmuTOS von der SD-Karte.
+4. Knopfzelle (Renata/Varta 364) prüfen, sonst stimmt die Uhrzeit nicht.
+
+Wer WLAN möchte, steckt ein picoWifi auf den internen Micro-USB-Anschluss und startet `C:\UIPWIFI.TOS`. Mehr dazu unter [Tipps](?p=Suska_IV-B/tipps).
+
+## Alle Seiten zur IV-B
+
+| Seite | Inhalt |
+|---|---|
+| [Hardware](?p=Suska_IV-B/hardware) | FPGA, Speicher, USB, Core-Versionen, Zubehör |
+| [Anschlüsse](?p=Suska_IV-B/anschluesse) | Stecker außen und innen, Tasten, LEDs, Config-Schalter |
+| [Flashen](?p=Suska_IV-B/flashen) | AVR-Firmware, FPGA-Core und TOS einspielen |
+| [Tipps](?p=Suska_IV-B/tipps) | USB, WLAN, EmuTOS, FreeMiNT und bekannte Probleme |
+
+Außerdem gibt es einen [Blogeintrag zur neuen Suska](?p=blog/003_neue_suska).
+
+## Links
+
+* Doku, Firmware, Cores und HD-Images: [umatthe/suska4 auf GitHub](https://github.com/umatthe/suska4)
+* Downloads: [experiment-s.de](http://www.experiment-s.de/en/download/)
+* Zubehör (Extension-Board, PS/2-Option, Developer Pack): [shop.inventronik.de](https://shop.inventronik.de/)
