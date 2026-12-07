@@ -1,0 +1,9 @@
+# Private bzw. große Quellen, nicht ins Repo
+mails/
+refs/
+
+# Editor-Backups
+*~
+
+# Lokale Claude-Einstellungen
+.claude/settings.local.json

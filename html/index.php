@@ -1,0 +1,540 @@
+<?php
+// PHP-Header zur Verhinderung von Caching durch Browser und Proxys
+// ------------------------------------------------------------------
+header("Cache-Control: no-cache, no-store, must-revalidate"); // HTTP 1.1.
+header("Pragma: no-cache"); // HTTP 1.0.
+header("Expires: 0"); // Proxies.
+// ------------------------------------------------------------------
+
+// ----------------------------------------------------
+// ⚙️ KONFIGURATION (Hier können Sie die Werte ändern!)
+// ----------------------------------------------------
+define('SITE_TITLE', 'suska.info'); // Wird im Browser-Tab verwendet (Standardtitel)
+define('SITE_BRAND', 'suska.info'); // Wird in der Navbar als Name/Logo verwendet
+// ----------------------------------------------------
+
+
+// 1. Parsedown einbinden (Pfad: assets/includes/Parsedown.php)
+require 'assets/includes/Parsedown.php';
+// NEU: Die erweiterte Klasse mit den spezifischen Markdown-Klassen einbinden
+require 'assets/includes/ParsedownClasses.php'; 
+
+// Instanziieren Sie ParsedownClasses statt Parsedown
+$Parsedown = new ParsedownClasses(); 
+
+// SICHERHEITSAUSSCHNITT: Parsedown in den Safe Mode schalten. 
+$Parsedown->setSafeMode(false); 
+
+// ----------------------------------------------------
+// KONFIGURATION UND PFADE
+// ----------------------------------------------------
+$blog_dir = 'blogs/';
+$pages_dir = 'pages/';
+$leadin_file = 'assets/templates/index_leadin.md';
+$home_file = 'assets/templates/index.md';
+$not_found_file = 'assets/templates/404.md'; // 404-Datei
+
+$posts    = [];
+$pages_menu = [];
+$leadin_content = '';
+
+// Dynamische Variablen für den Request und Metadaten
+$requested_path = $_GET['p'] ?? ''; 
+$path_parts = array_filter(explode('/', $requested_path)); // Entfernt leere Elemente
+$base_segment = $path_parts[0] ?? '';
+$slug = $path_parts[1] ?? '';
+
+// Variablen für Content und Metadaten
+$current_content = null; // Enthält Page, Post oder Home-Content
+$meta = [
+    // Standardtitel wird von der SITE_TITLE Konstante geladen
+    'title' => SITE_TITLE,
+    'description' => 'Ein extrem leichtgewichtiges, dateibasiertes CMS.',
+    'status' => 200 // HTTP Status
+];
+
+// ----------------------------------------------------
+// PHP HILFSFUNKTIONEN
+// ----------------------------------------------------
+
+/**
+ * Extrahiert den Titel aus der ersten Zeile einer Markdown-Datei.
+ */
+function extract_title_from_file($file_path) {
+    if (file_exists($file_path)) {
+        $content = file_get_contents($file_path);
+        $lines = explode("\n", $content);
+        $title_line = trim($lines[0] ?? '');
+        return ltrim($title_line, '# ');
+    }
+    return basename($file_path);
+}
+
+/**
+ * Scannt das Pages-Verzeichnis und erstellt die Menüstruktur.
+ */
+function get_page_data($pages_dir) {
+    global $blog_dir;
+    $menu = [];
+    $subdirs = glob($pages_dir . '*', GLOB_ONLYDIR);
+
+    foreach ($subdirs as $dir_path) {
+        $category_name = basename($dir_path);
+        $menu_items = [];
+        
+        $files = glob($dir_path . '/*.md');
+        
+        foreach ($files as $file_path) {
+            $filename_no_ext = pathinfo($file_path, PATHINFO_FILENAME);
+            
+            $menu_items[] = [
+                'title' => extract_title_from_file($file_path),
+                // Slug für Pages folgt der Konvention p=category/file
+                'slug'  => $category_name . '/' . $filename_no_ext
+            ];
+        }
+        
+        $menu[$category_name] = $menu_items;
+    }
+    return $menu;
+}
+
+/**
+ * Extrahiert Metadaten (Frontmatter) und Body aus Markdown.
+ * Erwartet: # Titel \n Datum \n --- \n key: value \n ... \n --- \n Body
+ */
+function extract_frontmatter_and_body($content) {
+    $lines = explode("\n", $content);
+    $meta = [];
+    $body_lines = $lines;
+    $date_line = null;
+    $title_line = null;
+    
+    // Findet den ersten Frontmatter-Trenner (---) nach Titel und Datum
+    $first_separator_index = -1;
+    for ($i = 0; $i < count($lines); $i++) {
+        if (trim($lines[$i] ?? '') === '---') {
+            $first_separator_index = $i;
+            break;
+        }
+    }
+    
+    if ($first_separator_index > 0) {
+        $title_line = trim($lines[0] ?? '');
+        $date_line = trim($lines[1] ?? ''); 
+
+        // Suche nach dem zweiten Trenner (Ende des Frontmatters)
+        $second_separator_index = -1;
+        for ($i = $first_separator_index + 1; $i < count($lines); $i++) {
+            if (trim($lines[$i] ?? '') === '---') {
+                $second_separator_index = $i;
+                break;
+            }
+        }
+        
+        if ($second_separator_index > $first_separator_index) {
+            // Frontmatter parsen
+            $frontmatter_lines = array_slice($lines, $first_separator_index + 1, $second_separator_index - $first_separator_index - 1);
+            foreach ($frontmatter_lines as $line) {
+                if (preg_match('/^(\w+):\s*(.*)/', $line, $matches)) {
+                    $meta[trim($matches[1])] = trim($matches[2]);
+                }
+            }
+            // Body beginnt nach dem zweiten Trenner
+            $body_lines = array_slice($lines, $second_separator_index + 1);
+        } else {
+            // Kein Frontmatter gefunden, body beginnt nach Titel/Datum/erstem Trenner
+            $body_lines = array_slice($lines, $first_separator_index + 1);
+        }
+    } else {
+        // Keinen Trenner gefunden (z.B. bei index.md ohne Datum/Trennung)
+        $title_line = trim($lines[0] ?? '');
+        $body_lines = array_slice($lines, 1);
+    }
+
+    return [
+        'title' => ltrim($title_line, '# '),
+        'date' => $date_line,
+        'meta' => $meta,
+        'body_markdown' => implode("\n", $body_lines)
+    ];
+}
+
+
+// ----------------------------------------------------
+// INHALT VERARBEITUNG & ROUTING
+// ----------------------------------------------------
+
+// 1. Pages Menü erstellen
+$pages_menu = get_page_data($pages_dir);
+
+// 2. Blog-Posts sammeln (für Übersichten)
+$files = glob($blog_dir . '*.md');
+if ($files) {
+    // Sortierung der Dateinamen (z.z. 001-titel, 002-titel, ...) **aufsteigend**.
+    sort($files); 
+}
+foreach ($files as $file) {
+    $filename_no_ext = pathinfo($file, PATHINFO_FILENAME);
+    $content = file_get_contents($file);
+    
+    $data = extract_frontmatter_and_body($content); 
+    
+    $posts[] = [
+        'title' => $data['title'],
+        'date'  => $data['date'],
+        'body'  => $Parsedown->text($data['body_markdown']), 
+        'slug'  => $filename_no_ext,
+        'meta'  => $data['meta']
+    ];
+}
+
+// Array umkehren, sodass der neueste (höchste Nummer) oben steht.
+$posts = array_reverse($posts);
+
+// Neuesten Blogeintrag für die Navbar ermitteln
+$last_post = !empty($posts) ? $posts[0] : null;
+
+// 3. Routing (zentrale Logik zur Inhaltsbestimmung)
+if (!empty($requested_path) && $base_segment === 'blog') {
+    // A) BLOG-POST ODER BLOG-ÜBERSICHT
+    
+    if (!empty($slug)) {
+        // Einzelpost: ?p=blog/post-slug
+        $clean_slug = basename($slug); 
+        $file_path = $blog_dir . $clean_slug . '.md';
+        
+        if (file_exists($file_path)) {
+            $content = file_get_contents($file_path);
+            $data = extract_frontmatter_and_body($content);
+            
+            $current_content = [
+                'type' => 'post',
+                'title' => $data['title'],
+                'date' => $data['date'],
+                // Parsing ohne Modifikation
+                'body' => $Parsedown->text($data['body_markdown']), 
+                'meta' => $data['meta']
+            ];
+            $meta['title'] = $data['title'] ? $data['title'] . ' | ' . SITE_TITLE : SITE_TITLE;
+            $meta['description'] = $data['meta']['description'] ?? $meta['description'];
+
+        } else {
+            $meta['status'] = 404;
+        }
+
+    } else {
+        // Blog-Übersicht: ?p=blog
+        $current_content = ['type' => 'blog_overview', 'posts' => $posts];
+        $meta['title'] = 'Blog-Übersicht | ' . SITE_TITLE;
+    }
+
+} elseif (!empty($requested_path)) {
+    // B) STATISCHE PAGE: ?p=category/file-slug
+    if (strpos($requested_path, '..') !== false) {
+        $meta['status'] = 404;
+    } else {
+        $file_path = $pages_dir . $requested_path . '.md';
+    
+        if (!file_exists($file_path)) {
+            $meta['status'] = 404;
+        } else {
+            $content = file_get_contents($file_path);
+            $data = extract_frontmatter_and_body($content);
+            
+            $current_content = [
+                'type' => 'page',
+                'title' => $data['title'],
+                // Parsing ohne Modifikation
+                'body' => $Parsedown->text($data['body_markdown']), 
+                'meta' => $data['meta']
+            ];
+            $meta['title'] = $data['title'] ? $data['title'] . ' | ' . SITE_TITLE : SITE_TITLE;
+            $meta['description'] = $data['meta']['description'] ?? $meta['description'];
+        }
+    }
+
+} else {
+    // C) HOMEPAGE: index.php (oder ?p=)
+    if (file_exists($home_file)) {
+        $content = file_get_contents($home_file);
+        $data = extract_frontmatter_and_body($content); 
+        
+        // Parsing ohne Modifikation
+        $body_content = $Parsedown->text($data['body_markdown']); 
+        $current_content = [
+            'type' => 'home',
+            'title' => $data['title'],
+            'body' => $body_content,
+            'meta' => $data['meta']
+        ];
+        $meta['title'] = $data['title'] ?? SITE_TITLE;
+        $meta['description'] = $data['meta']['description'] ?? $meta['description'];
+    } else {
+        $meta['title'] = 'Fehler';
+        $current_content = ['type' => 'error', 'body' => '<div class="alert alert-warning">Startseite (assets/templates/index.md) nicht gefunden.</div>'];
+    }
+}
+
+
+// 4. 404-Behandlung
+if ($meta['status'] === 404) {
+    header("HTTP/1.0 404 Not Found");
+    $content = file_exists($not_found_file) 
+        ? file_get_contents($not_found_file)
+        : "# 404 Seite nicht gefunden\n\nDer angeforderte Inhalt existiert nicht.";
+        
+    $data = extract_frontmatter_and_body($content);
+    $current_content = [
+        'type' => '404',
+        'title' => $data['title'] ?? '404',
+        // Parsing ohne Modifikation
+        'body' => $Parsedown->text($data['body_markdown']), 
+        'meta' => $data['meta']
+    ];
+    $meta['title'] = $current_content['title'] . ' | ' . SITE_TITLE;
+}
+
+
+// 5. Lead-In Verarbeitung (nur für Home)
+if (file_exists($leadin_file)) {
+    $leadin_markdown = file_get_contents($leadin_file);
+    $lines = explode("\n", $leadin_markdown);
+    if (trim($lines[2] ?? '') === '---') { 
+        $body_lines = array_slice($lines, 3);
+        $leadin_markdown = implode("\n", $body_lines);
+    }
+    
+    // Parsedown verwenden, um Markdown in HTML umzuwandeln
+    $leadin_html = $Parsedown->text($leadin_markdown); 
+    
+    // Erlaubt sind nur grundlegende Inline-Tags (a, b, i, strong, em, br).
+    $allowed_leadin_tags = '<a><b><i><strong><em><br>';
+    $leadin_content = strip_tags($leadin_html, $allowed_leadin_tags);
+}
+
+// ----------------------------------------------------
+?>
+<!DOCTYPE html>
+<html lang="de" data-bs-theme="dark" id="html-root">
+<head id="head-element">
+    <meta charset="UTF-8" id="meta-charset">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" id="meta-viewport">
+    <title id="page-title"><?= htmlspecialchars($meta['title']) ?></title>
+    <meta name="description" content="<?= htmlspecialchars($meta['description']) ?>" id="meta-description">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='currentColor' d='M5 5.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5z'/><path fill='currentColor' d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1m1 3.5H7.5A1.5 1.5 0 0 0 6 5.5v5A1.5 1.5 0 0 0 7.5 12H9z'/></svg>" id="favicon-link">
+
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" id="link-bootstrap-css">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" id="link-bootstrap-icons">
+    
+    <link rel="stylesheet" href="assets/styles/styles.css" id="link-custom-styles"> 
+
+</head>
+<body id="body-root">
+    <a href="#main-content" class="skip-link visually-hidden-focusable" id="skip-to-content-link">Direkt zum Inhalt springen</a>
+    
+    <nav class="navbar navbar-expand-lg sticky-top bg-dark bg-gradient shadow container" id="site-navigation" aria-label="Hauptnavigation des Blogs">
+        <div class="container" id="nav-container"> 
+            <a class="navbar-brand text-white" href="index.php" id="site-brand">
+                <i class="bi bi-cpu" id="brand-icon"></i> 
+                <?= SITE_BRAND ?>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Navigation umschalten" id="nav-toggler-button">
+                <span class="navbar-toggler-icon" id="nav-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="main-menu">
+                <ul class="navbar-nav me-auto" id="nav-links-left">
+                    
+                    <li class="nav-item" id="nav-link-blog">
+                        <a class="nav-link text-light" href="?p=blog" id="link-blog">Blog</a>
+                    </li>
+                    
+                    <?php foreach ($pages_menu as $category => $items): ?>
+                        <li class="nav-item dropdown" id="nav-dropdown-<?= htmlspecialchars($category) ?>">
+                            <a class="nav-link dropdown-toggle text-light" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="dropdown-toggle-<?= htmlspecialchars($category) ?>">
+                                <?= htmlspecialchars(ucwords(str_replace('_', ' ', $category))) ?>
+                            </a>
+                            <ul class="dropdown-menu" id="dropdown-menu-<?= htmlspecialchars($category) ?>">
+                                <?php foreach ($items as $item): ?>
+                                    <li id="dropdown-item-<?= htmlspecialchars($item['slug']) ?>"><a class="dropdown-item" href="?p=<?= htmlspecialchars($item['slug']) ?>">
+                                        <?= htmlspecialchars($item['title']) ?>
+                                    </a></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+                
+                <ul class="navbar-nav ms-auto align-items-center" id="nav-links-right">
+                    
+                    <?php if ($last_post): ?>
+                        <li class="nav-item d-flex align-items-center me-3" id="last-post-link">
+                            <span class="badge text-bg-warning me-2 small" id="badge-new-post">Neu!</span>
+                            <a class="nav-link text-light p-0" href="?p=blog/<?= htmlspecialchars($last_post['slug']) ?>" 
+                               title="Neuester Beitrag: <?= htmlspecialchars($last_post['title']) ?>" id="link-last-post">
+                                <?= htmlspecialchars(mb_strimwidth($last_post['title'], 0, 30, '...')) ?>
+                            </a>
+                        </li>
+                    <?php endif; ?>
+                    
+                    <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Theme wechseln (Hell/Dunkel)" id="theme-control">
+                        <div class="form-check form-switch" id="theme-switcher-wrapper">
+                            <input class="form-check-input" type="checkbox" id="theme-switcher">
+                            <label class="form-check-label" for="theme-switcher" id="theme-switcher-label"></label>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <?php if (isset($current_content['type']) && ($current_content['type'] === 'home' || $current_content['type'] === 'blog_overview')): ?>
+        <header class="container" id="site-header">
+            <div class="row" id="header-content-row">
+                <div class="col-12" id="header-content-col">
+                    <div class="header-jumbotron mt-3 mb-3 shadow-sm" id="jumbotron-wrapper"> 
+                        <div class="header-content" id="jumbotron-text-wrapper"> 
+                            <h1 class="display-4 fw-bold text-retro-cursor" id="jumbotron-title">
+                                <?= $current_content['type'] === 'blog_overview' ? "Suska-Blog" : "Willkommen" ?>
+                            </h1>
+                            <p class="lead text-shadow-sm" id="jumbotron-subtitle">
+                                <?= $current_content['type'] === 'blog_overview' ? "Aktuelle Beiträge über meine Suska-Reise" : "Alles über Suskas" ?>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <?php if ($current_content['type'] === 'home' && !empty($leadin_content)): ?>
+            <section class="container-no-padding mt-4 mb-4" id="leadin-section">
+                <div class="col-12 p-3 bg-body-tertiary rounded-3 shadow-sm leadin-text-justify" id="leadin-wrapper">
+                    <p class="lead mb-0" id="leadin-paragraph">
+                        <?= $leadin_content ?>
+                    </p>
+                </div>
+            </section>
+        <?php endif; ?>
+        
+    <?php endif; ?>
+
+
+    <main class="container-no-padding content" id="main-content"> 
+        
+        <?php if ($current_content): ?>
+            <div class="mt-3 mb-4 col-12" id="content-wrapper">
+                
+                <?php if ($current_content['type'] === 'blog_overview'): ?>
+                    <section class="row" id="post-list">
+                        <?php foreach ($posts as $index => $post): ?>
+                            <article class="col-12 mb-4" id="post-<?= htmlspecialchars($post['slug']) ?>">
+                                <div class="card shadow-sm" id="card-<?= htmlspecialchars($post['slug']) ?>">
+                                    <div class="card-body d-flex flex-column" id="post-card-body-<?= htmlspecialchars($post['slug']) ?>"> 
+                                        
+                                        <h2 class="card-title" id="post-title-<?= htmlspecialchars($post['slug']) ?>">
+                                            <a href="?p=blog/<?= htmlspecialchars($post['slug']) ?>" class="post-title-link" id="link-post-<?= htmlspecialchars($post['slug']) ?>">
+                                                <?= htmlspecialchars($post['title']) ?>
+                                            </a>
+                                        </h2>
+                                        <h6 class="card-subtitle mb-2 text-muted" id="post-date-<?= htmlspecialchars($post['slug']) ?>"><?= htmlspecialchars($post['date']) ?></h6>
+                                        <hr id="post-hr-<?= htmlspecialchars($post['slug']) ?>">
+                                        <div class="card-text flex-grow-1" id="post-excerpt-<?= htmlspecialchars($post['slug']) ?>">
+                                            <?= substr(strip_tags($post['body']), 0, 300) . '...' ?>
+                                        </div>
+                                        
+                                        <div class="mt-3 text-end" id="read-more-wrapper-<?= htmlspecialchars($post['slug']) ?>">
+                                            <a href="?p=blog/<?= htmlspecialchars($post['slug']) ?>" class="btn btn-sm btn-primary" aria-label="Weiterlesen: <?= htmlspecialchars($post['title']) ?>" id="button-read-more-<?= htmlspecialchars($post['slug']) ?>">Weiterlesen</a>
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </section> <?php else: ?>
+                    <article class="card shadow-sm" id="single-content">
+                        <div class="card-body" id="single-content-body">
+                            
+                            <?php 
+                                // Header und Trennlinie nur anzeigen, wenn ein Titel vorhanden ist
+                                if (!empty($current_content['title'])): 
+                            ?>
+                                <header id="content-header">
+                                    <h1 class="card-title" id="content-title"><?= htmlspecialchars($current_content['title']) ?></h1>
+                                    <?php if ($current_content['type'] === 'post'): ?>
+                                        <h6 class="card-subtitle mb-2 text-muted" id="content-date"><?= htmlspecialchars($current_content['date']) ?></h6>
+                                    <?php endif; ?>
+                                    <hr id="content-separator">
+                                </header>
+                            <?php 
+                                endif; 
+                            ?>
+                            
+                            <div class="card-text" id="content-text-body">
+                                <?= $current_content['body'] ?>
+                            </div>
+                            <?php if ($current_content['type'] === 'post'): ?>
+                                <a href="?p=blog" class="btn btn-sm btn-outline-secondary mt-3" id="button-back-to-blog">← Zurück zur Blog-Übersicht</a>
+                            <?php endif; ?>
+
+                        </div>
+                    </article>
+                <?php endif; ?>
+
+            </div>
+        <?php endif; ?>
+    </main>
+    <footer class="footer py-3 bg-dark bg-gradient border-top footer-fixed-width" id="site-footer">
+        <div class="container text-light" id="footer-container">
+            <div class="row d-flex align-items-center" id="footer-content-row">
+                
+                <div class="col-4 text-start small d-flex" id="footer-social-col">
+                    
+                    <a href="https://mastodon.social/@zwangseinweisung" target="_blank" rel="noopener noreferrer" 
+                       class="text-decoration-none text-light border border-1 border-light-subtle rounded-3 p-1 me-2 footer-social-button" 
+                       data-bs-toggle="tooltip" data-bs-placement="top" title="Folge mir auf Mastodon"
+                       aria-label="Mastodon Profil (öffnet in neuem Fenster)" id="link-mastodon">
+                        <i class="bi bi-mastodon fs-5" id="icon-mastodon"></i>
+                    </a>
+                    
+                    <a href="https://git.theragnarbay.org/explore/repos" target="_blank" rel="noopener noreferrer" 
+                       class="text-decoration-none text-light border border-1 border-light-subtle rounded-3 p-1 footer-social-button" 
+                       data-bs-toggle="tooltip" data-bs-placement="top" title="Quellcode (Git Repository)"
+                       aria-label="Git Repository (öffnet in neuem Fenster)" id="link-git">
+                        <i class="bi bi-git fs-5" id="icon-git"></i>
+                    </a>
+                    
+                </div>
+                
+                <div class="col-4 text-center" id="footer-motto-col">
+                    <h4 class="colorcycle mb-0" id="footer-motto-text">
+                        !!! Have Fun !!!
+                    </h4>
+                </div>
+                
+                <div class="col-4 text-end small" id="footer-copyright-col">
+                    &copy; <span id="copyright-year"><?= date("Y") ?></span> Minimalistisches PHP CMS.
+                </div>
+                
+            </div>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" id="script-bootstrap-js"></script>
+    
+    <script src="assets/scripts/theme-switcher.js" id="script-theme-switcher"></script>
+    
+    <script id="script-tooltip-init">
+        document.addEventListener('DOMContentLoaded', function () {
+            // Wählt alle Elemente aus, die Tooltips verwenden
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            
+            // Initialisiert die Tooltips
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script>
+
+</body>
+</html>

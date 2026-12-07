@@ -1,0 +1,1 @@
+Willkommen auf meiner kleinen Webseite die voll und ganz der Suska Reihe gewidmet ist. Hier möchte ich ein wenig Wissen rund um die Geräte verbreiten und werde ich im laufe der Zeit die diversen Suskas dokumentieren, Anleitungen schreiben und mein Bastelprojekt vorstellen. Doch zunächst zu der spannendsten Frage….
