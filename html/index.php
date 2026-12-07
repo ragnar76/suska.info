@@ -259,7 +259,9 @@ if (!empty($requested_path) && $base_segment === 'blog') {
                 'type' => 'page',
                 'title' => $data['title'],
                 // Parsing ohne Modifikation
-                'body' => $Parsedown->text($data['body_markdown']), 
+                'body' => $Parsedown->text($data['body_markdown']),
+                'toc' => $Parsedown->toc,
+                'category' => $path_parts[0] ?? '',
                 'meta' => $data['meta']
             ];
             $meta['title'] = $data['title'] ? $data['title'] . ' | ' . SITE_TITLE : SITE_TITLE;
@@ -344,7 +346,7 @@ if (file_exists($leadin_file)) {
     
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" id="link-bootstrap-icons">
     
-    <link rel="stylesheet" href="assets/styles/styles.css" id="link-custom-styles"> 
+    <link rel="stylesheet" href="assets/styles/styles.css?v=<?= filemtime(__DIR__ . '/assets/styles/styles.css') ?>" id="link-custom-styles"> 
 
 </head>
 <body id="body-root">
@@ -352,7 +354,7 @@ if (file_exists($leadin_file)) {
     
     <nav class="navbar navbar-expand-lg sticky-top bg-dark bg-gradient shadow container" id="site-navigation" aria-label="Hauptnavigation des Blogs">
         <div class="container" id="nav-container"> 
-            <a class="navbar-brand text-white" href="index.php" id="site-brand">
+            <a class="navbar-brand text-white brand-retro" href="index.php" id="site-brand">
                 <i class="bi bi-cpu" id="brand-icon"></i> 
                 <?= SITE_BRAND ?>
             </a>
@@ -363,12 +365,12 @@ if (file_exists($leadin_file)) {
                 <ul class="navbar-nav me-auto" id="nav-links-left">
                     
                     <li class="nav-item" id="nav-link-blog">
-                        <a class="nav-link text-light" href="?p=blog" id="link-blog">Blog</a>
+                        <a class="nav-link text-light<?= ($path_parts[0] ?? '') === 'blog' ? ' active' : '' ?>" href="?p=blog" id="link-blog">Blog</a>
                     </li>
                     
                     <?php foreach ($pages_menu as $category => $items): ?>
                         <li class="nav-item dropdown" id="nav-dropdown-<?= htmlspecialchars($category) ?>">
-                            <a class="nav-link dropdown-toggle text-light" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="dropdown-toggle-<?= htmlspecialchars($category) ?>">
+                            <a class="nav-link dropdown-toggle text-light<?= ($path_parts[0] ?? '') === $category ? ' active' : '' ?>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="dropdown-toggle-<?= htmlspecialchars($category) ?>">
                                 <?= htmlspecialchars(ucwords(str_replace('_', ' ', $category))) ?>
                             </a>
                             <ul class="dropdown-menu" id="dropdown-menu-<?= htmlspecialchars($category) ?>">
@@ -467,25 +469,48 @@ if (file_exists($leadin_file)) {
                             </article>
                         <?php endforeach; ?>
                     </section> <?php else: ?>
-                    <article class="card shadow-sm" id="single-content">
+                    <?php
+                        $toc = $current_content['toc'] ?? [];
+                        $show_toc = count(array_filter($toc, function ($t) { return $t['level'] === 2; })) >= 3;
+                        $category_label = !empty($current_content['category'])
+                            ? ucwords(str_replace('_', ' ', $current_content['category'])) : '';
+                    ?>
+                    <div class="row gx-0 gy-4" id="content-row">
+                    <article class="<?= $show_toc ? 'col-lg-9' : 'col-12' ?>" id="single-content">
+                        <div class="card shadow-sm content-card" id="single-content-card">
                         <div class="card-body" id="single-content-body">
                             
-                            <?php 
-                                // Header und Trennlinie nur anzeigen, wenn ein Titel vorhanden ist
-                                if (!empty($current_content['title'])): 
-                            ?>
-                                <header id="content-header">
-                                    <h1 class="card-title" id="content-title"><?= htmlspecialchars($current_content['title']) ?></h1>
-                                    <?php if ($current_content['type'] === 'post'): ?>
-                                        <h6 class="card-subtitle mb-2 text-muted" id="content-date"><?= htmlspecialchars($current_content['date']) ?></h6>
+                            <?php if (!empty($current_content['title'])): ?>
+                                <header class="page-header" id="content-header">
+                                    <?php if ($category_label !== ''): ?>
+                                        <div class="page-kicker" id="content-category">
+                                            <i class="bi bi-<?= strpos($current_content['category'], 'Suska') === 0 ? 'cpu' : 'journal-text' ?>" aria-hidden="true"></i>
+                                            <?= htmlspecialchars($category_label) ?>
+                                        </div>
+                                    <?php elseif ($current_content['type'] === 'post'): ?>
+                                        <div class="page-kicker" id="content-category"><i class="bi bi-pencil-square" aria-hidden="true"></i> Blog</div>
                                     <?php endif; ?>
-                                    <hr id="content-separator">
+                                    <h1 class="card-title page-title" id="content-title"><?= htmlspecialchars($current_content['title']) ?></h1>
+                                    <?php if ($current_content['type'] === 'post'): ?>
+                                        <div class="page-subtitle" id="content-date"><i class="bi bi-calendar3" aria-hidden="true"></i> <?= htmlspecialchars($current_content['date']) ?></div>
+                                    <?php elseif (!empty($current_content['meta']['description'])): ?>
+                                        <p class="page-subtitle" id="content-description"><?= htmlspecialchars($current_content['meta']['description']) ?></p>
+                                    <?php endif; ?>
                                 </header>
-                            <?php 
-                                endif; 
-                            ?>
+                            <?php endif; ?>
+
+                            <?php if ($show_toc): ?>
+                                <details class="toc-inline d-lg-none" id="toc-inline">
+                                    <summary><i class="bi bi-list-ul" aria-hidden="true"></i> Inhalt</summary>
+                                    <ul>
+                                        <?php foreach ($toc as $t): if ($t['level'] !== 2) continue; ?>
+                                            <li><a href="#<?= htmlspecialchars($t['id']) ?>"><?= htmlspecialchars($t['label']) ?></a></li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </details>
+                            <?php endif; ?>
                             
-                            <div class="card-text" id="content-text-body">
+                            <div class="card-text<?= $current_content['type'] === 'home' ? ' home-section' : '' ?>" id="content-text-body">
                                 <?= $current_content['body'] ?>
                             </div>
                             <?php if ($current_content['type'] === 'post'): ?>
@@ -493,13 +518,26 @@ if (file_exists($leadin_file)) {
                             <?php endif; ?>
 
                         </div>
+                        </div>
                     </article>
+                    <?php if ($show_toc): ?>
+                        <aside class="col-lg-3 d-none d-lg-block ps-lg-4" id="toc-sidebar" aria-label="Inhaltsverzeichnis">
+                            <nav class="toc" id="toc-nav">
+                                <div class="toc-title">Inhalt</div>
+                                <?php foreach ($toc as $t): ?>
+                                    <a class="toc-link toc-h<?= $t['level'] ?>" href="#<?= htmlspecialchars($t['id']) ?>"><?= htmlspecialchars($t['label']) ?></a>
+                                <?php endforeach; ?>
+                                <a class="toc-link toc-top" href="#body-root"><i class="bi bi-arrow-up" aria-hidden="true"></i> nach oben</a>
+                            </nav>
+                        </aside>
+                    <?php endif; ?>
+                    </div>
                 <?php endif; ?>
 
             </div>
         <?php endif; ?>
     </main>
-    <footer class="footer py-3 bg-dark bg-gradient border-top footer-fixed-width" id="site-footer">
+    <footer class="footer mt-auto py-3 bg-dark bg-gradient border-top container" id="site-footer">
         <div class="container text-light" id="footer-container">
             <div class="row d-flex align-items-center" id="footer-content-row">
                 
@@ -537,6 +575,7 @@ if (file_exists($leadin_file)) {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" id="script-bootstrap-js"></script>
     
     <script src="assets/scripts/theme-switcher.js" id="script-theme-switcher"></script>
+    <script src="assets/scripts/site.js?v=<?= filemtime(__DIR__ . '/assets/scripts/site.js') ?>" id="script-site"></script>
     
     <script id="script-tooltip-init">
         document.addEventListener('DOMContentLoaded', function () {

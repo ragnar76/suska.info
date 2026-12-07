@@ -52,7 +52,7 @@ html[data-bs-theme="dark"] a:hover {
  */
 
 /* H1 - Display/Main Titles (z.B. im Header Jumbotron) */
-h1.display-4, h1:not(.card-title) { /* Ziel: nur der große Header-Titel */
+h1.display-4 { /* Ziel: nur der große Header-Titel */
     font-size: clamp(2rem, 5vw + 1rem, 4rem) !important; 
     /* ATARI ST FONT BEIBEHALTEN NUR FÜR DEN HAUPT-HEADER */
     font-family: 'AtariST', monospace !important; 
@@ -60,18 +60,14 @@ h1.display-4, h1:not(.card-title) { /* Ziel: nur der große Header-Titel */
 }
 
 /* H1 & H2 in Cards (Post- und Page-Titel) */
-h1.card-title, h2.card-title {
-    /* Schriftgröße verkleinert (Max: 2.2rem) */
-    font-size: clamp(1.4rem, 2.5vw + 0.5rem, 2.2rem);
-    /* ÄNDERUNG: AtariST Font entfernt, auf Standard-Schrift zurückgesetzt */
-    /* text-transform beibehalten für einheitlichen Stil */
-    text-transform: uppercase; 
-    line-height: 1.1; 
+h2.card-title {
+    font-size: clamp(1.3rem, 2vw + 0.5rem, 1.8rem);
+    line-height: 1.2;
 }
 
 /* Standard Content Text (P, Card-Text) */
 .card-text, p {
-    font-size: clamp(1rem, 1vw + 0.5rem, 1.25rem);
+    font-size: clamp(1rem, 0.4vw + 0.85rem, 1.1rem);
 }
 
 /* Lead Text (z.B. im Lead-in Block) */
@@ -94,8 +90,6 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    /* Extra Padding für den Fixed Footer */
-    padding-bottom: 70px !important; 
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
 }
 .content {
@@ -146,30 +140,13 @@ body {
 
 /* Entfernt Padding für den Hauptinhalt, behält aber die maximale Breite */
 .container-no-padding {
+    width: 100%; /* sonst bestimmt die breiteste Tabelle die Breite (Flex + margin:auto) */
     max-width: 1320px;
     margin-left: auto;
     margin-right: auto;
     padding-left: 0 !important;
     padding-right: 0 !important;
 }
-
-/* CSS für den fixed Footer mit Container-Breite */
-.footer-fixed-width {
-    position: fixed; 
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%); 
-    width: 100%; 
-    max-width: 100%;
-    z-index: 1030; 
-}
-
-/* Manuelle Breitenanpassung an Bootstrap-Container-Größen */
-@media (min-width: 576px) { .footer-fixed-width { max-width: 540px; } }
-@media (min-width: 768px) { .footer-fixed-width { max-width: 720px; } }
-@media (min-width: 992px) { .footer-fixed-width { max-width: 960px; } }
-@media (min-width: 1200px) { .footer-fixed-width { max-width: 1140px; } }
-@media (min-width: 1400px) { .footer-fixed-width { max-width: 1320px; } }
 
 /* -------------------------------------------------------------------
  * CODE STYLING
@@ -226,9 +203,6 @@ pre {
     50% { color: inherit }
 }
 
-.mrkdwn-h3 {
-    font-family: 'AtariST', monospace;
-}
 
 /*
  * Übergangseffekte für Social Media Buttons im Footer
@@ -258,32 +232,219 @@ pre {
     /* Ändert die Icon-Farbe auf die primäre Farbe */
     color: var(--bs-primary) !important;
 }
-/* -------------------------------------------------------------------
- * MARKDOWN-TABELLEN & ZITATE
- * -------------------------------------------------------------------
- */
-#content-text-body table {
-    width: auto;
-    max-width: 100%;
-    margin-bottom: 1rem;
-    border-collapse: collapse;
-    display: block;
+/* ===================================================================
+ * LAYOUT 2026: "MODERN DUNKEL, RETRO GEWÜRZT"
+ * =================================================================== */
+
+/* Akzentfarbe (Phosphor-Türkis) für beide Themes */
+html[data-bs-theme="dark"] {
+    --suska-accent: #5fd7d7;
+    --suska-accent-soft: rgba(95, 215, 215, 0.10);
+    --suska-surface: #282a2c;
+    --suska-surface-2: #222426;
+    --bs-body-bg: #17191a;
+}
+html[data-bs-theme="light"] {
+    --suska-accent: #0b7f7f;
+    --suska-accent-soft: rgba(11, 127, 127, 0.08);
+    --suska-surface: #ffffff;
+    --suska-surface-2: #f3f5f6;
+    --bs-body-bg: #eceff1;
+}
+html[data-bs-theme="light"] .card { --bs-card-bg: #ffffff; }
+html[data-bs-theme="dark"] a { color: var(--suska-accent); }
+html[data-bs-theme="dark"] a:hover { color: #9cf0f0; }
+html[data-bs-theme="light"] a { color: var(--suska-accent); }
+html { scroll-padding-top: 5rem; }
+
+/* Navigation */
+.brand-retro { font-family: 'AtariST', monospace; letter-spacing: .03em; }
+.navbar .nav-link.active { color: #5fd7d7 !important; } /* Navbar ist in beiden Themes dunkel */
+.navbar { border-radius: 0 0 .5rem .5rem; }
+
+/* Seitenkopf */
+.page-header { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--bs-border-color); }
+.page-kicker {
+    font-family: 'AtariST', monospace;
+    font-size: .9rem;
+    color: var(--suska-accent);
+    letter-spacing: .05em;
+    margin-bottom: .25rem;
+}
+.page-title {
+    font-family: 'AtariST', monospace;
+    font-size: clamp(1.6rem, 2.5vw + .8rem, 2.6rem);
+    line-height: 1.15;
+    margin-bottom: .35rem;
+}
+.page-subtitle { color: var(--bs-secondary-color); margin: 0; font-size: 1.05rem; }
+
+/* Inhalt */
+.content-card .card-body { padding: clamp(1rem, 3vw, 2.25rem); }
+#content-text-body { line-height: 1.65; }
+#content-text-body > *:first-child { margin-top: 0; }
+#content-text-body h2 {
+    font-family: 'AtariST', monospace;
+    font-size: clamp(1.3rem, 1.2vw + .9rem, 1.7rem);
+    margin: 2.25rem 0 1rem;
+    padding-bottom: .35rem;
+    border-bottom: 2px solid var(--suska-accent);
+    display: inline-block;
+}
+#content-text-body h3 {
+    font-size: clamp(1.1rem, .6vw + .9rem, 1.3rem);
+    font-weight: 600;
+    margin: 1.75rem 0 .75rem;
+}
+#content-text-body h3::before { content: "▸ "; color: var(--suska-accent); }
+#content-text-body img { max-width: 100%; height: auto; border-radius: .5rem; }
+#content-text-body li { margin-bottom: .25rem; }
+#content-text-body hr { margin: 2rem 0; }
+
+/* Tabellen */
+.table-wrap {
     overflow-x: auto;
-}
-#content-text-body th,
-#content-text-body td {
+    margin: 1rem 0 1.5rem;
     border: 1px solid var(--bs-border-color);
-    padding: 0.35rem 0.75rem;
-    vertical-align: top;
+    border-radius: .5rem;
 }
-#content-text-body th {
-    background-color: var(--bs-tertiary-bg);
+.table-wrap table { --bs-table-bg: transparent; margin: 0; font-size: .95rem; }
+.table-wrap thead th {
+    background: var(--suska-accent-soft);
+    color: var(--bs-emphasis-color);
+    border-bottom: 2px solid var(--suska-accent);
+    white-space: nowrap;
 }
+.table-wrap th, .table-wrap td { padding: .5rem .8rem; }
+.table-wrap tr:last-child td { border-bottom: 0; }
+
+/* Hinweis-Boxen (aus "> **Achtung:** ..." usw.) und Bootstrap-Alerts im Inhalt */
 #content-text-body blockquote {
-    border-left: 4px solid var(--bs-warning);
-    background-color: var(--bs-tertiary-bg);
-    padding: 0.5rem 1rem;
-    margin: 1rem 0;
-    border-radius: 0 0.5rem 0.5rem 0;
+    margin: 1.25rem 0;
+    padding: .75rem 1rem .75rem 1rem;
+    border-left: 4px solid var(--bs-secondary-color);
+    background: var(--suska-surface-2);
+    border-radius: 0;
 }
 #content-text-body blockquote p:last-child { margin-bottom: 0; }
+.callout { position: relative; padding-left: 2.75rem !important; }
+.callout::before {
+    font-family: 'bootstrap-icons';
+    position: absolute; left: .9rem; top: .75rem;
+    font-size: 1.15rem;
+}
+.callout-danger  { border-left-color: var(--bs-danger) !important;  background: var(--bs-danger-bg-subtle) !important; }
+.callout-danger::before  { content: "\F337"; color: var(--bs-danger); }
+.callout-warning { border-left-color: var(--bs-warning) !important; background: var(--bs-warning-bg-subtle) !important; }
+.callout-warning::before { content: "\F33B"; color: var(--bs-warning); }
+.callout-info    { border-left-color: var(--bs-info) !important;    background: var(--bs-info-bg-subtle) !important; }
+.callout-info::before    { content: "\F431"; color: var(--bs-info); }
+.callout-tip     { border-left-color: var(--bs-success) !important; background: var(--bs-success-bg-subtle) !important; }
+.callout-tip::before     { content: "\F46B"; color: var(--bs-success); }
+.callout-note    { border-left-color: var(--suska-accent) !important; background: var(--suska-accent-soft) !important; }
+.callout-note::before    { content: "\F4EB"; color: var(--suska-accent); }
+#content-text-body .alert { border-radius: 0; border-width: 0 0 0 4px; }
+#content-text-body .alert-secondary { border-left-color: var(--suska-accent); background: var(--suska-accent-soft); color: inherit; }
+
+/* Code */
+code { background-color: var(--suska-surface-2); }
+pre { position: relative; background-color: var(--suska-surface-2); }
+pre code { background: none; padding: 0; color: var(--bs-body-color); font-size: .9rem; }
+.copy-btn {
+    position: absolute; top: .4rem; right: .4rem;
+    border: 1px solid var(--bs-border-color);
+    background: var(--suska-surface);
+    color: var(--bs-secondary-color);
+    border-radius: .35rem;
+    padding: .1rem .45rem;
+    font-size: .85rem;
+    opacity: 0;
+    transition: opacity .2s ease;
+}
+pre:hover .copy-btn, .copy-btn:focus { opacity: 1; }
+.copy-btn.copied { color: var(--bs-success); border-color: var(--bs-success); opacity: 1; }
+@media (hover: none) { .copy-btn { opacity: 1; } }
+
+/* Inhaltsverzeichnis */
+.toc {
+    position: sticky;
+    top: 5rem;
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+    padding: 1rem 0 1rem 1rem;
+    border-left: 1px solid var(--bs-border-color);
+    font-size: .9rem;
+}
+.toc-title { font-family: 'AtariST', monospace; color: var(--suska-accent); margin-bottom: .5rem; }
+.toc-link {
+    display: block;
+    padding: .2rem .5rem;
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    color: var(--bs-secondary-color) !important;
+    text-decoration: none;
+    line-height: 1.35;
+}
+.toc-link.toc-h3 { padding-left: 1.25rem; font-size: .85rem; }
+.toc-link:hover, .toc-link.active { color: var(--bs-emphasis-color) !important; border-left-color: var(--suska-accent); }
+.toc-top { margin-top: .75rem; font-size: .8rem; }
+.toc-inline {
+    margin-bottom: 1.5rem;
+    padding: .5rem 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .5rem;
+    background: var(--suska-surface-2);
+}
+.toc-inline summary { cursor: pointer; font-family: 'AtariST', monospace; color: var(--suska-accent); }
+.toc-inline ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+
+/* Startseite: Board-Kacheln */
+.board-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin: 0 0 2rem;
+}
+.board-tile {
+    display: flex; flex-direction: column;
+    border: 1px solid var(--bs-border-color);
+    border-radius: .75rem;
+    overflow: hidden;
+    background: var(--suska-surface-2);
+    transition: transform .2s ease, border-color .2s ease;
+}
+.board-tile:hover { transform: translateY(-3px); border-color: var(--suska-accent); }
+.board-photo {
+    aspect-ratio: 16 / 9;
+    background: #0d0f10 center / cover no-repeat;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--suska-accent);
+    font-size: 3rem;
+}
+.board-body { padding: 1rem 1.1rem 1.1rem; display: flex; flex-direction: column; flex: 1; }
+.board-name { font-family: 'AtariST', monospace; font-size: 1.3rem; margin: 0 0 .25rem; }
+.board-chip { font-size: .85rem; color: var(--bs-secondary-color); margin-bottom: .5rem; }
+.board-body p { font-size: .95rem; flex: 1; margin: 0; }
+.home-section h3 { font-family: 'AtariST', monospace; margin-top: 1.75rem; }
+.home-section h3::before { content: none !important; }
+.home-section > p { margin-left: 1.5rem; }
+@media (max-width: 575.98px) { .home-section > p { margin-left: 0; } }
+
+/* Blog-Übersicht */
+#post-list .card { transition: border-color .2s ease; }
+#post-list .card:hover { border-color: var(--suska-accent); }
+
+/* Footer */
+#site-footer { border-radius: .5rem .5rem 0 0; margin-top: 2rem; }
+
+/* Lange Dateinamen und URLs dürfen umbrechen, statt die Seite zu verbreitern */
+#single-content, .content-card, .content-card .card-body { min-width: 0; }
+#content-text-body { overflow-wrap: break-word; }
+#content-text-body :not(pre) > code { overflow-wrap: anywhere; }
+.table-wrap td code { overflow-wrap: normal; }
+@media (max-width: 575.98px) {
+    .container-no-padding { padding-left: .5rem !important; padding-right: .5rem !important; }
+}
+@media (max-width: 575.98px) {
+    .leadin-text-justify p { text-align: left; } /* Blocksatz reißt auf schmalen Bildschirmen Löcher */
+}
