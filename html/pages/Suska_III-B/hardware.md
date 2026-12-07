@@ -2,6 +2,7 @@ Suska III-B Hardware
 ---
 description: Aufbau und Bausteine des Suska-III-B und III-BF
 status: 200
+order: 10
 ---
 <div class="alert alert-secondary" role="alert">
 Zum III-B gibt es kein ausführliches Handbuch. Diese Seite fasst zusammen, was aus Readmes, Core-Dateien und Mails bekannt ist. Ergänzungen sind willkommen!

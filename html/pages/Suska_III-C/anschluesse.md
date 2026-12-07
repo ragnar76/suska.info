@@ -2,6 +2,7 @@ Suska III-C Anschlüsse
 ---
 description: Alle Anschlüsse, Tasten, LEDs, Schalter und Lötbrücken des Suska-III-C
 status: 200
+order: 20
 ---
 Das Suska-III-C hat fast alle Schnittstellen eines ST/STE und noch einige mehr. Die X-Nummern stehen auf der Platine neben den Steckern. Die vollständigen Pinbelegungen der großen Stecker (ACSI, SCSI, Extension, ROM-Port usw.) stehen im Anhang des *Benutzerhandbuchs Suska-III-C* (Rev. 1.4, Inventronik).
 

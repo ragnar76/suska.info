@@ -2,6 +2,7 @@ Suska III-C Tipps
 ---
 description: Tipps, Tricks und bekannte Probleme beim Suska-III-C
 status: 200
+order: 40
 ---
 Die Tipps stammen größtenteils aus Mails von Udo Matthe (2021–2024). Sie beziehen sich auf seine und Wolfgangs Cores ab Ende 2021.
 

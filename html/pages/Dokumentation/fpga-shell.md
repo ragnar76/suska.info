@@ -2,6 +2,7 @@ FPGA-Shell
 ---
 description: Die FPGA-Shell der Suska-Boards: Verbindung, Terminal und Befehle
 status: 200
+order: 10
 ---
 Die **FPGA-Shell** ist die Firmware auf dem AVR-Mikrocontroller der Suska (geschrieben von Udo Matthe). Sie läuft über eine serielle Schnittstelle und kann:
 

@@ -2,6 +2,7 @@ Suska IV-B Anschlüsse
 ---
 description: Anschlüsse, Tasten, LEDs und Schalter des Suska-IV-B
 status: 200
+order: 20
 ---
 Die Suska-IV-B ist ein Falcon-kompatibles Board mit Cyclone-10-FPGA und 64 MB SDRAM. Die Bezeichnungen unten stammen aus dem Bestückungsplan *Suska-IV-B Series-2025.2, Cyclone Edition*.
 

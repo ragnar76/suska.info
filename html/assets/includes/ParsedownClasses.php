@@ -20,40 +20,6 @@ class ParsedownClasses extends Parsedown
     }
 
     /**
-     * Fügt allen Paragraphen-Tags (<p>) die Klasse mrkdwn-p hinzu.
-     * * HINWEIS: Wir verwenden hier einen leicht angepassten Weg, um sicherzustellen,
-     * dass wir das Element wirklich als Paragraphen identifizieren und modifizieren.
-     */
-    protected function blockParagraph($Line)
-    {
-        $Block = parent::blockParagraph($Line);
-        
-        // 1. Wenn der Block erfolgreich erstellt wurde
-        if ($Block) {
-            
-            // 2. Prüfen, ob es sich um ein 'element' handelt, dessen Name 'p' ist
-            if (isset($Block['element']) && $Block['element']['name'] === 'p') {
-                
-                // 3. Fügt die Klasse hinzu oder ersetzt sie (wenn bereits vorhanden)
-                if (!isset($Block['element']['attributes'])) {
-                    $Block['element']['attributes'] = [];
-                }
-                
-                // Setzt die gewünschte Klasse für <p>
-                $Block['element']['attributes']['class'] = 'mrkdwn-p';
-
-            } else if (isset($Block['handler'])) {
-                // Manchmal gibt Parsedown eine 'handler'-Struktur zurück, die später zu <p> wird.
-                // In diesem Fall ist eine direkte Modifikation auf Block-Ebene nicht möglich
-                // ohne tiefer in die Parsedown-Quellen einzusteigen. 
-                // Wir setzen daher nur die 'element'-Modifikation fort.
-            }
-        }
-        
-        return $Block;
-    }
-
-    /**
      * Externe Links (http/https auf fremde Hosts) öffnen in einem neuen Tab.
      * Interne Links wie ?p=... oder #anker bleiben unverändert.
      */
@@ -80,7 +46,8 @@ class ParsedownClasses extends Parsedown
 
         $href = $Inline['element']['attributes']['href'];
         $host = parse_url($href, PHP_URL_HOST);
-        $own_host = $_SERVER['HTTP_HOST'] ?? '';
+        // HTTP_HOST kann eine Portnummer enthalten (z. B. localhost:8088), parse_url-Host nicht
+        $own_host = parse_url('http://' . ($_SERVER['HTTP_HOST'] ?? ''), PHP_URL_HOST) ?: '';
 
         if (preg_match('#^https?://#i', $href) && $host && strcasecmp($host, $own_host) !== 0) {
             $Inline['element']['attributes']['target'] = '_blank';

@@ -2,6 +2,7 @@ Suska IV-B Übersicht
 ---
 description: Die Suska IV-B in der Übersicht
 status: 200
+order: 1
 ---
 <img class="img-fluid mx-auto d-block mb-3" src="assets/images/suska4b.jpg" alt="Die Suska IV-B">
 

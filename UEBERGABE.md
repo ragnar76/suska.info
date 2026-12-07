@@ -50,7 +50,7 @@ Das Programm `suska-flasher` liegt nirgends in refs/.
   `quartus_flashen.md` korrigiert (13.0 für III-Boards, aktuelle Version für IV-B; .sof = JTAG), Tabellen-CSS
 - Erledigt: `anschluesse.md` und `tipps.md` je Board, neue Seite `Dokumentation/allgemeine_tipps.md`
   (Tipps aus den Mails, Auszug: `mails/Suska` → Textextrakt ohne Zitate)
-- Erledigt (2026-12-08): `hardware.md` je Board, `Suska_IV-B/übersicht.md`; externe Markdown-Links bekommen
+- Erledigt (2026-12-08): `hardware.md` je Board, `Suska_IV-B/uebersicht.md`; externe Markdown-Links bekommen
   automatisch target="_blank" (ParsedownClasses.php). Keine Platzhalterseiten mehr.
 - III-BF hat laut Core-Projekt ein Cyclone 10 LP (10CL120), nicht Cyclone III → Quartus-Tabelle angepasst
 - Offen: Foto der IV-B zeigt Gehäuseöffnung "sys config" – sind die DIP-Schalter von außen erreichbar?

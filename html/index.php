@@ -1,9 +1,8 @@
 <?php
-// PHP-Header zur Verhinderung von Caching durch Browser und Proxys
+// Caching: Browser dürfen Seiten 5 Minuten zwischenspeichern. Änderungen
+// sind damit spätestens nach 5 Minuten sichtbar (sofort mit Strg+F5).
 // ------------------------------------------------------------------
-header("Cache-Control: no-cache, no-store, must-revalidate"); // HTTP 1.1.
-header("Pragma: no-cache"); // HTTP 1.0.
-header("Expires: 0"); // Proxies.
+header("Cache-Control: public, max-age=300");
 // ------------------------------------------------------------------
 
 // ----------------------------------------------------
@@ -15,15 +14,17 @@ define('SITE_BRAND', 'suska.info'); // Wird in der Navbar als Name/Logo verwende
 
 
 // 1. Parsedown einbinden (Pfad: assets/includes/Parsedown.php)
-require 'assets/includes/Parsedown.php';
-// NEU: Die erweiterte Klasse mit den spezifischen Markdown-Klassen einbinden
-require 'assets/includes/ParsedownClasses.php'; 
+require __DIR__ . '/assets/includes/Parsedown.php';
+// Die erweiterte Klasse (CSS-Klassen für Überschriften, externe Links im neuen Tab)
+require __DIR__ . '/assets/includes/ParsedownClasses.php';
 
 // Instanziieren Sie ParsedownClasses statt Parsedown
 $Parsedown = new ParsedownClasses(); 
 
-// SICHERHEITSAUSSCHNITT: Parsedown in den Safe Mode schalten. 
-$Parsedown->setSafeMode(false); 
+// Safe Mode bewusst AUS: Die Markdown-Dateien stammen nur vom Seitenbetreiber
+// und enthalten eigenes HTML (Hinweisboxen, Bilder). Niemals Fremdinhalte
+// (z. B. Kommentare) durch diesen Parser schicken!
+$Parsedown->setSafeMode(false);
 
 // ----------------------------------------------------
 // KONFIGURATION UND PFADE
@@ -39,8 +40,10 @@ $pages_menu = [];
 $leadin_content = '';
 
 // Dynamische Variablen für den Request und Metadaten
-$requested_path = $_GET['p'] ?? ''; 
-$path_parts = array_filter(explode('/', $requested_path)); // Entfernt leere Elemente
+// Nur Strings akzeptieren (?p[]=x würde sonst einen Fehler auslösen)
+$requested_path = is_string($_GET['p'] ?? null) ? trim($_GET['p'], '/') : '';
+// Leere Elemente entfernen und neu durchnummerieren
+$path_parts = array_values(array_filter(explode('/', $requested_path), 'strlen'));
 $base_segment = $path_parts[0] ?? '';
 $slug = $path_parts[1] ?? '';
 
@@ -49,7 +52,7 @@ $current_content = null; // Enthält Page, Post oder Home-Content
 $meta = [
     // Standardtitel wird von der SITE_TITLE Konstante geladen
     'title' => SITE_TITLE,
-    'description' => 'Ein extrem leichtgewichtiges, dateibasiertes CMS.',
+    'description' => 'Alles über die Suskas: Atari-kompatible FPGA-Computer. Anleitungen, Anschlüsse und Tipps zu Suska III-C, III-B und IV-B.',
     'status' => 200 // HTTP Status
 ];
 
@@ -58,23 +61,21 @@ $meta = [
 // ----------------------------------------------------
 
 /**
- * Extrahiert den Titel aus der ersten Zeile einer Markdown-Datei.
+ * Erzeugt einen reinen Text-Auszug aus HTML, gekürzt auf $length Zeichen (nicht Bytes,
+ * damit Umlaute nicht zerschnitten werden). "…" nur, wenn wirklich gekürzt wurde.
  */
-function extract_title_from_file($file_path) {
-    if (file_exists($file_path)) {
-        $content = file_get_contents($file_path);
-        $lines = explode("\n", $content);
-        $title_line = trim($lines[0] ?? '');
-        return ltrim($title_line, '# ');
+function make_excerpt($html, $length) {
+    $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+    if (mb_strlen($text) <= $length) {
+        return $text;
     }
-    return basename($file_path);
+    return rtrim(mb_substr($text, 0, $length)) . ' …';
 }
 
 /**
  * Scannt das Pages-Verzeichnis und erstellt die Menüstruktur.
  */
 function get_page_data($pages_dir) {
-    global $blog_dir;
     $menu = [];
     $subdirs = glob($pages_dir . '*', GLOB_ONLYDIR);
 
@@ -86,14 +87,21 @@ function get_page_data($pages_dir) {
         
         foreach ($files as $file_path) {
             $filename_no_ext = pathinfo($file_path, PATHINFO_FILENAME);
-            
+            $data = extract_frontmatter_and_body(file_get_contents($file_path));
+
             $menu_items[] = [
-                'title' => extract_title_from_file($file_path),
+                'title' => $data['title'] !== '' ? $data['title'] : $filename_no_ext,
                 // Slug für Pages folgt der Konvention p=category/file
-                'slug'  => $category_name . '/' . $filename_no_ext
+                'slug'  => $category_name . '/' . $filename_no_ext,
+                // Reihenfolge im Menü: "order: 1" im Frontmatter, sonst alphabetisch dahinter
+                'order' => isset($data['meta']['order']) ? (int)$data['meta']['order'] : 100
             ];
         }
-        
+
+        usort($menu_items, function ($a, $b) {
+            return [$a['order'], $a['slug']] <=> [$b['order'], $b['slug']];
+        });
+
         $menu[$category_name] = $menu_items;
     }
     return $menu;
@@ -183,7 +191,8 @@ foreach ($files as $file) {
     $posts[] = [
         'title' => $data['title'],
         'date'  => $data['date'],
-        'body'  => $Parsedown->text($data['body_markdown']), 
+        // Markdown wird erst bei Bedarf (Blog-Übersicht) in HTML umgewandelt
+        'body_markdown' => $data['body_markdown'],
         'slug'  => $filename_no_ext,
         'meta'  => $data['meta']
     ];
@@ -225,6 +234,10 @@ if (!empty($requested_path) && $base_segment === 'blog') {
 
     } else {
         // Blog-Übersicht: ?p=blog
+        foreach ($posts as &$post) {
+            $post['excerpt'] = make_excerpt($Parsedown->text($post['body_markdown']), 300);
+        }
+        unset($post);
         $current_content = ['type' => 'blog_overview', 'posts' => $posts];
         $meta['title'] = 'Blog-Übersicht | ' . SITE_TITLE;
     }
@@ -268,7 +281,8 @@ if (!empty($requested_path) && $base_segment === 'blog') {
             'body' => $body_content,
             'meta' => $data['meta']
         ];
-        $meta['title'] = $data['title'] ?? SITE_TITLE;
+        // Der Browser-Titel der Startseite ist der Seitenname, nicht die erste Überschrift
+        $meta['title'] = SITE_TITLE;
         $meta['description'] = $data['meta']['description'] ?? $meta['description'];
     } else {
         $meta['title'] = 'Fehler';
@@ -279,7 +293,7 @@ if (!empty($requested_path) && $base_segment === 'blog') {
 
 // 4. 404-Behandlung
 if ($meta['status'] === 404) {
-    header("HTTP/1.0 404 Not Found");
+    http_response_code(404);
     $content = file_exists($not_found_file) 
         ? file_get_contents($not_found_file)
         : "# 404 Seite nicht gefunden\n\nDer angeforderte Inhalt existiert nicht.";
@@ -441,7 +455,7 @@ if (file_exists($leadin_file)) {
                                         <h6 class="card-subtitle mb-2 text-muted" id="post-date-<?= htmlspecialchars($post['slug']) ?>"><?= htmlspecialchars($post['date']) ?></h6>
                                         <hr id="post-hr-<?= htmlspecialchars($post['slug']) ?>">
                                         <div class="card-text flex-grow-1" id="post-excerpt-<?= htmlspecialchars($post['slug']) ?>">
-                                            <?= substr(strip_tags($post['body']), 0, 300) . '...' ?>
+                                            <?= htmlspecialchars($post['excerpt']) ?>
                                         </div>
                                         
                                         <div class="mt-3 text-end" id="read-more-wrapper-<?= htmlspecialchars($post['slug']) ?>">

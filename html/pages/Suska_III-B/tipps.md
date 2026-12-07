@@ -2,6 +2,7 @@ Suska III-B Tipps
 ---
 description: Tipps, Tricks und bekannte Probleme beim Suska-III-B und III-BF
 status: 200
+order: 40
 ---
 Die Tipps stammen größtenteils aus Mails von Udo Matthe (2022 und 2024).
 

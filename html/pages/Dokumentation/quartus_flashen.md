@@ -2,6 +2,7 @@ Flashen der FPGA Konfiguartion mit Quartus
 ---
 description: Flashen der FPGA Konfiguartion mit Quartus
 status: 200
+order: 30
 ---
 <div class="alert alert-secondary text-center fw-bold" role="alert">
   Die Anleitung unten ist zwar vollständig aber muss noch ein bisschen ausgeschmückt und ausführlicher beschrieben werden.

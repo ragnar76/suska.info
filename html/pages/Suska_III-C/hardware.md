@@ -2,6 +2,7 @@ Suska III-C Hardware
 ---
 description: Aufbau und Bausteine des Suska-III-C
 status: 200
+order: 10
 ---
 Das Suska-III-C ist ein FPGA-Board von Inventronik (Wolfgang Förster und Jens Carroll), das als Atari-ST/STE-Nachbau entworfen wurde. Alle Atari-Chips sind in VHDL nachgebildet und laufen als **IP-Core** im FPGA. Was sich nicht im FPGA umsetzen lässt (Speicher, Wandler, Audio, Stromversorgung), sitzt als eigener Baustein auf der Platine. Das Board ist komplett Open Source.
 
