@@ -1,6 +1,6 @@
-Flashen der FPGA Konfiguartion mit Quartus
+Flashen der FPGA-Konfiguration mit Quartus
 ---
-description: Flashen der FPGA Konfiguartion mit Quartus
+description: Flashen der FPGA-Konfiguration mit Quartus
 status: 200
 order: 30
 os: quartus
