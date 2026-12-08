@@ -3,11 +3,8 @@ Suska III-B Hardware
 description: Aufbau und Bausteine des Suska-III-B und III-BF
 status: 200
 order: 10
+hinweis: Zum III-B gibt es kein ausführliches Handbuch. Diese Seite fasst zusammen, was aus Readmes, Core-Dateien und Mails bekannt ist. Ergänzungen sind willkommen!
 ---
-<div class="alert alert-secondary" role="alert">
-Zum III-B gibt es kein ausführliches Handbuch. Diese Seite fasst zusammen, was aus Readmes, Core-Dateien und Mails bekannt ist. Ergänzungen sind willkommen!
-</div>
-
 Das Suska-III-B ist eine kompakte, günstigere Variante der Suska-III-Reihe, seit Herbst 2020 erhältlich. Es bildet einen **Atari STE** nach. Anders als beim III-C übernimmt hier ein einziger Mikrocontroller alle Hilfsaufgaben, und die Festplatte hängt über die **Gigafile** (ACSI-zu-SD) an der SD-Karte.
 
 ## Eckdaten

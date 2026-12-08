@@ -471,10 +471,62 @@ if (file_exists($leadin_file)) {
                         $show_toc = count(array_filter($toc, function ($t) { return $t['level'] === 2; })) >= 3;
                         $category_label = !empty($current_content['category'])
                             ? ucwords(str_replace('_', ' ', $current_content['category'])) : '';
+
+                        // Seitenleisten-Widgets aus dem Frontmatter:
+                        //   siehe: Kategorie/seite, Kategorie/seite   (Linktitel kommen aus dem Menü)
+                        //   hinweis: Text, Markdown-Links erlaubt
+                        $page_meta = $current_content['meta'] ?? [];
+                        $os_hint = $page_meta['os'] ?? '';
+                        $see_also = [];
+                        foreach (array_filter(array_map('trim', explode(',', $page_meta['siehe'] ?? ''))) as $slug) {
+                            $label = $slug;
+                            foreach ($pages_menu as $items) {
+                                foreach ($items as $item) {
+                                    if ($item['slug'] === $slug) { $label = $item['title']; }
+                                }
+                            }
+                            $see_also[] = ['slug' => $slug, 'title' => $label];
+                        }
+                        $page_note = isset($page_meta['hinweis']) ? $Parsedown->line($page_meta['hinweis']) : '';
+                        $has_widgets = $see_also || $page_note !== '';
+                        $has_sidebar = $show_toc || $has_widgets;
+
+                        $render_widgets = function ($with_os) use ($os_hint, $see_also, $page_note) {
+                            ob_start(); ?>
+                            <?php if ($with_os && $os_hint !== ''): ?>
+                                <section class="widget widget-os">
+                                    <div class="widget-title"><i class="bi bi-display" aria-hidden="true"></i> System</div>
+                                    <?php if ($os_hint === 'quartus'): ?>
+                                        <div class="widget-os-row"><span class="os-icons" aria-hidden="true"><i class="bi bi-ubuntu"></i><i class="bi bi-windows"></i></span> Linux und Windows</div>
+                                        <div class="widget-muted">kein Quartus für macOS/*BSD</div>
+                                    <?php else: ?>
+                                        <div class="widget-os-row"><span class="os-icons" aria-hidden="true"><i class="bi bi-ubuntu"></i><i class="bi bi-apple"></i></span> Linux</div>
+                                        <div class="widget-muted">*BSD/macOS mit Anpassungen, kein Windows</div>
+                                    <?php endif; ?>
+                                </section>
+                            <?php endif; ?>
+                            <?php if ($page_note !== ''): ?>
+                                <section class="widget widget-note">
+                                    <div class="widget-title"><i class="bi bi-info-circle" aria-hidden="true"></i> Hinweis</div>
+                                    <div><?= $page_note ?></div>
+                                </section>
+                            <?php endif; ?>
+                            <?php if ($see_also): ?>
+                                <section class="widget">
+                                    <div class="widget-title"><i class="bi bi-link-45deg" aria-hidden="true"></i> Siehe auch</div>
+                                    <ul class="widget-links">
+                                        <?php foreach ($see_also as $link): ?>
+                                            <li><a href="?p=<?= htmlspecialchars($link['slug']) ?>"><?= htmlspecialchars($link['title']) ?></a></li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </section>
+                            <?php endif; ?>
+                            <?php return ob_get_clean();
+                        };
                     ?>
                     <div class="card shadow-sm content-card" id="single-content-card">
                     <div class="row gx-0" id="content-row">
-                    <article class="<?= $show_toc ? 'col-lg-9' : 'col-12' ?>" id="single-content">
+                    <article class="<?= $has_sidebar ? 'col-lg-9' : 'col-12' ?>" id="single-content">
                         <div class="card-body" id="single-content-body">
                             
                             <?php if (!empty($current_content['title'])): ?>
@@ -496,10 +548,7 @@ if (file_exists($leadin_file)) {
                                 </header>
                             <?php endif; ?>
 
-                            <?php
-                                // Betriebssystem-Hinweis, per Frontmatter "os: linux" oder "os: quartus"
-                                $os_hint = $current_content['meta']['os'] ?? '';
-                            ?>
+                            <?php // Betriebssystem-Hinweis, per Frontmatter "os: linux" oder "os: quartus" ?>
                             <?php if ($os_hint === 'linux'): ?>
                                 <div class="os-banner" role="note" id="os-banner">
                                     <div class="os-icons" aria-hidden="true"><i class="bi bi-ubuntu"></i><i class="bi bi-apple"></i></div>
@@ -510,6 +559,10 @@ if (file_exists($leadin_file)) {
                                     <div class="os-icons" aria-hidden="true"><i class="bi bi-ubuntu"></i><i class="bi bi-windows"></i></div>
                                     <div><strong>Quartus gibt es nur für Linux und Windows.</strong> Unter macOS und *BSD läuft es nicht. Dort tauscht man den Core über die <a href="?p=Dokumentation/fpga-shell">FPGA-Shell</a> oder nimmt eine virtuelle Maschine mit Linux oder Windows.</div>
                                 </div>
+                            <?php endif; ?>
+
+                            <?php if ($has_widgets): ?>
+                                <div class="widgets-inline d-lg-none" id="widgets-inline"><?= $render_widgets(false) ?></div>
                             <?php endif; ?>
 
                             <?php if ($show_toc): ?>
@@ -532,15 +585,20 @@ if (file_exists($leadin_file)) {
 
                         </div>
                     </article>
-                    <?php if ($show_toc): ?>
-                        <aside class="col-lg-3 d-none d-lg-block toc-col" id="toc-sidebar" aria-label="Inhaltsverzeichnis">
-                            <nav class="toc" id="toc-nav">
+                    <?php if ($has_sidebar): ?>
+                        <aside class="col-lg-3 d-none d-lg-block toc-col" id="toc-sidebar" aria-label="Seitenleiste">
+                            <?php if ($has_widgets || $os_hint !== ''): ?>
+                                <div class="sidebar-widgets"><?= $render_widgets(true) ?></div>
+                            <?php endif; ?>
+                            <?php if ($show_toc): ?>
+                            <nav class="toc" id="toc-nav" aria-label="Inhaltsverzeichnis">
                                 <div class="toc-title">Inhalt</div>
                                 <?php foreach ($toc as $t): ?>
                                     <a class="toc-link toc-h<?= $t['level'] ?>" href="#<?= htmlspecialchars($t['id']) ?>"><?= htmlspecialchars($t['label']) ?></a>
                                 <?php endforeach; ?>
                                 <a class="toc-link toc-top" href="#body-root"><i class="bi bi-arrow-up" aria-hidden="true"></i> nach oben</a>
                             </nav>
+                            <?php endif; ?>
                         </aside>
                     <?php endif; ?>
                     </div>

@@ -4,11 +4,8 @@ description: Flashen der FPGA-Konfiguration mit Quartus
 status: 200
 order: 30
 os: quartus
+hinweis: Die Anleitung ist zwar vollständig, muss aber noch ein bisschen ausgeschmückt und ausführlicher beschrieben werden.
 ---
-<div class="alert alert-secondary text-center fw-bold" role="alert">
-  Die Anleitung unten ist zwar vollständig aber muss noch ein bisschen ausgeschmückt und ausführlicher beschrieben werden.
-</div>
-
 ## 1. Voraussetzungen
 
 Bevor du loslegst, brauchst du:

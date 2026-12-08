@@ -3,11 +3,8 @@ Suska III-B Anschlüsse
 description: Anschlüsse, Tasten und Schalter des Suska-III-B und III-BF
 status: 200
 order: 20
+hinweis: Für das III-B gibt es kein Handbuch wie für das III-C. Diese Seite fasst zusammen, was aus Mails, Readmes und dem Firmware-Repository bekannt ist. Ergänzungen und Fotos sind willkommen!
 ---
-<div class="alert alert-secondary" role="alert">
-Für das III-B gibt es kein Handbuch wie für das III-C. Diese Seite fasst zusammen, was aus Mails, Readmes und dem Firmware-Repository bekannt ist. Ergänzungen und Fotos sind willkommen!
-</div>
-
 Das Suska-III-B ist ein kompaktes STE-kompatibles Board mit Cyclone-III-FPGA (EP3C25). Das **III-BF** ist eine Weiterentwicklung mit einem ATmega649a als System-Controller und 32 Bit breitem ALTRAM. Vom BF gibt es nur sehr wenige Exemplare.
 
 ## Bekannte Anschlüsse
