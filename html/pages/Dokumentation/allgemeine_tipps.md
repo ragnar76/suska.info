@@ -3,6 +3,7 @@ Allgemeine Tipps
 description: Tipps für alle Suska-Boards: HD-Images, Shadow-TOS und Flashen
 status: 200
 order: 40
+os: linux
 ---
 Diese Tipps gelten für alle Suskas. Board-spezifische Tipps stehen unter [III-C](?p=Suska_III-C/tipps), [III-B](?p=Suska_III-B/tipps) und [IV-B](?p=Suska_IV-B/tipps).
 

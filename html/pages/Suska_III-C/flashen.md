@@ -3,6 +3,7 @@ Suska III-C flashen
 description: AVR-Firmware, FPGA-Core und TOS beim Suska-III-C flashen
 status: 200
 order: 30
+os: linux
 ---
 <div class="alert alert-secondary" role="alert">
 Allgemeines zu den Werkzeugen steht in der Dokumentation: <a href="?p=Dokumentation/avr_flashen">AVR flashen</a>, <a href="?p=Dokumentation/fpga-shell">FPGA-Shell</a> und <a href="?p=Dokumentation/quartus_flashen">Quartus</a>.

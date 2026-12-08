@@ -62,7 +62,7 @@ h2.card-title {
 
 /* Standard Content Text (P, Card-Text) */
 .card-text, p {
-    font-size: clamp(1rem, 0.4vw + 0.85rem, 1.1rem);
+    font-size: var(--suska-text);
 }
 
 /* Lead Text (z.B. im Lead-in Block) */
@@ -310,6 +310,9 @@ html[data-bs-theme="light"] .navbar-glass { background-color: rgba(30, 34, 38, 0
 
 /* Inhalt */
 .content-card .card-body { padding: clamp(1rem, 3vw, 2.25rem); }
+/* Eine Fließtextgröße für alles im Inhalt: Absätze, Listen, Boxen, Banner */
+:root { --suska-text: clamp(1rem, 0.4vw + 0.85rem, 1.1rem); }
+#content-text-body, .os-banner { font-size: var(--suska-text); }
 #content-text-body { line-height: 1.65; }
 #content-text-body > *:first-child { margin-top: 0; }
 #content-text-body h2 {
@@ -337,7 +340,7 @@ html[data-bs-theme="light"] .navbar-glass { background-color: rgba(30, 34, 38, 0
     border: 1px solid var(--bs-border-color);
     border-radius: .5rem;
 }
-.table-wrap table { --bs-table-bg: transparent; margin: 0; font-size: .95rem; }
+.table-wrap table { --bs-table-bg: transparent; margin: 0; font-size: .95em; }
 .table-wrap thead th {
     background: var(--suska-accent-soft);
     color: var(--bs-emphasis-color);
@@ -539,3 +542,17 @@ pre, code, kbd, .btn, .badge, .copy-btn, th {
     -webkit-hyphens: manual;
     hyphens: manual;
 }
+
+/* Betriebssystem-Hinweis oben auf Anleitungsseiten */
+.os-banner {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin: 0 0 1.5rem;
+    padding: .75rem 1rem;
+    border: 1px solid var(--suska-accent);
+    border-radius: .5rem;
+    background: var(--suska-accent-soft);
+}
+.os-banner .os-icons { display: flex; gap: .4rem; font-size: 1.4rem; color: var(--suska-accent); flex-shrink: 0; }
+.os-banner code { font-size: 85%; }

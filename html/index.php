@@ -496,6 +496,22 @@ if (file_exists($leadin_file)) {
                                 </header>
                             <?php endif; ?>
 
+                            <?php
+                                // Betriebssystem-Hinweis, per Frontmatter "os: linux" oder "os: quartus"
+                                $os_hint = $current_content['meta']['os'] ?? '';
+                            ?>
+                            <?php if ($os_hint === 'linux'): ?>
+                                <div class="os-banner" role="note" id="os-banner">
+                                    <div class="os-icons" aria-hidden="true"><i class="bi bi-ubuntu"></i><i class="bi bi-apple"></i></div>
+                                    <div><strong>Geschrieben für Linux.</strong> Unter *BSD und macOS klappt es mit etwas Gebastel: andere Gerätenamen (z.&nbsp;B. <code>/dev/cu.usbserial-…</code> statt <code>/dev/ttyUSB0</code>) und eine andere Paketverwaltung. Windows wird hier nicht beschrieben.</div>
+                                </div>
+                            <?php elseif ($os_hint === 'quartus'): ?>
+                                <div class="os-banner" role="note" id="os-banner">
+                                    <div class="os-icons" aria-hidden="true"><i class="bi bi-ubuntu"></i><i class="bi bi-windows"></i></div>
+                                    <div><strong>Quartus gibt es nur für Linux und Windows.</strong> Unter macOS und *BSD läuft es nicht. Dort tauscht man den Core über die <a href="?p=Dokumentation/fpga-shell">FPGA-Shell</a> oder nimmt eine virtuelle Maschine mit Linux oder Windows.</div>
+                                </div>
+                            <?php endif; ?>
+
                             <?php if ($show_toc): ?>
                                 <details class="toc-inline d-lg-none" id="toc-inline">
                                     <summary><i class="bi bi-list-ul" aria-hidden="true"></i> Inhalt</summary>

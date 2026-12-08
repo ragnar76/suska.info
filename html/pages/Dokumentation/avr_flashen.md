@@ -3,6 +3,7 @@ Flashen des AVR
 description: Wie man die AVR-Mikrocontroller der Suska-Boards mit avrdude flasht
 status: 200
 order: 20
+os: linux
 ---
 Auf jeder Suska sitzt mindestens ein AVR-Mikrocontroller von Atmel. Auf ihm läuft die Firmware, also die **FPGA-Shell**. Diese Seite erklärt das Flashen allgemein. Die passenden Dateien, Fuses und Stecker stehen auf den Seiten der einzelnen Boards:
 
