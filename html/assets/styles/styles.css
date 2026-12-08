@@ -38,12 +38,7 @@ html[data-bs-theme="light"] .card {
 }
 
 /* 3. ANPASSUNG VON LINKS IM DARK THEME */
-html[data-bs-theme="dark"] a {
-    color: var(--bs-info); /* Eine abgeschwächte, hellere Blau- oder Türkis-Variante */
-}
-html[data-bs-theme="dark"] a:hover {
-    color: #4dd5ff; /* Etwas heller beim Hover */
-}
+
 
 
 /* -------------------------------------------------------------------
@@ -100,7 +95,7 @@ body {
     background-image: url('../images/header-image.jpg'); 
     background-size: cover;
     background-position: center;
-    height: 300px; 
+    height: 18.75rem; 
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -125,13 +120,9 @@ body {
 .post-title-link { text-decoration: none; color: inherit; }
 .post-title-link:hover { text-decoration: underline; }
 
-/* CSS für Lead-in Blocksatz und Silbentrennung */
+/* Lead-in im Blocksatz (Silbentrennung kommt vom body) */
 .leadin-text-justify p {
     text-align: justify;
-    hyphens: auto;
-    -ms-hyphens: auto; 
-    -moz-hyphens: auto; 
-    -webkit-hyphens: auto;
 }
 
 /* Style für Creative Commons Logo */
@@ -141,7 +132,7 @@ body {
 /* Entfernt Padding für den Hauptinhalt, behält aber die maximale Breite */
 .container-no-padding {
     width: 100%; /* sonst bestimmt die breiteste Tabelle die Breite (Flex + margin:auto) */
-    max-width: 1320px;
+    max-width: 82.5rem;
     margin-left: auto;
     margin-right: auto;
     padding-left: 0 !important;
@@ -252,15 +243,25 @@ html[data-bs-theme="light"] {
     --bs-body-bg: #eceff1;
 }
 html[data-bs-theme="light"] .card { --bs-card-bg: #ffffff; }
-html[data-bs-theme="dark"] a { color: var(--suska-accent); }
-html[data-bs-theme="dark"] a:hover { color: #9cf0f0; }
-html[data-bs-theme="light"] a { color: var(--suska-accent); }
+html[data-bs-theme="dark"] a:not(.btn) { color: var(--suska-accent); }
+html[data-bs-theme="dark"] a:not(.btn):hover { color: #9cf0f0; }
+html[data-bs-theme="light"] a:not(.btn) { color: var(--suska-accent); }
 html { scroll-padding-top: 5rem; }
 
 /* Navigation */
 .brand-retro { font-family: 'AtariST', monospace; letter-spacing: .03em; }
 .navbar .nav-link.active { color: #5fd7d7 !important; } /* Navbar ist in beiden Themes dunkel */
 .navbar { border-radius: 0 0 .5rem .5rem; }
+
+/* Menüzeile mit leichtem Glas-Effekt */
+.navbar-glass {
+    background-color: rgba(24, 26, 28, 0.72);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 0;
+}
+html[data-bs-theme="light"] .navbar-glass { background-color: rgba(30, 34, 38, 0.78); }
 
 /* Seitenkopf */
 .page-header { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--bs-border-color); }
@@ -401,7 +402,7 @@ pre:hover .copy-btn, .copy-btn:focus { opacity: 1; }
 /* Startseite: Board-Kacheln */
 .board-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
     gap: 1rem;
     margin: 0 0 2rem;
 }
@@ -447,4 +448,66 @@ pre:hover .copy-btn, .copy-btn:focus { opacity: 1; }
 }
 @media (max-width: 575.98px) {
     .leadin-text-justify p { text-align: left; } /* Blocksatz reißt auf schmalen Bildschirmen Löcher */
+}
+
+/* -------------------------------------------------------------------
+ * GROSSE BILDSCHIRME
+ * Die Grundschrift wächst mit der Fensterbreite (16px bis 24px).
+ * Bootstrap rechnet fast alles in rem, dadurch skaliert die ganze Seite mit.
+ * ------------------------------------------------------------------- */
+html { font-size: clamp(16px, 0.45vw + 9.5px, 24px); }
+
+/* Eine gemeinsame Breite für Menü, Kopf, Inhalt und Footer (1320px bei 16px Schrift) */
+@media (min-width: 1400px) {
+    .container, .container-no-padding { max-width: 82.5rem; }
+}
+
+/* Inhaltsverzeichnis innerhalb der Inhaltskarte */
+.toc-col { border-left: 1px solid var(--bs-border-color); }
+.toc-col .toc { border-left: 0; padding: clamp(1rem, 3vw, 2.25rem) 1.25rem; }
+
+/* Buttons in der Theme-Farbe */
+.btn-primary {
+    --bs-btn-bg: var(--suska-accent);
+    --bs-btn-border-color: var(--suska-accent);
+    --bs-btn-color: #0d1b1b;
+    --bs-btn-hover-bg: #9cf0f0;
+    --bs-btn-hover-border-color: #9cf0f0;
+    --bs-btn-hover-color: #0d1b1b;
+    --bs-btn-active-bg: #9cf0f0;
+    --bs-btn-active-color: #0d1b1b;
+    --bs-btn-focus-shadow-rgb: 95, 215, 215;
+    font-weight: 500;
+}
+html[data-bs-theme="light"] .btn-primary {
+    --bs-btn-color: #ffffff;
+    --bs-btn-hover-bg: #096666;
+    --bs-btn-hover-border-color: #096666;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-active-bg: #096666;
+    --bs-btn-active-color: #ffffff;
+}
+.btn-outline-secondary {
+    --bs-btn-color: var(--suska-accent);
+    --bs-btn-border-color: var(--suska-accent);
+    --bs-btn-hover-bg: var(--suska-accent);
+    --bs-btn-hover-border-color: var(--suska-accent);
+    --bs-btn-hover-color: var(--suska-surface);
+}
+
+/* -------------------------------------------------------------------
+ * SILBENTRENNUNG
+ * Fließtext trennt automatisch (Sprache kommt aus <html lang="de">).
+ * Feste Elemente wie Menü, Inhaltsverzeichnis, Footer, Überschriften,
+ * Code, Buttons und Tabellenköpfe werden nie getrennt.
+ * ------------------------------------------------------------------- */
+body {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+}
+.navbar, .toc, .toc-inline, #site-footer,
+h1, h2, h3, h4, h5, h6, .page-kicker, .board-chip,
+pre, code, kbd, .btn, .badge, .copy-btn, th {
+    -webkit-hyphens: manual;
+    hyphens: manual;
 }

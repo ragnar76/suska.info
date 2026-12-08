@@ -352,7 +352,7 @@ if (file_exists($leadin_file)) {
 <body id="body-root">
     <a href="#main-content" class="skip-link visually-hidden-focusable" id="skip-to-content-link">Direkt zum Inhalt springen</a>
     
-    <nav class="navbar navbar-expand-lg sticky-top bg-dark bg-gradient shadow container" id="site-navigation" aria-label="Hauptnavigation des Blogs">
+    <nav class="navbar navbar-expand-lg sticky-top navbar-glass shadow container" data-bs-theme="dark" id="site-navigation" aria-label="Hauptnavigation des Blogs">
         <div class="container" id="nav-container"> 
             <a class="navbar-brand text-white brand-retro" href="index.php" id="site-brand">
                 <i class="bi bi-cpu" id="brand-icon"></i> 
@@ -443,7 +443,7 @@ if (file_exists($leadin_file)) {
             <div class="mt-3 mb-4 col-12" id="content-wrapper">
                 
                 <?php if ($current_content['type'] === 'blog_overview'): ?>
-                    <section class="row" id="post-list">
+                    <section class="row gx-0" id="post-list">
                         <?php foreach ($posts as $index => $post): ?>
                             <article class="col-12 mb-4" id="post-<?= htmlspecialchars($post['slug']) ?>">
                                 <div class="card shadow-sm" id="card-<?= htmlspecialchars($post['slug']) ?>">
@@ -475,9 +475,9 @@ if (file_exists($leadin_file)) {
                         $category_label = !empty($current_content['category'])
                             ? ucwords(str_replace('_', ' ', $current_content['category'])) : '';
                     ?>
-                    <div class="row gx-0 gy-4" id="content-row">
+                    <div class="card shadow-sm content-card" id="single-content-card">
+                    <div class="row gx-0" id="content-row">
                     <article class="<?= $show_toc ? 'col-lg-9' : 'col-12' ?>" id="single-content">
-                        <div class="card shadow-sm content-card" id="single-content-card">
                         <div class="card-body" id="single-content-body">
                             
                             <?php if (!empty($current_content['title'])): ?>
@@ -518,10 +518,9 @@ if (file_exists($leadin_file)) {
                             <?php endif; ?>
 
                         </div>
-                        </div>
                     </article>
                     <?php if ($show_toc): ?>
-                        <aside class="col-lg-3 d-none d-lg-block ps-lg-4" id="toc-sidebar" aria-label="Inhaltsverzeichnis">
+                        <aside class="col-lg-3 d-none d-lg-block toc-col" id="toc-sidebar" aria-label="Inhaltsverzeichnis">
                             <nav class="toc" id="toc-nav">
                                 <div class="toc-title">Inhalt</div>
                                 <?php foreach ($toc as $t): ?>
@@ -531,6 +530,7 @@ if (file_exists($leadin_file)) {
                             </nav>
                         </aside>
                     <?php endif; ?>
+                    </div>
                     </div>
                 <?php endif; ?>
 
