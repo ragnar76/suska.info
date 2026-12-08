@@ -7,3 +7,6 @@ refs/
 
 # Lokale Claude-Einstellungen
 .claude/settings.local.json
+
+# Gepackte Releases (werden aus html/ erzeugt)
+release/
