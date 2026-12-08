@@ -407,19 +407,16 @@ if (file_exists($leadin_file)) {
         </div>
     </nav>
     <?php if (isset($current_content['type']) && ($current_content['type'] === 'home' || $current_content['type'] === 'blog_overview')): ?>
-        <header class="container" id="site-header">
-            <div class="row" id="header-content-row">
-                <div class="col-12" id="header-content-col">
-                    <div class="header-jumbotron mt-3 mb-3 shadow-sm" id="jumbotron-wrapper"> 
-                        <div class="header-content" id="jumbotron-text-wrapper"> 
-                            <h1 class="display-4 fw-bold text-retro-cursor" id="jumbotron-title">
-                                <?= $current_content['type'] === 'blog_overview' ? "Suska-Blog" : "Willkommen" ?>
-                            </h1>
-                            <p class="lead text-shadow-sm" id="jumbotron-subtitle">
-                                <?= $current_content['type'] === 'blog_overview' ? "Aktuelle Beiträge über meine Suska-Reise" : "Alles über Suskas" ?>
-                            </p>
-                        </div>
-                    </div>
+        <header class="container-no-padding" id="site-header">
+            <div class="header-jumbotron mt-3 mb-3" id="jumbotron-wrapper"> 
+                <div class="header-content" id="jumbotron-text-wrapper"> 
+                    <div class="header-kicker" id="jumbotron-kicker">FPGA · Atari · Open Source</div>
+                    <h1 class="display-4 fw-bold text-retro-cursor" id="jumbotron-title">
+                        <?= $current_content['type'] === 'blog_overview' ? "Suska-Blog" : "Willkommen" ?>
+                    </h1>
+                    <p class="lead text-shadow-sm" id="jumbotron-subtitle">
+                        <?= $current_content['type'] === 'blog_overview' ? "Aktuelle Beiträge über meine Suska-Reise" : "Alles über Suskas" ?>
+                    </p>
                 </div>
             </div>
         </header>

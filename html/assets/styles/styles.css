@@ -92,31 +92,59 @@ body {
 }
 .form-switch { min-height: 1.5rem; }
 .header-jumbotron {
-    background-image: url('../images/header-image.jpg'); 
-    background-size: cover;
-    background-position: center;
-    height: 18.75rem; 
+    position: relative;
+    height: clamp(15rem, 26vw, 24rem);
     color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    position: relative;
-    max-width: 100%; 
-    margin: 0; 
-    border-radius: 0.5rem; 
-    overflow: hidden; 
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: #050807;
+    box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    border-bottom: 2px solid #5fd7d7;
 }
+/* Bild als eigene Ebene, damit es langsam zoomen kann */
 .header-jumbotron::before {
     content: "";
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.4);
+    inset: 0;
+    background: url('../images/header-image.jpg') center / cover no-repeat;
+    animation: header-drift 30s ease-in-out infinite alternate;
 }
-.header-content { position: relative; z-index: 10; padding: 20px; }
+/* Vignette, Abdunklung zur Mitte und CRT-Scanlines */
+.header-jumbotron::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px),
+        radial-gradient(ellipse at center, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.55) 60%, rgba(0, 0, 0, 0.85) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%);
+    pointer-events: none;
+}
+@keyframes header-drift {
+    from { transform: scale(1.02) translateX(0); }
+    to   { transform: scale(1.12) translateX(-2%); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .header-jumbotron::before { animation: none; }
+}
+.header-content { position: relative; z-index: 10; padding: 1.25rem; }
+.header-kicker {
+    font-family: 'AtariST', monospace;
+    color: #5fd7d7;
+    letter-spacing: .25em;
+    font-size: clamp(.75rem, .5vw + .6rem, 1rem);
+    margin-bottom: .5rem;
+    text-transform: uppercase;
+}
+.header-jumbotron h1 {
+    text-shadow: 0 0 .15em rgba(255, 255, 255, 0.6), 0 0 .6em rgba(95, 215, 215, 0.55);
+    letter-spacing: .04em;
+}
+.header-jumbotron .lead { text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8); }
 .post-title-link { text-decoration: none; color: inherit; }
 .post-title-link:hover { text-decoration: underline; }
 
