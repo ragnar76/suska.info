@@ -10,6 +10,8 @@ header("Cache-Control: public, max-age=300");
 // ----------------------------------------------------
 define('SITE_TITLE', 'suska.info'); // Wird im Browser-Tab verwendet (Standardtitel)
 define('SITE_BRAND', 'suska.info'); // Wird in der Navbar als Name/Logo verwendet
+define('SITE_URL', 'https://suska.info'); // Öffentliche Adresse, für Canonical- und Open-Graph-URLs (ohne / am Ende)
+define('SITE_IMAGE', 'assets/images/og-default.jpg'); // Vorschaubild für Seiten ohne eigenes Bild (1200x630)
 // ----------------------------------------------------
 
 
@@ -240,6 +242,7 @@ if (!empty($requested_path) && $base_segment === 'blog') {
         unset($post);
         $current_content = ['type' => 'blog_overview', 'posts' => $posts];
         $meta['title'] = 'Blog-Übersicht | ' . SITE_TITLE;
+        $meta['description'] = 'Blog rund um die Suskas: Neuigkeiten, Basteleien und alles, was sich auf suska.info tut.';
     }
 
 } elseif (!empty($requested_path)) {
@@ -331,6 +334,41 @@ if (file_exists($leadin_file)) {
 
 // ----------------------------------------------------
 ?>
+<?php
+// 6. SEO: Canonical-URL, Open-Graph-Typ und Vorschaubild
+//    Frontmatter "image: assets/images/xyz.jpg" überschreibt das Bild einer Seite oder eines Beitrags.
+$board_images = [
+    'Suska_III-B' => 'assets/images/og-suska3b.jpg',
+    'Suska_III-C' => 'assets/images/og-suska3c.jpg',
+    'Suska_IV-B'  => 'assets/images/og-suska4b.jpg',
+];
+$content_meta = $current_content['meta'] ?? [];
+$content_type = $current_content['type'] ?? '';
+
+$meta['og_type'] = $content_type === 'post' ? 'article' : 'website';
+$meta['robots'] = in_array($content_type, ['404', 'error'], true) ? 'noindex, follow' : 'index, follow';
+$meta['canonical'] = '';
+if ($meta['robots'] === 'index, follow') {
+    $meta['canonical'] = SITE_URL . '/' . ($requested_path !== ''
+        ? '?p=' . implode('/', array_map('rawurlencode', $path_parts))
+        : '');
+}
+
+$image = $content_meta['image']
+    ?? $board_images[$current_content['category'] ?? '']
+    ?? SITE_IMAGE;
+$meta['image'] = SITE_URL . '/' . ltrim($image, '/');
+// Größe nur angeben, wenn es eines der vorbereiteten 1200x630-Bilder ist
+$meta['image_sized'] = !isset($content_meta['image']);
+// Für Vorschaukarten den reinen Titel ohne " | suska.info"
+$meta['og_title'] = !empty($current_content['title']) && $content_type !== 'home'
+    ? $current_content['title']
+    : ($content_type === 'blog_overview' ? 'Suska-Blog' : SITE_TITLE);
+$meta['published'] = '';
+if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_content['date'] ?? '', $m)) {
+    $meta['published'] = $m[0];
+}
+?>
 <!DOCTYPE html>
 <html lang="de" data-bs-theme="dark" id="html-root">
 <head id="head-element">
@@ -338,6 +376,39 @@ if (file_exists($leadin_file)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" id="meta-viewport">
     <title id="page-title"><?= htmlspecialchars($meta['title']) ?></title>
     <meta name="description" content="<?= htmlspecialchars($meta['description']) ?>" id="meta-description">
+    <meta name="robots" content="<?= $meta['robots'] ?>">
+    <meta name="author" content="ragnar">
+    <meta name="theme-color" content="#17191a">
+    <?php if ($meta['canonical'] !== ''): ?>
+    <link rel="canonical" href="<?= htmlspecialchars($meta['canonical']) ?>">
+    <?php endif; ?>
+
+    <!-- Open Graph (Mastodon, Facebook, Messenger, ...) -->
+    <meta property="og:site_name" content="<?= htmlspecialchars(SITE_TITLE) ?>">
+    <meta property="og:locale" content="de_DE">
+    <meta property="og:type" content="<?= $meta['og_type'] ?>">
+    <meta property="og:title" content="<?= htmlspecialchars($meta['og_title']) ?>">
+    <meta property="og:description" content="<?= htmlspecialchars($meta['description']) ?>">
+    <?php if ($meta['canonical'] !== ''): ?>
+    <meta property="og:url" content="<?= htmlspecialchars($meta['canonical']) ?>">
+    <?php endif; ?>
+    <meta property="og:image" content="<?= htmlspecialchars($meta['image']) ?>">
+    <?php if ($meta['image_sized']): ?>
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <?php endif; ?>
+    <?php if ($meta['published'] !== ''): ?>
+    <meta property="article:published_time" content="<?= $meta['published'] ?>">
+    <?php endif; ?>
+
+    <!-- Twitter/X und Co. -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= htmlspecialchars($meta['og_title']) ?>">
+    <meta name="twitter:description" content="<?= htmlspecialchars($meta['description']) ?>">
+    <meta name="twitter:image" content="<?= htmlspecialchars($meta['image']) ?>">
+
+    <!-- Mastodon: Profil-Verknüpfung (verified link) -->
+    <link rel="me" href="https://mastodon.social/@zwangseinweisung">
 
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='currentColor' d='M5 5.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5z'/><path fill='currentColor' d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1m1 3.5H7.5A1.5 1.5 0 0 0 6 5.5v5A1.5 1.5 0 0 0 7.5 12H9z'/></svg>" id="favicon-link">
 
