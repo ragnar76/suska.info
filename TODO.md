@@ -5,7 +5,7 @@ Ist ein Punkt geklärt, die passende Seite unter `html/pages/` ergänzen und den
 
 ## Noch zu klären
 
-- [ ] **III-B/BF: Beschriftung des ISP-Steckers des System-Controllers.**
+- [ ] **III-B: Beschriftung des ISP-Steckers des System-Controllers.**
   Steht weder in den Mails noch im Repository noch in der Setup-Procedure; deren einziges Platinenfoto zeigt ein III-C.
   Betrifft: `Suska_III-B/flashen.md` (stand dort bis 12/2026 als „Offene Punkte“)
 - [x] **IV-B: Ein oder zwei µSD-Slots?** Geklärt 12/2026: zwei Slots, „SD-Card“ (Oberseite, normal große SD) für die Atari-Festplatte und der unbeschriftete AVR-µSD-Slot (Lötseite, microSD) für die FPGA-Shell. Deshalb zeigt der Bestückungsplan der Oberseite nur einen Slot. Steht jetzt auf `Suska_IV-B/anschluesse.md`.
@@ -31,7 +31,10 @@ Diese stehen auf der Webseite als Warnung für die Leser („im Zweifel ausprobi
   Betrifft: `Suska_III-B/tipps.md`
 - [ ] **IV-B picoWifi 2:** ungetestet, nur das normale picoWifi ist bestätigt.
   Betrifft: `Suska_IV-B/tipps.md`, `Suska_IV-B/zubehoer.md`
-- [ ] **BF-HFuse:** alte Readme `0x97` (JTAG an), Repository `0xD7`.
+- [ ] **TOS 1.x mit 68K10-Core:** Releasenotes 2K26A: „TOS 1.00–1.06 booten nicht mit 68K10/68K30L/68K30“. Die Seiten zum III-B und III-C sagen, beim 68K10-Core laufe ein TOS bei 0xFC0000 im 68000-Modus.
+  Betrifft: `Dokumentation/allgemeine_tipps.md` (Bekannte Probleme), `Suska_III-C/tipps.md`, `Suska_III-B/tipps.md`
+- [ ] **IV-B Extension-Board-Sequencer:** Laut Kopf des IV-B-Cores seit 2K25B eingebaut, laut Releasenotes 2K26A erst „the next upcoming feature“.
+  Betrifft: `Suska_IV-B/uebersicht.md` (Ausblick)
 - [ ] **III-B Schalter 1–2:** Readme der Daten-CD (2020) zeigt eine andere Belegung als die aktuelle Doku (core-abhängig).
 
 ## Fehler in den Upstream-Howtos (umatthe/suska4)

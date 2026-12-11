@@ -8,7 +8,7 @@ os: linux
 Auf jeder Suska sitzt mindestens ein AVR-Mikrocontroller von Atmel. Auf ihm läuft die Firmware, also die **FPGA-Shell**. Diese Seite erklärt das Flashen allgemein. Die passenden Dateien, Fuses und Stecker stehen auf den Seiten der einzelnen Boards:
 
 * [Suska III-C flashen](?p=Suska_III-C/flashen)
-* [Suska III-B flashen](?p=Suska_III-B/flashen) (auch III-BF)
+* [Suska III-B flashen](?p=Suska_III-B/flashen)
 * [Suska IV-B flashen](?p=Suska_IV-B/flashen)
 
 ## 1. Was man braucht
@@ -25,7 +25,6 @@ Auf jeder Suska sitzt mindestens ein AVR-Mikrocontroller von Atmel. Auf ihm läu
 | III-C | System-Controller | ATmega16, 8 MHz | `0x3F` | `0xFF` | `0xDF` | – | Legacy |
 | III-C | PS/2-Controller | ATmega16, 4 MHz | `0x3F` | `0xDF` | `0x45` | – | Legacy |
 | III-B | System-Controller | ATmega644, 8 MHz | `0x3F` | `0xE7` | `0xD9` | `0xFF` | `system-b.hex` |
-| III-BF | System-Controller | ATmega649a, 16 MHz | `0x3F` | `0xEF` | `0xD7` | `0xFF` | `system-bf.hex` |
 | IV-B | System-Controller | ATmega649, 16 MHz | `0x3F` | `0xEF` | `0xD7` | `0xFF` | `system-bf.hex` |
 
 Beim III-C flasht man normalerweise nur den SDCard-Controller. System- und PS/2-Controller laufen mit der Legacy-Firmware und müssen nicht angefasst werden.
@@ -52,7 +51,7 @@ avrdude> r efuse
 avrdude> quit
 ```
 
-Für die BF- und IV-B-Boards nimmt man `-p m649 -F`. Das `-F` ist nötig, weil avrdude die Signatur des ATmega649 sonst ablehnt.
+Für die IV-B nimmt man `-p m649 -F`. Das `-F` ist nötig, weil avrdude die Signatur des ATmega649 sonst ablehnt.
 
 Stimmen die Werte mit der Tabelle oben überein, kann man direkt zu Schritt 6 springen.
 
@@ -80,7 +79,7 @@ Falsche Fuses können den AVR unbrauchbar machen, z. B. wenn SPIEN gelöscht ode
 avrdude -c avrispmkII -p m644 -P usb -U f:w:sdc-c.hex
 ```
 
-bzw. für BF und IV-B:
+bzw. für die IV-B:
 
 ```
 avrdude -c avrispmkII -p m649 -P usb -F -U f:w:system-bf.hex

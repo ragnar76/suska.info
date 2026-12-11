@@ -1,11 +1,11 @@
 Suska III-B Anschlüsse
 ---
-description: Anschlüsse, Tasten und Schalter des Suska-III-B und III-BF
+description: Anschlüsse, Tasten und Schalter des Suska-III-B
 status: 200
 order: 20
 hinweis: Für das III-B gibt es kein Handbuch wie für das III-C. Diese Seite fasst zusammen, was aus Mails, Readmes und dem Firmware-Repository bekannt ist. Ergänzungen und Fotos sind willkommen!
 ---
-Das Suska-III-B ist ein kompaktes STE-kompatibles Board mit Cyclone-III-FPGA (EP3C25). Das **III-BF** ist eine Weiterentwicklung mit einem ATmega649a als System-Controller und 32 Bit breitem ALTRAM. Vom BF gibt es nur sehr wenige Exemplare.
+Das Suska-III-B ist ein kompaktes STE-kompatibles Board mit Cyclone-III-FPGA (EP3C25).
 
 ## Bekannte Anschlüsse
 
@@ -15,18 +15,11 @@ Das Suska-III-B ist ein kompaktes STE-kompatibles Board mit Cyclone-III-FPGA (EP
 | PS/2-Tastatur und -Maus | über den System-Controller (AVR) |
 | Joystick | hängt am Tastatur-AVR, **keine** Enhanced-Joystick-Ports wie beim III-C |
 | SD-Karte (unterer Slot) | am System-Controller: Festplatte (Gigafile) und Dateien für die FPGA-Shell |
-| UART (3-polig) | [FPGA-Shell](?p=Dokumentation/fpga-shell), 38400 Baud, z. B. mit dem [Downloadadapter](?p=Suska_III-B/zubehoer#downloadadapter). Beim III-B mit der Tastatur geteilt. |
+| UART (3-polig) | [FPGA-Shell](?p=Dokumentation/fpga-shell), 38400 Baud, z. B. mit dem [Downloadadapter](?p=Suska_III-B/zubehoer#downloadadapter). Mit der Tastatur geteilt. |
 | AVR-ISP | Firmware des System-Controllers flashen; Beschriftung auf der Platine ist uns nicht bekannt |
-| Active Serial / JTAG | für ByteBlaster bzw. USB-Blaster; beim **BF** nur Pads für einen Nadeladapter |
+| Active Serial / JTAG | für ByteBlaster bzw. USB-Blaster |
 
 Beim ISP-Flashen darf keine SD-Karte stecken, weil ISP und SD-Karte dieselben Leitungen nutzen. Wie man flasht, steht unter [Suska III-B flashen](?p=Suska_III-B/flashen).
-
-### Besonderheiten des III-BF
-
-* Insgesamt gibt es nur zwei BF-Boards, beide für Entwickler.
-* zwei µSD-Slots und eigene UARTs, die FPGA-Shell läuft dauerhaft
-* Stromversorgung über USB-C. Die Buchse bricht unter Last leicht ab. Abhilfe: zwei Drähte zur Einspeisung direkt anlöten.
-* JTAG und Active Serial nur als Pads für einen Nadeladapter
 
 ## Tasten
 

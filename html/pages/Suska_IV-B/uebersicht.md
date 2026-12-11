@@ -38,6 +38,10 @@ Wer WLAN möchte, steckt ein picoWifi auf den internen Micro-USB-Anschluss und s
 
 Außerdem gibt es einen [Blogeintrag zur neuen Suska](?p=blog/003_neue_suska).
 
+## Ausblick
+
+Laut den [Releasenotes 2K26A](http://download.experiment-s.de/Configware/2K26A/Releasenotes-2K26A.txt) kommt als Nächstes vermutlich der „Suska-IV-B-Sequencer“. Außerdem ist eine **Suska-IV-C** angekündigt. Für sie ist im Falcon-Core schon eine IDE-Schnittstelle vorbereitet.
+
 ## Links
 
 * Doku, Firmware, Cores und HD-Images: [{SUSKA4} auf GitHub](https://github.com/{SUSKA4})

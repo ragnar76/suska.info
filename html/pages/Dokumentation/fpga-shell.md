@@ -7,13 +7,13 @@ os: linux
 ---
 Die **FPGA-Shell** ist die Firmware auf dem AVR-Mikrocontroller der Suska. Sie läuft über eine serielle Schnittstelle und kann:
 
-* das Board einschalten und das FPGA initialisieren (III-B, III-BF, IV-B)
-* PS/2-Tastatur und -Maus bedienen (III-B, III-BF, IV-B)
+* das Board einschalten und das FPGA initialisieren (III-B, IV-B)
+* PS/2-Tastatur und -Maus bedienen (III-B, IV-B)
 * den **Config-Flash** mit einem neuen FPGA-Core beschreiben
 * den **TOS-Flash** mit Betriebssystemen füllen
 * Debug- und Testfunktionen ausführen
 
-Auf dem III-B, III-BF und IV-B ist die Shell Pflicht und ab Werk installiert. Auf dem III-C ist sie optional und muss evtl. erst auf den SDCard-Controller geflasht werden, siehe [AVR flashen](?p=Dokumentation/avr_flashen).
+Auf dem III-B und IV-B ist die Shell Pflicht und ab Werk installiert. Auf dem III-C ist sie optional und muss evtl. erst auf den SDCard-Controller geflasht werden, siehe [AVR flashen](?p=Dokumentation/avr_flashen).
 
 ## 1. Verbindung herstellen
 
@@ -22,7 +22,7 @@ Man braucht einen **USB-Seriell-Adapter** (UART, z. B. mit FT232 oder CP2102, od
 | Board | Anschluss | SD-Karte |
 |---|---|---|
 | III-C | SDC_DEBUG (X43): Pin 1 TxD, Pin 2 RxD, Pin 3 GND | SD-Slot X41 (Platinenunterseite) |
-| III-B / BF | 3-poliger UART-Anschluss | unterer SD-Slot |
+| III-B | 3-poliger UART-Anschluss | unterer SD-Slot |
 | IV-B | AVR-Debug | AVR-µSD-Slot (microSD, Lötseite) |
 
 Hat der Adapter einen Spannungsschalter, stellt man ihn auf **5 V**. TxD des Adapters gehört an RxD des Boards und umgekehrt.
@@ -60,7 +60,7 @@ Den Adapter am besten **vor** dem Einschalten anschließen, dann sieht man die S
 | `cat datei.txt` | Datei als Text anzeigen |
 | `hex datei.bin` | Datei als Hexdump anzeigen |
 | `do datei.bat` | Befehle aus einer Datei ausführen |
-| `reset` | III-B/BF und IV-B: System ausschalten (wieder einschalten mit `#`). III-C: AVR neu starten, SD-Karte neu einlesen |
+| `reset` | III-B und IV-B: System ausschalten (wieder einschalten mit `#`). III-C: AVR neu starten, SD-Karte neu einlesen |
 | `res 0/1/2` | Reset-Pin des FPGA: 0 = inaktiv, 1 = aktiv, 2 = Puls von 0,5 s |
 | `cres 0/1/2` | Core-Reset-Pin des FPGA, Werte wie bei `res` |
 
@@ -145,7 +145,7 @@ Para filename: hallo.txt
 BF fpga-shell:>
 ```
 
-Ausprobiert auf einer IV-B mit AVR-Firmware 20250729. Die IV-B meldet sich dabei als „Suska-III-BF FPGA-Shell“, weil sie die Firmware mit dem BF teilt.
+Ausprobiert auf einer IV-B mit AVR-Firmware 20250729. Die IV-B meldet sich dabei als „Suska-III-BF FPGA-Shell“. So heißt die Firmware, die sie verwendet.
 
 ### Fehlermeldungen beim Start
 

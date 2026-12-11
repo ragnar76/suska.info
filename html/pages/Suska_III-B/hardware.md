@@ -1,6 +1,6 @@
 Suska III-B Hardware
 ---
-description: Aufbau und Bausteine des Suska-III-B und III-BF
+description: Aufbau und Bausteine des Suska-III-B
 status: 200
 order: 10
 hinweis: Zum III-B gibt es kein ausführliches Handbuch. Diese Seite fasst zusammen, was aus Readmes, Core-Dateien und Mails bekannt ist. Ergänzungen sind willkommen!
@@ -16,21 +16,20 @@ Das Suska-III-B ist eine kompakte, günstigere Variante der Suska-III-Reihe, sei
 
 ## Eckdaten
 
-| | III-B | III-BF |
-|---|---|---|
-| FPGA | Altera Cyclone III, **EP3C25** | Intel Cyclone 10 LP, **10CL120** |
-| System-Controller | ATmega644, 8 MHz | ATmega649a, 16 MHz |
-| ALTRAM | 16 MB | 32 Bit breit, im selben Chip wie das ST-RAM |
-| TOS-Flash | 8 MB, 16 Slots à 512 KB | 8 MB, 16 Slots à 512 KB |
-| SD-Karte | am AVR, unterer Slot (Gigafile + FPGA-Shell) | 2 µSD-Slots |
-| FPGA-Shell | nur beim Einschalten erreichbar | dauerhaft, eigene UARTs |
-| Stromversorgung | | USB-C |
+| | |
+|---|---|
+| FPGA | Altera Cyclone III, **EP3C25** |
+| System-Controller | ATmega644, 8 MHz |
+| ALTRAM | 16 MB |
+| TOS-Flash | 8 MB, 16 Slots à 512 KB |
+| SD-Karte | am AVR, unterer Slot (Gigafile + FPGA-Shell) |
+| FPGA-Shell | nur beim Einschalten erreichbar |
 
 Weitere Bausteine laut Core: SDRAM, Video-DAC, Audio-DAC über SPI und die Echtzeituhr DS1392 (wie beim III-C).
 
 ## Der System-Controller
 
-Beim B- und BF-Board ist die [FPGA-Shell](?p=Dokumentation/fpga-shell) **Pflicht**. Der AVR
+Beim III-B ist die [FPGA-Shell](?p=Dokumentation/fpga-shell) **Pflicht**. Der AVR
 
 * schaltet das Board ein und aus,
 * lädt das FPGA,
@@ -50,7 +49,7 @@ Auf der Daten-CD (Januar 2022) liegen Cores der Version **2K21A** für drei CPUs
 | STE 68K10 | wählt den CPU-Modus über die TOS-Adresse (0xFC.. = 68000, 0xE0.. = 68010) |
 | STE 68K30L | 68030 ohne MMU, das Maximum für das B-Board |
 
-Für einen Falcon-Core ist das FPGA des B-Boards zu klein. Das BF hat mit dem Cyclone 10 LP deutlich mehr Platz. Empfehlenswert sind Cores **ohne** Floppy-Emulation, siehe [Tipps](?p=Suska_III-B/tipps).
+Für einen Falcon-Core ist das FPGA des B-Boards zu klein. Empfehlenswert sind Cores **ohne** Floppy-Emulation, siehe [Tipps](?p=Suska_III-B/tipps).
 
 ## Unterlagen
 

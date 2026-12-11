@@ -1,6 +1,6 @@
 Suska III-B Tipps
 ---
-description: Tipps, Tricks und bekannte Probleme beim Suska-III-B und III-BF
+description: Tipps, Tricks und bekannte Probleme beim Suska-III-B
 status: 200
 order: 40
 ---
@@ -61,11 +61,5 @@ Leere Slots füllt man mit einer 512-KB-Leerdatei. Dann alles mit `cat` aneinand
 * ALTRAM nur 16 MB, Festplatte nur über die Gigafile (kein IDE).
 * Der Joystick hängt am Tastatur-AVR, es gibt keine Enhanced-Joystick-Ports.
 * Es empfiehlt sich eher das III-C oder IV-B Board.
-
-## III-BF
-
-* Die USB-C-Buchse bricht unter Last leicht ab. Vorsichtig behandeln oder die Versorgung über angelötete Drähte einspeisen.
-* Das ALTRAM ist 32 Bit breit, liegt aber im selben Chip wie das ST-RAM und ist daher nicht schneller.
-* Die FPGA-Shell läuft dauerhaft, die Tastatur stört nicht.
 
 Siehe auch die [allgemeinen Tipps für alle Suskas](?p=Dokumentation/allgemeine_tipps).

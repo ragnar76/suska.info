@@ -1,6 +1,6 @@
 Suska III-B Zubehör
 ---
-description: Der Downloadadapter für die FPGA-Shell des Suska-III-B und -BF
+description: Der Downloadadapter für die FPGA-Shell des Suska-III-B
 status: 200
 order: 25
 siehe: Suska_III-B/anschluesse, Dokumentation/fpga-shell, Suska_III-B/flashen
@@ -17,7 +17,7 @@ Neues Zubehör speziell für das III-B gibt es nicht mehr. Der Downloadadapter a
 <figcaption>Suska-IV Downloadadapter · Foto: Inventronik</figcaption>
 </figure>
 
-Der [Downloadadapter](https://shop.inventronik.de/de/startseite/40-suska-iv-downloadadapter.html) (34,00 €) ist ein USB-Seriell-Adapter mit FTDI-Chip. Er wird zwar als Suska-IV-Zubehör verkauft, funktioniert aber genauso am III-B und III-BF. Linux, Windows und macOS erkennen ihn ohne extra Treiber.
+Der [Downloadadapter](https://shop.inventronik.de/de/startseite/40-suska-iv-downloadadapter.html) (34,00 €) ist ein USB-Seriell-Adapter mit FTDI-Chip. Er wird zwar als Suska-IV-Zubehör verkauft, funktioniert aber genauso am III-B. Linux, Windows und macOS erkennen ihn ohne extra Treiber.
 
 Angeschlossen wird er am **3-poligen UART-Anschluss**, an dem die [FPGA-Shell](?p=Dokumentation/fpga-shell) läuft. Damit kann man TOS und FPGA-Cores flashen und Systeminformationen auslesen, siehe [Flashen](?p=Suska_III-B/flashen).
 

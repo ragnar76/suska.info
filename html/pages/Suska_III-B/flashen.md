@@ -1,22 +1,22 @@
 Suska III-B flashen
 ---
-description: AVR-Firmware, FPGA-Core und TOS beim Suska-III-B und III-BF flashen
+description: AVR-Firmware, FPGA-Core und TOS beim Suska-III-B flashen
 status: 200
 order: 30
 os: linux
 siehe: Dokumentation/avr_flashen, Dokumentation/fpga-shell, Dokumentation/quartus_flashen
 ---
-Diese Anleitung beschreibt, wie man beim Suska-III-B und Suska-III-BF die AVR-Firmware, den FPGA-Core und die TOS-Images einspielt.
+Diese Anleitung beschreibt, wie man beim Suska-III-B die AVR-Firmware, den FPGA-Core und die TOS-Images einspielt.
 
 ## Überblick
 
 | Was | Wo liegt es | Womit |
 |---|---|---|
-| AVR-Firmware (FPGA-Shell) | System-Controller (III-B: ATmega644, III-BF: ATmega649a) | AVR-ISP-Programmer + avrdude |
+| AVR-Firmware (FPGA-Shell) | System-Controller (ATmega644) | AVR-ISP-Programmer + avrdude |
 | FPGA-Core | Config-Flash | FPGA-Shell (`.rbf`) oder ByteBlaster (`.pof`/`.sof`) |
 | TOS | TOS-Flash (16 Slots à 512 KB) | FPGA-Shell (`f-*`-Befehle) |
 
-Beim B- und BF-Board ist die FPGA-Shell **Pflicht**. Der System-Controller schaltet das Board ein, initialisiert das FPGA, bedient PS/2-Tastatur und -Maus und flasht Config- und TOS-Flash. Die Firmware ist ab Werk installiert.
+Beim III-B ist die FPGA-Shell **Pflicht**. Der System-Controller schaltet das Board ein, initialisiert das FPGA, bedient PS/2-Tastatur und -Maus und flasht Config- und TOS-Flash. Die Firmware ist ab Werk installiert.
 
 Quellcode und Binaries der Firmware liegen im Repository [umatthe/suska-firmware](https://github.com/umatthe/suska-firmware) im Verzeichnis `bin/`.
 
@@ -26,7 +26,7 @@ Quellcode und Binaries der Firmware liegen im Repository [umatthe/suska-firmware
 - SD-Karte, FAT16 oder FAT32, max. 32 GB, für den **unteren** SD-Slot
 - Terminalprogramm, eingestellt auf **38400 Baud, 8N1**, Local Echo an
 - für die AVR-Firmware: AVR-ISP-Programmer (z. B. AVRISP mkII) und avrdude
-- optional: ByteBlaster / USB-Blaster mit Quartus: **13.0** für das III-B (Cyclone III), eine aktuelle Quartus Prime Lite für das III-BF (Cyclone 10 LP)
+- optional: ByteBlaster / USB-Blaster mit Quartus: **Quartus II 13.0** (Cyclone III)
 
 ## 1. Verbindung zur FPGA-Shell
 
@@ -38,8 +38,6 @@ Beim **Suska-III-B** teilt sich dieser Anschluss die Leitungen mit der Tastatur.
 2. Board einschalten.
 3. Sobald die Shell dazu auffordert, **schnell eine Taste drücken**. Dann bleibt das Board in der Shell.
 4. Mit `reset` und anschließend `#` startet das Board wieder normal. Am ausgeschalteten Board schaltet `#` es ein.
-
-Beim **III-BF** gibt es dieses Problem nicht. Es hat eigene UARTs und eine permanente Shell.
 
 Ältere B-Firmware bootete nur mit angeschlossener PS/2-Tastatur und -Maus. Seit 2022 gibt es eine Firmware, die das behebt.
 
@@ -66,21 +64,9 @@ avrdude -c avrispmkII -p m644 -P usb -U f:w:bin/suska-iii-b/system-b.hex
 
 Die Setup-Procedure von 2016 nennt als Alternative HFuse `0xC9`. Damit ist der Watchdog immer aktiv (WDTON).
 
-### Suska-III-BF (ATmega649a, 16 MHz)
-
-```
-avrdude -c avrispmkII -p m649 -P usb -F -U f:w:bin/suska-bf/system-bf.hex
-```
-
-| Lock | LFuse | HFuse | EFuse |
-|---|---|---|---|
-| `0x3F` | `0xEF` | `0xD7` | `0xFF` |
-
-Beim BF ist der JTAG-Anschluss des AVR abgeschaltet, weil die Firmware die Pins PF7–PF4 selbst nutzt. Eine ältere Firmware-Readme (vor 2025) nennt noch HFuse `0x97`. Damit wäre JTAG eingeschaltet. Maßgeblich ist der neuere Wert `0xD7`.
-
 ### Fuses prüfen oder setzen
 
-Im Terminalmodus von avrdude (`-t`). Beim BF kommt wieder `-p m649 -F` dazu.
+Im Terminalmodus von avrdude (`-t`):
 
 ```
 avrdude -c avrispmkII -p m644 -P usb -t
@@ -148,24 +134,26 @@ cat kos104de.img tos100de.img tos104de.img ... etoscli.img > tosfile.img
 
 Die Belegung hat sich zwischen den Versionen geändert. Maßgeblich ist die Textdatei, die zur jeweiligen Kollektion gehört. Die Tabelle zeigt den aktuellen Stand aus dem suska4-Repository. Die Daten-CD von 2022 hatte z. B. noch `etos101` auf 1000, nichts auf 1001 und `etoscli-k30` auf 1011.
 
-| Schalter 3–6 | TOS | Offset | Board |
-|---|---|---|---|
-| 0000 | kos104de | 0x000000 | B, BF |
-| 0001 | tos100de | 0x080000 | B, BF |
-| 0010 | tos104de | 0x100000 | B, BF |
-| 0011 | tos104uk | 0x180000 | B, BF |
-| 0100 | tos206de | 0x200000 | B, BF |
-| 0101 | tos206uk | 0x280000 | B, BF |
-| 0110 | tos306bf | 0x300000 | B, BF |
-| 0111 | tos404bf | 0x380000 | BF |
-| 1000 | etos130 | 0x400000 | B, BF |
-| 1001 | tos404bf-68k30l | 0x480000 | BF |
-| 1010 | tos404 | 0x500000 | BF |
-| 1011 | leer | 0x580000 | B, BF |
-| 1100 | leer | 0x600000 | B, BF |
-| 1101 | etoscurr | 0x680000 | B, BF |
-| 1110 | etosdebug | 0x700000 | BF |
-| 1111 | etoscli | 0x780000 | B, BF |
+| Schalter 3–6 | TOS | Offset |
+|---|---|---|
+| 0000 | kos104de | 0x000000 |
+| 0001 | tos100de | 0x080000 |
+| 0010 | tos104de | 0x100000 |
+| 0011 | tos104uk | 0x180000 |
+| 0100 | tos206de | 0x200000 |
+| 0101 | tos206uk | 0x280000 |
+| 0110 | tos306bf | 0x300000 |
+| 0111 | tos404bf | 0x380000 |
+| 1000 | etos130 | 0x400000 |
+| 1001 | tos404bf-68k30l | 0x480000 |
+| 1010 | tos404 | 0x500000 |
+| 1011 | leer | 0x580000 |
+| 1100 | leer | 0x600000 |
+| 1101 | etoscurr | 0x680000 |
+| 1110 | etosdebug | 0x700000 |
+| 1111 | etoscli | 0x780000 |
+
+Die Slots `0111`, `1001`, `1010` (TOS 4.04) und `1110` (etosdebug) sind auf dem III-B nicht nutzbar. TOS 4.04 braucht einen Falcon-Core, und dafür ist das FPGA des III-B zu klein.
 
 ## 5. Config-Schalter des B-Boards
 

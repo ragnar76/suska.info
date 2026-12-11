@@ -16,7 +16,7 @@ Die Suska-IV-B ist das neueste Board der Reihe, vorgestellt im August 2025 von W
 | System-Controller | ATmega649, 16 MHz, mit der [FPGA-Shell](?p=Dokumentation/fpga-shell) |
 | USB | ISP1164 mit 4-Port-Root-Hub, Lightning-kompatibel |
 | WLAN | optional über ein internes picoWifi (Raspberry Pi Pico W) |
-| Video | DVI |
+| Video | DVI/HDMI (IV-BH); laut Releasenotes gibt es auch eine Variante mit VGA-Ausgang (IV-BV) |
 | Uhr | batteriegepuffert, Knopfzelle Renata/Varta 364 |
 | Stromversorgung | 5 V über USB-C, unter 500 mA; Netzteil mit 1,5 A oder mehr empfohlen |
 
@@ -30,10 +30,17 @@ Ab Werk sind ein aktueller Falcon-Core und EmuTOS installiert. Wichtige Core-Ver
 |---|---|
 | 2K25B (24.12.2025) | Farben der Front-LEDs getauscht (Grün ↔ Blau, Rot ↔ Gelb) |
 | 20260409 | einzelne TOS-Slots tauschbar (`f-erase <slot>`), Boot von SCSI statt ACSI |
+| 2K26A (20.06.2026) | PS/2-Geräte frieren bei eingeschaltetem Blitter die Menüs nicht mehr ein; Config-Schalter 1–2 bei HDMI/DVI ohne Funktion |
 
 Die Cores liegen als `.rbf`, `.pof` und `.sof` im Repository unter `Configware/`. Wie man sie einspielt, steht unter [Suska IV-B flashen](?p=Suska_IV-B/flashen).
 
-Ein STE-Core ist nur rudimentär vorhanden. TOS 1.x und 2.x sind deshalb auf der IV-B derzeit nicht sinnvoll.
+Ein STE-Core ist nur rudimentär vorhanden. TOS 1.x und 2.x sind deshalb auf der IV-B derzeit nicht sinnvoll. Laut Releasenotes laufen die STE-Cores an HDMI womöglich nicht richtig, weil HDMI eine Mindestauflösung verlangt.
+
+Die IV-B ist Wolfgangs Testplattform. Ihr Cyclone 10 hat rund 80.000 Logikelemente, genug Platz für alle ST-, TT- und Falcon-Maschinen. Der Falcon-Core mit 32-Bit-Bus, ALTRAM, SCSI-Gigafile, USB und WLAN ersetzt dabei den TT. Ein Port auf FPGAs von Efinix (Trion) lässt sich zwar übersetzen, läuft aber noch nicht.
+
+### Lizenz
+
+Der IV-B-Core ist **nicht komplett Open Source**. Frei lizenziert sind die ST/STE-Bausteine (z. B. GLUE, MCU, Shifter, Blitter, MFP, Soundchip) und die CPUs 68K00, 68K10 und 68K30L. Die Falcon-Bausteine Videl, Combel und Falcon-DMA, der SCC, die Gigafile und der volle 68030 mit MMU und Caches gehören dagegen Inventronik. Den 68030 gibt es nur in den fertigen Cores.
 
 ## Zubehör
 

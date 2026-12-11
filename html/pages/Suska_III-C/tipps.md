@@ -83,6 +83,8 @@ Praktisch für den Datenaustausch:
 
 `Falcon-c.rbf` ist im Kern ein STE mit Combel und Videl, ohne DSP. EmuTOS erkennt ihn als Falcon, für TOS 4.04 gibt es eine gepatchte Version. Das Bild flimmert etwas, weil das Video-RAM nur 16 Bit breit angebunden ist. Ohne ACSI geht keine Gigafile, der Joystick-SD-Adapter funktioniert.
 
+Laut den [Releasenotes 2K26A](http://download.experiment-s.de/Configware/2K26A/Releasenotes-2K26A.txt) ist die Bildqualität des Falcon-Cores wegen des Platinenlayouts nicht perfekt, und USB funktioniert damit manchmal nicht richtig. Beim **68K00-Core** geht USB gar nicht: Der Core liest zwar das Revisionsregister des USB-Chips, danach gibt es aber keinen weiteren Zugriff.
+
 ## Sonstiges
 
 * **Core startet nicht richtig:** Die Cores reagieren empfindlich auf Restzustände im FPGA und im RAM. Strom ganz abziehen und **eine Minute warten**. Das Suska-C braucht lange, bis das RAM seinen Inhalt verliert.

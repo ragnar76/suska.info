@@ -64,6 +64,17 @@ Mit laufendem `UIPWIFI.TOS`:
 * Die **MMU abschalten** (Config-Schalter 8 auf On), sonst gibt es Illegal-Instruction-Fehler. Bewährt hat sich `mint000`.
 * Wer die `.prg`-Treiber startet, nutzt die TOS-Treiber von Lightning, nicht die MiNT-Treiber. Anleitung: [Lightning ST im newtosworld-Wiki](https://wiki.newtosworld.de/index.php?title=Lightning_ST).
 
+## Bekannte Probleme
+
+Laut den [Releasenotes 2K26A](http://download.experiment-s.de/Configware/2K26A/Releasenotes-2K26A.txt):
+
+* Die STE-Cores laufen an HDMI womöglich nicht richtig, weil HDMI eine Mindestauflösung verlangt.
+* Die AVR-Firmware lässt sich nur ohne Karte im AVR-µSD-Slot flashen, siehe [Flashen](?p=Suska_IV-B/flashen).
+* Mit EmuTOS und eingeschaltetem Blitter froren mit PS/2-Geräten die Menüs ein. Seit Core 2K26A ist das behoben, USB-Geräte waren nie betroffen.
+* Behoben in neueren Cores: Ein Adressierungsfehler im 68K30 (seitdem läuft **HDDRIVER V13**) und Fehler im SCSI-Controller 5380, sodass die Gigafile über SCSI funktioniert.
+
+Probleme mit TOS und Programmen, die alle Suskas betreffen, stehen unter [Allgemeine Tipps](?p=Dokumentation/allgemeine_tipps#bekannte-probleme).
+
 ## Serielle Schnittstellen
 
 * UART_MFP und UART_SCC laufen mit 38400 Baud. Am MFP-UART erscheinen je nach (Emu)TOS Debug-Ausgaben. Mit dem Kommandozeilen-EmuTOS läuft dort EmuCON. Dafür im Terminal Local Echo besser ausschalten.

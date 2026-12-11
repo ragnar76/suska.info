@@ -78,7 +78,7 @@ Die Schalter sitzen hinter der Öffnung **sys config** im Gehäuse. Zum Umstelle
 
 | Schalter | Funktion |
 |---|---|
-| 1–2 | Monitor: `10` = VGA, `01` = RGB, `00` = Monochrom (SM124) |
+| 1–2 | Monitor: `10` = VGA, `01` = RGB, `00` = Monochrom (SM124). Nur bei der IV-B mit VGA-Ausgang. Bei der IV-B mit HDMI/DVI-Ausgang sind die Schalter ab Core 2K26A ohne Funktion, der Core stellt dort fest VGA ein. |
 | 3–6 | TOS-Slot binär (Schalter 3 = MSB, Schalter 6 = LSB), 16 Slots à 512 KB |
 | 7 | ON = Caches des 68K30 aus |
 | 8 | ON = MMU des 68K30 aus |

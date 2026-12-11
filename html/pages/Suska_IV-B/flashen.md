@@ -87,7 +87,7 @@ Befehle der Shell:
 
 ## 2. AVR-Firmware flashen
 
-Das Suska-IV-B verwendet **dieselbe Firmware wie das Suska-III-BF**: `system-bf.hex` für einen ATmega649.
+Das Suska-IV-B verwendet die Firmware `system-bf.hex` für einen ATmega649. Deshalb meldet sich die Shell als „Suska-III-BF“.
 
 1. `system-bf.hex` aus `Firmware/` herunterladen und die Prüfsumme kontrollieren:
    ```
@@ -243,7 +243,7 @@ Ein TOS lässt sich auch ins RAM hinter dem ROM laden, ohne den Flash zu ändern
 
 | Schalter | Funktion |
 |---|---|
-| 1–2 | Monitor: `10` = VGA, `01` = RGB, `00` = Monochrom (SM124) |
+| 1–2 | Monitor: `10` = VGA, `01` = RGB, `00` = Monochrom (SM124). Nur bei der IV-B mit VGA-Ausgang. Bei der IV-B mit HDMI/DVI-Ausgang sind die Schalter ab Core 2K26A ohne Funktion, der Core stellt dort fest VGA ein. |
 | 3–6 | TOS-Slot binär, Schalter 3 = MSB, Schalter 6 = LSB |
 | 7 | ON = 68K30-Caches aus |
 | 8 | ON = 68K30-MMU aus |
