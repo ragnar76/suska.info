@@ -2,6 +2,9 @@
 mails/
 refs/
 
+# Ablage für neue Bilder, bevor sie aufbereitet in html/assets/images landen
+neue_bilder/
+
 # Editor-Backups
 *~
 
