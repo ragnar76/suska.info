@@ -21,13 +21,13 @@ Man braucht einen **USB-Seriell-Adapter** (UART, z. B. mit FT232 oder CP2102, od
 
 | Board | Anschluss | SD-Karte |
 |---|---|---|
-| III-C | SDC_DEBUG (X43): Pin 1 TxD, Pin 2 RxD, Pin 3 GND | SD-Slot |
+| III-C | SDC_DEBUG (X43): Pin 1 TxD, Pin 2 RxD, Pin 3 GND | SD-Slot X41 (Platinenunterseite) |
 | III-B / BF | 3-poliger UART-Anschluss | unterer SD-Slot |
-| IV-B | AVR-Debug | AVR-µSD-Slot |
+| IV-B | AVR-Debug | AVR-µSD-Slot (microSD, Lötseite) |
 
 Hat der Adapter einen Spannungsschalter, stellt man ihn auf **5 V**. TxD des Adapters gehört an RxD des Boards und umgekehrt.
 
-Die Karte für die Shell muss **normal formatiert** sein (MBR, FAT16 oder FAT32 mit 512-Byte-Sektoren). Ein mit Hatari erstelltes Festplatten-Image kann die Shell **nicht** lesen, siehe [Fehlermeldungen](#fehlermeldungen-beim-start). Bei der IV-B bleibt das Image deshalb im anderen Slot, die Shell bekommt eine eigene Karte im AVR-µSD-Slot.
+Die Karte für die Shell muss **normal formatiert** sein (MBR, FAT16 oder FAT32 mit 512-Byte-Sektoren), sonst meldet sie beim Start einen [Fehler](#fehlermeldungen-beim-start). Bei der IV-B hat die Shell mit dem AVR-µSD-Slot eine eigene microSD-Karte. Die Festplatte des Atari steckt im Slot „SD-Card“, siehe [zwei SD-Slots](?p=Suska_IV-B/anschluesse#zwei-sd-slots).
 
 ## 2. Terminal einstellen
 
@@ -97,15 +97,16 @@ Weitere Befehle wie `puzzle` (Benchmark), `sd` (Dateiserver für den Multicomp-C
 
 ## 4. Automatisch beim Start: `init.txt`
 
-Liegt im Hauptverzeichnis der Shell-Karte eine Datei **`init.txt`**, arbeitet die Shell sie beim Einschalten ab, genau wie mit `do`. So kann man z. B. bei jedem Start die Versionen anzeigen oder eine eigene Begrüßung ausgeben.
+Liegt im Hauptverzeichnis der Shell-Karte eine Datei **`init.txt`**, arbeitet die Shell sie beim Einschalten ab, genau wie mit `do`. So kann man z. B. die Versionen anzeigen oder eine eigene Begrüßung ausgeben.
 
+* **Die `init.txt` wird nach dem Start gelöscht.** Sie läuft also nur einmal. Wer sie beim nächsten Einschalten wieder haben will, muss sie neu auf die Karte kopieren.
 * **Ein Befehl pro Zeile.** Erlaubt ist alles, was man auch von Hand eintippen kann.
 * **Jede Zeile wird vor dem Ausführen in spitzen Klammern angezeigt**, z. B. `<info>`.
 * **Leere Zeilen** schaden nicht, erscheinen aber als `<>`. Das passiert auch durch den Zeilenumbruch nach dem letzten Befehl. Wer das vermeiden will, speichert die Datei ohne abschließenden Zeilenumbruch, z. B. mit `printf`.
 * **Einen `echo`-Befehl gibt es nicht.** Text gibt man aus, indem man eine zweite Datei mit `cat` anzeigt. `cat` schreibt vorher zwei Diagnosezeilen (`Parameter:` und `Para filename:`).
 * **Zeilen höchstens 78 Zeichen breit**, sonst bricht das Terminal bei 80 Spalten um. Bei Dateien mit Windows-Zeilenenden (CR/LF) besser 77.
 
-> **Achtung:** Befehle, die etwas schreiben oder löschen (`f-erase`, `f-write`, `as-write`), haben in der `init.txt` nichts zu suchen. Sie würden bei **jedem** Einschalten ausgeführt.
+> **Achtung:** Befehle, die etwas schreiben oder löschen (`f-erase`, `f-write`, `as-write`), haben in der `init.txt` nichts zu suchen. Sie liefen beim Einschalten ohne Rückfrage, bevor man eingreifen kann.
 
 ### Beispiel
 
@@ -125,7 +126,7 @@ In der `hallo.txt` steht die Begrüßung:
 +----------------------------------------------------------+
 ```
 
-Beim nächsten Einschalten erscheint dann nach der Startmeldung (gekürzt):
+Beim nächsten Einschalten erscheint dann nach der Startmeldung (gekürzt), danach ist die `init.txt` von der Karte verschwunden:
 
 ```
 <info>
@@ -163,13 +164,11 @@ Die Shell startet trotzdem ganz normal. Die Zahl hinter `fres` verrät, woran es
 | 4 | keine `init.txt` auf der Karte | nichts, wenn man keine will |
 | 13 | **kein lesbares FAT-Dateisystem** | Karte normal mit FAT16/FAT32 formatieren |
 
-`fres=13` kommt z. B., wenn auf der Karte ein mit Hatari erstelltes Festplatten-Image liegt. Hatari formatiert Atari-kompatibel mit großen logischen Sektoren (`mkdosfs -A`). TOS und HDDRIVER kommen damit klar, die Shell erwartet aber 512-Byte-Sektoren. Das gilt auch für exFAT, wie es auf Karten über 32 GB ab Werk üblich ist.
-
 <!-- Bildquelle: eigener Screenshot (minicom an einer Suska IV-B, Dezember 2026).
      Unten abgeschnitten, damit die leere Terminalfläche wegfällt. -->
 <figure class="page-figure">
 <img src="assets/images/fpga-shell-startmeldung.png" width="1200" height="417" loading="lazy" title="Startmeldung der FPGA-Shell mit fres=13" alt="Terminalfenster mit minicom bei 38400 Baud 8N1. Die Startmeldung der FPGA-Shell einer Suska IV-B zeigt die Versionen von AVR-Firmware und FPGA-Core, darunter die Zeilen Error: Unable to open: fres=13 und FPGA Default init-File (init.txt) failed. Danach meldet sich trotzdem der Prompt BF fpga-shell und erkennt Tastatur und Maus.">
-<figcaption>Startmeldung mit <code>fres=13</code>: Auf der Karte im AVR-Slot lag ein Hatari-Image. · Screenshot: eigene IV-B</figcaption>
+<figcaption>Startmeldung mit <code>fres=13</code>: Die Karte im AVR-µSD-Slot hatte kein lesbares FAT-Dateisystem. · Screenshot: eigene IV-B</figcaption>
 </figure>
 
 ## Quellen

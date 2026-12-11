@@ -9,7 +9,7 @@ Diese Tipps gelten für alle Suskas. Board-spezifische Tipps stehen unter [III-C
 
 ## HD-Images
 
-* **Ein Image für alle:** In Hatari erstellte Images (z. B. 480 MB) funktionieren auf Suska-C, B und MiST(er). Die [FPGA-Shell](?p=Dokumentation/fpga-shell#fehlermeldungen-beim-start) kann so ein Image allerdings nicht lesen. Wo sie die Karte mitbenutzt, braucht sie eine eigene, normal formatierte Karte (IV-B: im AVR-Slot).
+* **Ein Image für alle:** In Hatari erstellte Images (z. B. 480 MB) funktionieren auf Suska-C, B und MiST(er). Bei der IV-B gehört das Image in den [Slot „SD-Card“](?p=Suska_IV-B/anschluesse#zwei-sd-slots), die FPGA-Shell hat mit dem AVR-µSD-Slot eine eigene, normal formatierte microSD-Karte.
 * **Neues Image anlegen** (Linux):
   ```
   dd if=/dev/zero of=hdimage.img bs=1K count=500K

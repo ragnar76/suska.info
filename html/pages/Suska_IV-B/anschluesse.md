@@ -15,19 +15,23 @@ Die Suska-IV-B ist ein Falcon-kompatibles Board mit Cyclone-10-FPGA und 64 MB SD
 | Joystick | 9-polig (SUB-D) |
 | USB (2×, beschriftet *Keyboard* und *Mouse*) | USB-Tastatur und -Maus über die Lightning-Treiber auf der mitgelieferten SD-Karte |
 | Line-Out | 3,5-mm-Klinke |
-| SD-Card | µSD-Karte, siehe [zwei Slots](#zwei-sd-slots) |
+| SD-Card | normal große SD-Karte als Festplatte des Atari, siehe [zwei SD-Slots](#zwei-sd-slots) |
 | Config-Schalter 1–10 | durch die Öffnung **sys config** von außen erreichbar, siehe unten |
 
 Die Front- und Rückblende sind aus Kunststoff, damit ein eingebautes Pico W funken kann.
 
 ### Zwei SD-Slots
 
-Die IV-B hat **zwei µSD-Slots**:
+Die IV-B hat **zwei Kartenslots**, die völlig getrennt arbeiten:
 
-* einen für die **Festplatte des Atari** (TOS bzw. EmuTOS bootet davon, z. B. ein mit Hatari erstelltes Image)
-* einen für den **AVR**, also die [FPGA-Shell](?p=Dokumentation/fpga-shell): Cores, TOS-Images zum Flashen und die [`init.txt`](?p=Dokumentation/fpga-shell#4-automatisch-beim-start-init-txt)
+| Slot | Wo | Wer greift zu | Wofür | Format |
+|---|---|---|---|---|
+| **SD-Card** | Bestückungsseite, beschriftet „SD-Card“, normal große SD-Karte | nur der Atari | Festplatte, von der TOS bzw. EmuTOS bootet | Atari-Festplatte, z. B. ein mit Hatari erstelltes Image |
+| **AVR-µSD-Slot** | Lötseite, ohne Beschriftung, microSD | nur die [FPGA-Shell](?p=Dokumentation/fpga-shell) (AVR) | `.rbf`-Cores und TOS-Images zum Flashen, [`init.txt`](?p=Dokumentation/fpga-shell#4-automatisch-beim-start-init-txt) | normal FAT16 oder FAT32 |
 
-Die Karte im AVR-Slot muss normal mit FAT16 oder FAT32 formatiert sein. Ein Atari-Festplatten-Image kann die Shell nicht lesen.
+Die beiden Slots sehen sich gegenseitig nicht. Die Shell kommt nicht an die Festplatte im SD-Card-Slot, und der Atari nicht an die Dateien im AVR-µSD-Slot. Deshalb funktioniert ein mit Hatari erstelltes Image als Festplatte problemlos, während die microSD-Karte für die Shell ganz normal formatiert sein muss.
+
+Weil der AVR-µSD-Slot auf der Lötseite sitzt und keine Beschriftung hat, taucht er im Bestückungsplan der Oberseite nicht auf.
 
 ## Innen
 

@@ -8,10 +8,15 @@ Ist ein Punkt geklärt, die passende Seite unter `html/pages/` ergänzen und den
 - [ ] **III-B/BF: Beschriftung des ISP-Steckers des System-Controllers.**
   Steht weder in den Mails noch im Repository noch in der Setup-Procedure; deren einziges Platinenfoto zeigt ein III-C.
   Betrifft: `Suska_III-B/flashen.md` (stand dort bis 12/2026 als „Offene Punkte“)
-- [x] **IV-B: Ein oder zwei µSD-Slots?** Geklärt 12/2026: zwei Slots, einer für die Atari-Festplatte, einer für den AVR (FPGA-Shell). Steht jetzt auf `Suska_IV-B/anschluesse.md`.
+- [x] **IV-B: Ein oder zwei µSD-Slots?** Geklärt 12/2026: zwei Slots, „SD-Card“ (Oberseite, normal große SD) für die Atari-Festplatte und der unbeschriftete AVR-µSD-Slot (Lötseite, microSD) für die FPGA-Shell. Deshalb zeigt der Bestückungsplan der Oberseite nur einen Slot. Steht jetzt auf `Suska_IV-B/anschluesse.md`.
   In Mails ist von zwei µSD-Slots die Rede, der untere davon für den AVR. Der Bestückungsplan *2025.2* zeigt nur einen Slot „SD-Card“.
   Vermutlich unterscheiden sich die Board-Revisionen.
   Betrifft: `Suska_IV-B/tipps.md` (stand dort bis 12/2026 als „Offene Frage“), `Suska_IV-B/anschluesse.md`
+- [ ] **III-B: Ein SD-Slot für beides?** Das III-B hat laut Blick aufs Board (12/2026) nur **einen** SD-Kartenslot.
+  Zu prüfen: Nutzen Atari-Festplatte (Gigafile) und FPGA-Shell (Flashen, `init.txt`) dieselbe Karte?
+  Wenn ja: Kann die Shell dann eine Atari-Festplatte lesen, oder braucht die Karte eine zusätzliche normale FAT-Partition?
+  Auf der Seite steht bisher „unterer Slot“, das passt zu nur einem Slot nicht.
+  Betrifft: `Suska_III-B/hardware.md` (Eckdaten), `Suska_III-B/anschluesse.md`, `Dokumentation/fpga-shell.md` (Tabelle „Verbindung herstellen“)
 - [ ] **IV-B: Sind die Config-Schalter von außen erreichbar?** Ein Foto zeigt eine Gehäuseöffnung „sys config“.
 
 ## Widersprüche in den Quellen

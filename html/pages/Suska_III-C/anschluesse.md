@@ -12,8 +12,8 @@ Das Suska-III-C hat fast alle Schnittstellen eines ST/STE und noch einige mehr. 
 |---|---|
 | Line-Out, Line-In, CD-In, Mikrofon (Klinke) | AC97-Codec CS4299 |
 | S/P-DIF In / Out | optisch |
-| CF-Karte | als IDE-Laufwerk; bei Cable Select **Slave** |
-| SD-Karte (X41) | am SDC-AVR, für die FPGA-Shell und als Festplatte |
+| CF-Karte | **Festplatte** des Atari, als IDE-Laufwerk; bei Cable Select **Slave** |
+| SD-Karte (X41) | auf der Platinenunterseite, am SDC-AVR: nur für die [FPGA-Shell](?p=Dokumentation/fpga-shell) (Cores und TOS flashen, `init.txt`) |
 | USB | |
 | RJ45 seriell | serielle Schnittstelle (Pin 1 = links, von vorne gesehen) |
 | LEDs | siehe unten |

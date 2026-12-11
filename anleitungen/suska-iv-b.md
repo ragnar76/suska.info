@@ -48,7 +48,7 @@ Für die Arbeit mit FPGA-Shell, ISP oder USB-Blaster muss das Gehäuse geöffnet
 ### Werkzeug
 
 - USB-Seriell-Adapter (UART), z. B. der [Downloadadapter](?p=Suska_IV-B/zubehoer#downloadadapter)
-- µSD-Karte, FAT16 oder FAT32
+- µSD-Karte für den AVR-µSD-Slot, FAT16 oder FAT32
 - Terminalprogramm, eingestellt auf **38400 Baud, 8N1**, Local Echo an
 - für die AVR-Firmware: AVR-ISP-Programmer (z. B. AVRISP mkII) und avrdude
 - optional: USB-Blaster mit Quartus Prime Lite. Das FPGA der IV-B ist ein Cyclone 10, deshalb braucht man hier eine aktuelle Version und nicht das 13.0 der III-Boards.
@@ -89,7 +89,7 @@ Das Suska-IV-B verwendet **dieselbe Firmware wie das Suska-III-BF**: `system-bf.
    # 467d89d903db93e15de652836f81ee64
    ```
    Die Prüfsumme gilt für die Version, die zum Zeitpunkt dieser Anleitung im Repository lag. Bei einer neueren Firmware steht die aktuelle Summe in `Firmware/README.md`.
-2. **Die µSD-Karte aus dem AVR-Slot entfernen.** ISP und SD-Karte teilen sich die Leitungen.
+2. **Die µSD-Karte aus dem AVR-µSD-Slot entfernen.** ISP und SD-Karte teilen sich die Leitungen.
 3. Den ISP-Programmer an **AVR-ISP** anschließen.
 4. Flashen:
    ```
@@ -122,7 +122,7 @@ Bei einem fabrikneuen AVR (Werkseinstellung 1 MHz) braucht avrdude zusätzlich `
 ### Variante A: über die FPGA-Shell (`.rbf`)
 
 1. Die `.rbf`-Datei aus `Configware/` herunterladen und die md5-Summe mit der Tabelle in `Configware/README.md` vergleichen.
-2. Die Datei auf die µSD-Karte (FAT16/32) kopieren und die Karte in den AVR-µSD-Slot stecken.
+2. Die Datei auf die µSD-Karte (FAT16/32) kopieren und die Karte in den AVR-µSD-Slot (Lötseite) stecken.
 3. Das Board einschalten und das Terminal an **AVR-Debug** anschließen.
 4. In der Shell:
    ```
@@ -174,7 +174,7 @@ f-write <slot> tosfile.img
 
 Eine Kollektion ist ein 8-MB-Image mit 16 Slots à 512 KB.
 
-1. Die Kollektion (z. B. `r-b4dbg.img` aus `Tos/`) auf die µSD-Karte kopieren und die Karte in den AVR-µSD-Slot stecken.
+1. Die Kollektion (z. B. `r-b4dbg.img` aus `Tos/`) auf die µSD-Karte kopieren und die Karte in den AVR-µSD-Slot (Lötseite) stecken.
 2. Das Board einschalten und die Shell öffnen.
 3. Diese Befehle eingeben:
    ```
