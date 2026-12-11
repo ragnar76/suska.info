@@ -5,6 +5,13 @@ status: 200
 order: 10
 hinweis: Zum III-B gibt es kein ausführliches Handbuch. Diese Seite fasst zusammen, was aus Readmes, Core-Dateien und Mails bekannt ist. Ergänzungen sind willkommen!
 ---
+<!-- Bildquelle: Foto aus dem Inventronik-Webshop (https://shop.inventronik.de/).
+     Vorläufig übernommen, bis eigene Fotos vorliegen. -->
+<figure class="page-figure page-figure-side">
+<img src="assets/images/suska3b_proto.jpg" width="400" height="450" loading="lazy" title="Prototyp des Suska-III-B" alt="Grüne Platine von oben. In der Mitte ein großer quadratischer Chip mit der Aufschrift Altera Cyclone III. Oben zwei 9-polige Sub-D-Buchsen, zwei Wannenstecker und eine USB-Buchse. Links eine Knopfzelle und unten links ein SD-Kartenslot mit eingesteckter 2-GB-Karte. Unten ein roter DIP-Schalterblock, eine Klinkenbuchse und durchsichtige Leuchtdioden.">
+<figcaption>Prototyp des Suska-III-B · Foto: Inventronik</figcaption>
+</figure>
+
 Das Suska-III-B ist eine kompakte, günstigere Variante der Suska-III-Reihe, seit Herbst 2020 erhältlich. Es bildet einen **Atari STE** nach. Anders als beim III-C übernimmt hier ein einziger Mikrocontroller alle Hilfsaufgaben, und die Festplatte hängt über die **Gigafile** (ACSI-zu-SD) an der SD-Karte.
 
 ## Eckdaten

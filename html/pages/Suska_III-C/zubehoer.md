@@ -10,6 +10,13 @@ Neues Zubehör speziell für das III-C gibt es nicht mehr. Der Downloadadapter a
 
 ## Downloadadapter
 
+<!-- Bildquelle: Produktfoto aus dem Inventronik-Webshop (https://shop.inventronik.de/de/startseite/40-suska-iv-downloadadapter.html).
+     Vorläufig übernommen, bis eigene Fotos vorliegen. -->
+<figure class="page-figure page-figure-side">
+<img src="assets/images/suska-iv-downloadadapter.jpg" width="640" height="456" loading="lazy" title="Suska-IV Downloadadapter" alt="Schmale grüne Platine mit einer USB-B-Buchse und einem FTDI-Chip. Daran hängt ein dreiadriges Kabel in Rot, Schwarz und Braun mit einem dreipoligen Stecker an jedem Ende.">
+<figcaption>Suska-IV Downloadadapter · Foto: Inventronik</figcaption>
+</figure>
+
 Der [Downloadadapter](https://shop.inventronik.de/de/startseite/40-suska-iv-downloadadapter.html) (34,00 €) ist ein USB-Seriell-Adapter mit FTDI-Chip. Er wird zwar als Suska-IV-Zubehör verkauft, funktioniert aber genauso am III-C. Linux, Windows und macOS erkennen ihn ohne extra Treiber.
 
 Beim III-C gibt es zwei Stecker, an die er passt:

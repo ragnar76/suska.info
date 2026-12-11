@@ -594,3 +594,21 @@ pre, code, kbd, .btn, .badge, .copy-btn, th {
     margin-bottom: 1.5rem;
 }
 .widgets-inline .widget { margin: 0; font-size: var(--suska-text); }
+
+/* Bilder mit Bildunterschrift (figure) im Inhalt */
+#content-text-body .page-figure { margin: 0 0 1rem; text-align: center; }
+#content-text-body .page-figure img { display: block; margin: 0 auto; max-width: 100%; height: auto; border-radius: .5rem; }
+#content-text-body .page-figure figcaption {
+    margin-top: .35rem;
+    font-size: calc(var(--suska-text) * .8);
+    color: var(--bs-secondary-color);
+}
+/* Ab Tablet-Breite schwebt das Bild rechts neben dem Text */
+@media (min-width: 768px) {
+    #content-text-body .page-figure-side { float: right; width: min(38%, 280px); margin: .25rem 0 1rem 1.5rem; }
+    /* Überschriften sind inline-block (Unterstrich), clear greift daher erst über ein Pseudo-Element */
+    #content-text-body h2::before { content: ""; display: block; clear: both; }
+    #content-text-body .table-wrap { clear: both; }
+}
+/* Hinweiskästen und Code-Blöcke neben einem schwebenden Bild nicht darunter durchlaufen lassen */
+#content-text-body .callout, #content-text-body pre { display: flow-root; }
