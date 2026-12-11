@@ -1,7 +1,8 @@
-# Material für die spätere Kategorie „Kuriositäten“
+# Material für die Kategorie „Kuriositäten“
 
-Hier wird gesammelt, was nicht auf die normalen Board-Seiten gehört, weil es die Boards nie
-oder nur in Einzelstücken gab. Die Datei ist nicht Teil der Webseite (`html/`).
+Die Kategorie gibt es seit 12/2026 unter `html/pages/Kuriositaeten/` (III-T, III-BF).
+Hier liegt das Rohmaterial dazu, inklusive Details, die nicht auf die Seiten übernommen wurden
+(z. B. BF-Fuses). Die Datei ist nicht Teil der Webseite.
 
 ## Suska-III-BF
 

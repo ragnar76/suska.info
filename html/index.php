@@ -92,6 +92,18 @@ function menu_title($title, $category_name) {
 }
 
 /**
+ * Anzeigename einer Kategorie. Verzeichnisnamen bleiben ohne Umlaute,
+ * damit Zip-Archive und Hoster keine Probleme machen.
+ */
+const CATEGORY_LABELS = ['Kuriositaeten' => 'Kuriositäten'];
+// Diese Kategorien stehen im Menü ganz hinten
+const CATEGORIES_LAST = ['Kuriositaeten'];
+
+function category_label($category_name) {
+    return CATEGORY_LABELS[$category_name] ?? ucwords(str_replace('_', ' ', $category_name));
+}
+
+/**
  * Scannt das Pages-Verzeichnis und erstellt die Menüstruktur.
  */
 function get_page_data($pages_dir) {
@@ -125,6 +137,13 @@ function get_page_data($pages_dir) {
         });
 
         $menu[$category_name] = $menu_items;
+    }
+    foreach (CATEGORIES_LAST as $last) {
+        if (isset($menu[$last])) {
+            $items = $menu[$last];
+            unset($menu[$last]);
+            $menu[$last] = $items;
+        }
     }
     return $menu;
 }
@@ -463,7 +482,7 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                     <?php foreach ($pages_menu as $category => $items): ?>
                         <li class="nav-item dropdown" id="nav-dropdown-<?= htmlspecialchars($category) ?>">
                             <a class="nav-link dropdown-toggle text-light<?= ($path_parts[0] ?? '') === $category ? ' active' : '' ?>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="dropdown-toggle-<?= htmlspecialchars($category) ?>">
-                                <?= htmlspecialchars(ucwords(str_replace('_', ' ', $category))) ?>
+                                <?= htmlspecialchars(category_label($category)) ?>
                             </a>
                             <ul class="dropdown-menu" id="dropdown-menu-<?= htmlspecialchars($category) ?>">
                                 <?php foreach ($items as $item): ?>
@@ -562,7 +581,7 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                         $toc = $current_content['toc'] ?? [];
                         $show_toc = count(array_filter($toc, function ($t) { return $t['level'] === 2; })) >= 3;
                         $category_label = !empty($current_content['category'])
-                            ? ucwords(str_replace('_', ' ', $current_content['category'])) : '';
+                            ? category_label($current_content['category']) : '';
 
                         // Seitenleisten-Widgets aus dem Frontmatter:
                         //   siehe: Kategorie/seite, Kategorie/seite   (Linktitel kommen aus dem Menü)
