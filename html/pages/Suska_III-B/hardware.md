@@ -43,7 +43,7 @@ Auf der Daten-CD (Januar 2022) liegen Cores der Version **2K21A** für drei CPUs
 | STE 68K10 | wählt den CPU-Modus über die TOS-Adresse (0xFC.. = 68000, 0xE0.. = 68010) |
 | STE 68K30L | 68030 ohne MMU, das Maximum für das B-Board |
 
-Für einen Falcon-Core ist das FPGA des B-Boards zu klein. Das BF hat mit dem Cyclone 10 LP deutlich mehr Platz. Udo empfiehlt Cores **ohne** Floppy-Emulation, siehe [Tipps](?p=Suska_III-B/tipps).
+Für einen Falcon-Core ist das FPGA des B-Boards zu klein. Das BF hat mit dem Cyclone 10 LP deutlich mehr Platz. Empfehlenswert sind Cores **ohne** Floppy-Emulation, siehe [Tipps](?p=Suska_III-B/tipps).
 
 ## Unterlagen
 

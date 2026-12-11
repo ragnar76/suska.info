@@ -6,7 +6,7 @@ order: 1
 ---
 <img class="img-fluid mx-auto d-block mb-3" src="assets/images/suska4b.jpg" alt="Die Suska IV-B">
 
-Die **Suska-IV-B** ist ein Atari-Falcon-kompatibler Rechner auf FPGA-Basis. Sie wurde im August 2025 von Wolfgang Förster (Inventronik) vorgestellt, Firmware und viele Tools stammen von Udo Matthe. In einem kleinen Gehäuse stecken ein großes Cyclone-10-FPGA, ein 68030, 14 MB ST-RAM und 48 MB ALTRAM, USB und optional WLAN.
+Die **Suska-IV-B** ist ein Atari-Falcon-kompatibler Rechner auf FPGA-Basis. Sie wurde im August 2025 von Wolfgang Förster (Inventronik) vorgestellt, Firmware und viele Tools kommen aus der Community. In einem kleinen Gehäuse stecken ein großes Cyclone-10-FPGA, ein 68030, 14 MB ST-RAM und 48 MB ALTRAM, USB und optional WLAN.
 
 ## Auf einen Blick
 

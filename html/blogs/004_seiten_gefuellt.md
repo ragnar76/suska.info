@@ -7,7 +7,7 @@ tags: [atari, suska, suska 3c, suska 3b, suska 4b]
 ---
 Lange stand hier fast überall nur Lorem ipsum. Das ist jetzt vorbei: **Alle Seiten sind gefüllt!**
 
-Grundlage waren die vielen Mails, die ich in den letzten Jahren mit Udo geschrieben habe, dazu das Handbuch des Suska-III-C, die Daten-CD vom B-Board und Udos Repository zur IV-B. Daraus ist für jedes Board Folgendes geworden:
+Grundlage waren die vielen Mails, die ich in den letzten Jahren mit Entwicklern der Suskas geschrieben habe, dazu das Handbuch des Suska-III-C, die Daten-CD vom B-Board und das GitHub-Repository zur IV-B. Daraus ist für jedes Board Folgendes geworden:
 
 * **Hardware:** was auf dem Board drauf ist
 * **Anschlüsse:** welcher Stecker wofür ist, dazu Tasten, LEDs und Schalter
@@ -16,7 +16,7 @@ Grundlage waren die vielen Mails, die ich in den letzten Jahren mit Udo geschrie
 
 Unter *Dokumentation* gibt es außerdem allgemeine Seiten zur FPGA-Shell, zu avrdude, zu Quartus und zu HD-Images und Shadow-TOS. Die Suska IV-B hat eine eigene [Übersicht](?p=Suska_IV-B/uebersicht) bekommen.
 
-Ein großes Dankeschön an **Udo** und **Wolfgang**, ohne deren Geduld mit meinen Fragen gäbe es das alles nicht.
+Ein großes Dankeschön an **Wolfgang** und alle, die meine Fragen geduldig beantwortet haben. Ohne sie gäbe es das alles nicht.
 
 ## Und das Layout?
 

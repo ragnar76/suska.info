@@ -4,7 +4,7 @@ description: Tipps, Tricks und bekannte Probleme beim Suska-IV-B
 status: 200
 order: 40
 ---
-Die Tipps stammen aus Mails von Udo Matthe (2025) und dem Repository [umatthe/suska4](https://github.com/umatthe/suska4).
+Die Tipps stammen aus Mails (2025) und dem Repository [umatthe/suska4](https://github.com/umatthe/suska4).
 
 ## Erste Schritte
 
@@ -61,7 +61,7 @@ Mit laufendem `UIPWIFI.TOS`:
 
 ## FreeMiNT
 
-* Die **MMU abschalten** (Config-Schalter 8 auf On), sonst gibt es Illegal-Instruction-Fehler. Udo nutzt `mint000`.
+* Die **MMU abschalten** (Config-Schalter 8 auf On), sonst gibt es Illegal-Instruction-Fehler. Bewährt hat sich `mint000`.
 * Wer die `.prg`-Treiber startet, nutzt die TOS-Treiber von Lightning, nicht die MiNT-Treiber. Anleitung: [Lightning ST im newtosworld-Wiki](https://wiki.newtosworld.de/index.php?title=Lightning_ST).
 
 ## Serielle Schnittstellen
@@ -70,6 +70,6 @@ Mit laufendem `UIPWIFI.TOS`:
 
 ## Offene Frage
 
-Udo schreibt von zwei µSD-Slots, der untere davon für den AVR. Der Bestückungsplan *2025.2* zeigt nur einen Slot „SD-Card“. Vermutlich unterscheiden sich hier die Board-Revisionen.
+In Mails ist von zwei µSD-Slots die Rede, der untere davon für den AVR. Der Bestückungsplan *2025.2* zeigt nur einen Slot „SD-Card“. Vermutlich unterscheiden sich hier die Board-Revisionen.
 
 Siehe auch die [allgemeinen Tipps für alle Suskas](?p=Dokumentation/allgemeine_tipps).

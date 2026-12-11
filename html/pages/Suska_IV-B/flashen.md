@@ -264,4 +264,4 @@ Bei älteren Cores sind die Farben vertauscht: Blau ↔ Grün und Gelb ↔ Rot.
 ## Quellen
 
 - [umatthe/suska4](https://github.com/umatthe/suska4): `Firmware/README.md`, `Configware/README.md`, `Configware/howto-rbf.txt`, `Tos/README.md`, `Documents/`
-- Mails von Udo Matthe (2025)
+- Mails (2025)

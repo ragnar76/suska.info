@@ -41,7 +41,7 @@ Beim **Suska-III-B** teilt sich dieser Anschluss die Leitungen mit der Tastatur.
 
 Beim **III-BF** gibt es dieses Problem nicht. Es hat eigene UARTs und eine permanente Shell.
 
-Ältere B-Firmware bootete nur mit angeschlossener PS/2-Tastatur und -Maus. Udo hatte 2022 eine Firmware, die das behebt.
+Ältere B-Firmware bootete nur mit angeschlossener PS/2-Tastatur und -Maus. Seit 2022 gibt es eine Firmware, die das behebt.
 
 Zu den Befehlen der Shell:
 - `reset` schaltet das System aus.
@@ -120,7 +120,7 @@ Im Quartus-Programmer den passenden Modus wählen (Active Serial oder JTAG) und 
 
 Auf der Daten-CD vom Januar 2022 liegen die B-Cores der Version 2K21A als `.pof` und `.sof`, jeweils für 68K00, 68K10 und 68K30L, mit und ohne Floppy (z. B. `SUSKA-III-B-68K00-noFloppy-2K21A.pof`).
 
-> **Tipp:** Die Cores mit Floppy-Emulation sind beim B-Board wackelig. Udo rät zu einem Core **ohne** Floppy. Bei aktiver Floppy muss man nach jedem Kaltstart einmal `C` drücken, um von der Festplatte zu booten.
+> **Tipp:** Die Cores mit Floppy-Emulation sind beim B-Board wackelig. Besser ist ein Core **ohne** Floppy. Bei aktiver Floppy muss man nach jedem Kaltstart einmal `C` drücken, um von der Festplatte zu booten.
 
 ## 4. TOS flashen
 
@@ -211,6 +211,6 @@ Mit `TESTTOS.PRG` lässt sich ein eigenes Image `C:\TESTTOS.IMG` testen.
 ## Quellen
 
 - [umatthe/suska4](https://github.com/umatthe/suska4): `Documents/005_firmware-readme.md`, `006_firmware-userguide.md`, `012_shadow_ram.md`
-- Mails von Udo Matthe (2022, 2024)
+- Mails (2022, 2024)
 - Suska-III-B setup procedure, Rev. 1.0 (Inventronik, 2016): Fuses, `-B 10`
 - Daten-CD Suska-III-B (Januar 2022): `readme.txt`, `userguide.txt`, `tos_suska-iii-b_bf.txt`, Cores 2K21A

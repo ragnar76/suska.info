@@ -5,7 +5,7 @@ status: 200
 order: 10
 os: linux
 ---
-Die **FPGA-Shell** ist die Firmware auf dem AVR-Mikrocontroller der Suska (geschrieben von Udo Matthe). Sie läuft über eine serielle Schnittstelle und kann:
+Die **FPGA-Shell** ist die Firmware auf dem AVR-Mikrocontroller der Suska. Sie läuft über eine serielle Schnittstelle und kann:
 
 * das Board einschalten und das FPGA initialisieren (III-B, III-BF, IV-B)
 * PS/2-Tastatur und -Maus bedienen (III-B, III-BF, IV-B)
@@ -94,4 +94,4 @@ Weitere Befehle wie `puzzle` (Benchmark), `sd` (Dateiserver für den Multicomp-C
 ## Quellen
 
 * [umatthe/suska4](https://github.com/umatthe/suska4): `Documents/006_firmware-userguide.md`
-* Mails von Udo Matthe
+* Mails

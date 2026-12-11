@@ -9,13 +9,13 @@ Diese Tipps gelten für alle Suskas. Board-spezifische Tipps stehen unter [III-C
 
 ## HD-Images
 
-* **Ein Image für alle:** Udo erstellt seine Images in Hatari (z. B. 480 MB) und nutzt dasselbe Image auf Suska-C, B, BF und MiST(er).
+* **Ein Image für alle:** In Hatari erstellte Images (z. B. 480 MB) funktionieren auf Suska-C, B und MiST(er).
 * **Neues Image anlegen** (Linux):
   ```
   dd if=/dev/zero of=hdimage.img bs=1K count=500K
   ```
   Die Datei in Hatari als Festplatte einbinden, mit HDDRIVER (oder einem anderen Treiber) partitionieren und befüllen.
-* **Partitionieren:** TOS- und Windows-kompatibel anlegen und HDDRIVER installieren. Dann bootet TOS über HDDRIVER und EmuTOS ebenfalls, weil es den Bootsektor ignoriert. 32-GB-Karten hat Udo schon genutzt.
+* **Partitionieren:** TOS- und Windows-kompatibel anlegen und HDDRIVER installieren. Dann bootet TOS über HDDRIVER und EmuTOS ebenfalls, weil es den Bootsektor ignoriert. 32-GB-Karten wurden schon genutzt.
 * **Auf SD-Karte schreiben:**
   ```
   dd if=hdimage.img of=/dev/sdX
@@ -61,5 +61,5 @@ Anleitungen: [AVR flashen](?p=Dokumentation/avr_flashen), [FPGA-Shell](?p=Dokume
 * Das Suska-III-C ist komplett Open Source. Beim B und BF fehlen die Sourcen der Gigafile.
 
 <div class="alert alert-secondary" role="alert">
-Die Suskas sind Bastlerboards. Wer einfach einen möglichst kompletten Atari möchte, ist laut Udo mit MiST(er) oder Apollo besser bedient. Wer gerne selbst Hand anlegt, hat an einer Suska viel Spaß.
+Die Suskas sind Bastlerboards. Wer einfach einen möglichst kompletten Atari möchte, ist mit MiST(er) oder Apollo besser bedient. Wer gerne selbst Hand anlegt, hat an einer Suska viel Spaß.
 </div>

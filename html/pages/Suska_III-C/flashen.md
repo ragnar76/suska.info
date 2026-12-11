@@ -244,13 +244,13 @@ Mit `TESTTOS.PRG` lässt sich ein eigenes Image `C:\TESTTOS.IMG` testen. Auf die
 ## Quellen
 
 - [umatthe/suska4](https://github.com/umatthe/suska4): `Documents/005_firmware-readme.md`, `006_firmware-userguide.md`, `012_shadow_ram.md`
-- Mails von Udo Matthe (2021–2024)
+- Mails (2021–2024)
 - Benutzerhandbuch Suska-III-C, Rev. 1.4 (Inventronik, 2013): Anschlüsse, SW1-Tabelle, suska-flasher
 - Suska-III-B setup procedure (Inventronik, 2016): `-B 10` bei fabrikneuem AVR
 
 ## Fehlerbehebung
 
-- **Lötbrücke SJ9:** Ist sie offen, bekommt der SDC-AVR nur den 4-MHz-Takt des PS/2-Controllers. Ist sie geschlossen, liefert das FPGA den Takt (`SDC_AVR_CLK`, die Firmware ist für 16 MHz ausgelegt). Laut Udo ist eine offene SJ9 ein Indiz dafür, dass auf dem SDC-AVR noch keine Firmware ist. Liefert ein Core diesen Takt nicht korrekt, kann der SDC-AVR den Config-Flash nicht mehr programmieren. Dann SJ9 öffnen (Board vorher vom Strom trennen) oder den Core per ByteBlaster über Active Serial einspielen.
+- **Lötbrücke SJ9:** Ist sie offen, bekommt der SDC-AVR nur den 4-MHz-Takt des PS/2-Controllers. Ist sie geschlossen, liefert das FPGA den Takt (`SDC_AVR_CLK`, die Firmware ist für 16 MHz ausgelegt). Eine offene SJ9 ist ein Indiz dafür, dass auf dem SDC-AVR noch keine Firmware ist. Liefert ein Core diesen Takt nicht korrekt, kann der SDC-AVR den Config-Flash nicht mehr programmieren. Dann SJ9 öffnen (Board vorher vom Strom trennen) oder den Core per ByteBlaster über Active Serial einspielen.
 
 ## Config-Schalter SW4 (Cores ab Dezember 2021)
 
@@ -264,7 +264,7 @@ Seit Dezember 2021 ist die Belegung für alle STE- und Falcon-Cores gleich. Scha
 | 5 | On = ALTRAM (für ALTRAM-fähige Betriebssysteme) |
 | 6 | On = OS bei 0x00E0, Off = OS bei 0x00FC |
 
-Udos Einstellung für VGA, 14 MB und ALTRAM mit EmuTOS: 1 on, 2 off, 3 on, 4 on, 5 on, 6 on.
+Bewährte Einstellung für VGA, 14 MB und ALTRAM mit EmuTOS: 1 on, 2 off, 3 on, 4 on, 5 on, 6 on.
 
 **Ältere Cores (vor 12/2021)** hatten eine andere Belegung: Schalter 1 = 68000/68010, Schalter 3–2 = Video (On-On Mono, On-Off 50/60 Hz, Off-On 72 Hz, Off-Off Legacy 320×200×4). Wer ältere Anleitungen liest, muss die Schalter 1–3 neu deuten.
 

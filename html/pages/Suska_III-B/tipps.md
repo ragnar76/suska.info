@@ -4,7 +4,7 @@ description: Tipps, Tricks und bekannte Probleme beim Suska-III-B und III-BF
 status: 200
 order: 40
 ---
-Die Tipps stammen größtenteils aus Mails von Udo Matthe (2022 und 2024).
+Die Tipps stammen größtenteils aus Mails (2022 und 2024).
 
 ## Floppy-Emulation abschalten
 
@@ -14,13 +14,13 @@ Die Cores mit Floppy-Emulation sind auf dem B-Board **sehr wackelig**. Typische 
 * Die Festplatte geht nicht.
 * Zwei LEDs blinken abwechselnd.
 
-Udo rät dringend zu einem Core **ohne Floppy** (Dateien mit `noFloppy` im Namen, z. B. `SUSKA-III-B-68K00-noFloppy-2K21A.pof`). Wolfgangs offizielle Releases haben die Floppy aktiviert.
+Dringend zu empfehlen ist ein Core **ohne Floppy** (Dateien mit `noFloppy` im Namen, z. B. `SUSKA-III-B-68K00-noFloppy-2K21A.pof`). Wolfgangs offizielle Releases haben die Floppy aktiviert.
 
 ## Von C: booten
 
 * EmuTOS ignoriert den Bootsektor der Festplatte, liest aber den Bootsektor der Floppy. Bei aktiver Floppy-Emulation deshalb während des Startbildschirms **`C`** drücken. Das ist einmal pro Kaltstart nötig, Warmstarts booten dann von C.
 * Einfacher ist ein Core ohne Floppy.
-* Kommt nach `C` die Meldung „Das Ausgabe-Gerät empfängt keine Daten“, das Board wirklich ausschalten, damit das RAM leer ist und TOS kalt startet. Auch hier hilft ein Core ohne Floppy (Udos Vermutung, keine bestätigte Lösung).
+* Kommt nach `C` die Meldung „Das Ausgabe-Gerät empfängt keine Daten“, das Board wirklich ausschalten, damit das RAM leer ist und TOS kalt startet. Auch hier hilft ein Core ohne Floppy (Vermutung, keine bestätigte Lösung).
 
 ## SD-Karte und HD-Image
 
@@ -60,7 +60,7 @@ Leere Slots füllt man mit einer 512-KB-Leerdatei. Dann alles mit `cat` aneinand
 * Das FPGA ist zu klein für einen Falcon-Core. Mehr als STE mit 68K30L geht nicht.
 * ALTRAM nur 16 MB, Festplatte nur über die Gigafile (kein IDE).
 * Der Joystick hängt am Tastatur-AVR, es gibt keine Enhanced-Joystick-Ports.
-* Udo empfiehlt eher das III-C oder III-BF.
+* Es empfiehlt sich eher das III-C oder IV-B Board.
 
 ## III-BF
 

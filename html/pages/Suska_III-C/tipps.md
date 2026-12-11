@@ -4,7 +4,7 @@ description: Tipps, Tricks und bekannte Probleme beim Suska-III-C
 status: 200
 order: 40
 ---
-Die Tipps stammen größtenteils aus Mails von Udo Matthe (2021–2024). Sie beziehen sich auf seine und Wolfgangs Cores ab Ende 2021.
+Die Tipps stammen größtenteils aus Mails (2021–2024). Sie beziehen sich auf die Cores ab Ende 2021.
 
 ## Welches TOS mit welchem Core?
 
@@ -30,10 +30,10 @@ Seit Dezember 2021 ist die Belegung für alle STE- und Falcon-Cores gleich. Scha
 | 5 | On = ALTRAM |
 | 6 | On = OS bei 0x00E0, Off = OS bei 0x00FC |
 
-Udos Einstellung für VGA, 14 MB und ALTRAM: 1 on, 2 off, 3 on, 4 on, 5 on, 6 on.
+Bewährte Einstellung für VGA, 14 MB und ALTRAM: 1 on, 2 off, 3 on, 4 on, 5 on, 6 on.
 
 <div class="alert alert-warning" role="alert">
-Zu Schalter 3 widersprechen sich die Quellen: Im Core-Listing steht „On = 68K00, Off = 68K10“, in einer Mail schreibt Udo, Off aktiviere den 68000-Modus. Im Zweifel am eigenen Board ausprobieren.
+Zu Schalter 3 widersprechen sich die Quellen: Im Core-Listing steht „On = 68K00, Off = 68K10“, in einer Mail heißt es, Off aktiviere den 68000-Modus. Im Zweifel am eigenen Board ausprobieren.
 </div>
 
 Ältere Cores (vor 12/2021) hatten eine andere Belegung: Schalter 1 = 68000/68010, Schalter 3–2 = Video. Ältere Anleitungen und das Benutzerhandbuch beschreiben diese alte Belegung.
@@ -56,7 +56,7 @@ Zu Schalter 3 widersprechen sich die Quellen: Im Core-Listing steht „On = 68K0
 
 ## Serielle Schnittstelle und Fernbedienung
 
-* Die serielle Schnittstelle vorne (RJ45, RS232-Pegel) läuft bei Udos Cores **fest mit 38400 Baud**, egal was die Software einstellt. Kommt nur Datenmüll, das Terminal auf 38400 stellen.
+* Die serielle Schnittstelle vorne (RJ45, RS232-Pegel) läuft bei den aktuellen Cores **fest mit 38400 Baud**, egal was die Software einstellt. Kommt nur Datenmüll, das Terminal auf 38400 stellen.
 * Mit `etoscli` (EmuTOS, das direkt in die Konsole startet) lässt sich das Board ganz ohne Monitor und Tastatur bedienen.
 
 ## Joystick
@@ -70,7 +70,7 @@ Zu Schalter 3 widersprechen sich die Quellen: Im Core-Listing steht „On = 68K0
 Praktisch für den Datenaustausch:
 
 * Breakout-Board mit Levelshifter, z. B. „DEBO MICROSD 2“ von Reichelt. Reine Spannungsteiler funktionieren nicht. Zur Sicherheit ggf. 330 Ω in MISO.
-* Braucht einen Core mit Udos Joyport-Patch (in Wolfgangs Cores enthalten).
+* Braucht einen Core mit Joyport-Patch (in Wolfgangs Cores enthalten).
 * Am besten mit einem EmuTOS mit eingebautem MMC/Joystick-SPI-Treiber (von C. Zietz). Dann ist die Karte ein Wechsellaufwerk, und man kann sogar davon booten.
 * Der alte Treiber `SDEXTJOY.PRG` hat einen Fehler mit SDHC-Karten und Clustergröße > 1 und muss oft zweimal gestartet werden.
 
@@ -87,7 +87,7 @@ Praktisch für den Datenaustausch:
 
 * **Core startet nicht richtig:** Die Cores reagieren empfindlich auf Restzustände im FPGA und im RAM. Strom ganz abziehen und **eine Minute warten**. Das Suska-C braucht lange, bis das RAM seinen Inhalt verliert.
 * **Gehäusetaster:** Einen beliebigen Taster parallel zu SW7 anlöten. Dabei zwei Pins nehmen, die nicht 0 Ω zueinander haben, denn im Taster sind je zwei Pins intern verbunden.
-* **LCD-Port:** Die LCDs brauchen zusätzliche, teils negative Spannungen, die nicht auf dem Board erzeugt werden. Udo nutzt den Port deshalb als Experimentier-Userport.
+* **LCD-Port:** Die LCDs brauchen zusätzliche, teils negative Spannungen, die nicht auf dem Board erzeugt werden. Der Port eignet sich deshalb eher als Experimentier-Userport.
 * **Floppy:** Mit SW3-7 (MST_Config) signalisiert man neueren TOS-Versionen ein HD-Laufwerk. Für den Core ist das egal, er fragt das Laufwerk selbst ab.
 * Der Sound des Spacer-Arcade-Cores kommt nur am internen Lautsprecheranschluss (X17), nicht am Line-Out.
 

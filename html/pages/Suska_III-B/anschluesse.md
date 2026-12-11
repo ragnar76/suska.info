@@ -23,8 +23,9 @@ Beim ISP-Flashen darf keine SD-Karte stecken, weil ISP und SD-Karte dieselben Le
 
 ### Besonderheiten des III-BF
 
+* Insgesamt gibt es nur zwei BF-Boards, beide für Entwickler.
 * zwei µSD-Slots und eigene UARTs, die FPGA-Shell läuft dauerhaft
-* Stromversorgung über USB-C. Die Buchse bricht unter Last leicht ab; Udo hat bei seinem Board zwei Drähte zur Einspeisung angelötet.
+* Stromversorgung über USB-C. Die Buchse bricht unter Last leicht ab. Abhilfe: zwei Drähte zur Einspeisung direkt anlöten.
 * JTAG und Active Serial nur als Pads für einen Nadeladapter
 
 ## Tasten
@@ -59,4 +60,4 @@ Binär, Schalter 3 = MSB, Schalter 6 = LSB, also 16 Slots à 512 KB. Beispiel: O
 
 * Readme der Daten-CD Suska-III-B (Wolfgang, 2020)
 * [umatthe/suska4](https://github.com/umatthe/suska4): `Documents/005_firmware-readme.md`, `006_firmware-userguide.md`
-* Mails von Udo Matthe (2022, 2024)
+* Mails (2022, 2024)
