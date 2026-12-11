@@ -2,6 +2,7 @@
  * Kleine Helfer für suska.info:
  * - Kopier-Button an jedem Code-Block
  * - Markierung des aktuellen Abschnitts im Inhaltsverzeichnis
+ * - Lightbox: Bilder im Inhalt per Klick groß anzeigen
  */
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -55,5 +56,84 @@ document.addEventListener('DOMContentLoaded', function () {
         }, { rootMargin: '-70px 0px -55% 0px' });
 
         headings.forEach(function (h) { observer.observe(h); });
+    }
+
+    // Lightbox: Bilder im Inhalt anklicken, um sie groß zu sehen.
+    // Ohne Bibliothek, mit <dialog>. Pfeiltasten blättern, Esc schließt.
+    const images = Array.from(document.querySelectorAll('#content-text-body img'))
+        .filter(function (img) { return !img.closest('a'); });
+    if (images.length && typeof HTMLDialogElement === 'function') {
+        const dlg = document.createElement('dialog');
+        dlg.className = 'lightbox';
+        dlg.setAttribute('aria-label', 'Bildansicht');
+        dlg.innerHTML =
+            '<figure class="lightbox-figure">' +
+                '<img class="lightbox-img" alt="">' +
+                '<figcaption class="lightbox-caption"></figcaption>' +
+            '</figure>' +
+            '<button type="button" class="lightbox-btn lightbox-close" aria-label="Schließen" title="Schließen (Esc)"><i class="bi bi-x-lg" aria-hidden="true"></i></button>' +
+            '<button type="button" class="lightbox-btn lightbox-prev" aria-label="Vorheriges Bild" title="Vorheriges Bild (←)"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>' +
+            '<button type="button" class="lightbox-btn lightbox-next" aria-label="Nächstes Bild" title="Nächstes Bild (→)"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>' +
+            '<span class="lightbox-count" aria-live="polite"></span>';
+        document.body.appendChild(dlg);
+
+        const big = dlg.querySelector('.lightbox-img');
+        const caption = dlg.querySelector('.lightbox-caption');
+        const count = dlg.querySelector('.lightbox-count');
+        let current = 0;
+        let opener = null;
+
+        if (images.length < 2) { dlg.classList.add('lightbox-single'); }
+
+        function show(i) {
+            current = (i + images.length) % images.length;
+            const img = images[current];
+            const fig = img.closest('figure');
+            const cap = fig && fig.querySelector('figcaption');
+            big.src = img.currentSrc || img.src;
+            big.alt = img.alt;
+            // Strichzeichnungen im dunklen Theme genauso invertieren wie auf der Seite
+            big.classList.toggle('lightbox-plan', !!img.closest('.page-figure-plan'));
+            caption.innerHTML = cap ? cap.innerHTML : (img.title || '');
+            caption.hidden = !caption.innerHTML;
+            count.textContent = images.length > 1 ? (current + 1) + ' / ' + images.length : '';
+        }
+
+        images.forEach(function (img, i) {
+            img.classList.add('lightbox-trigger');
+            img.tabIndex = 0;
+            img.setAttribute('role', 'button');
+            img.setAttribute('aria-label', 'Bild vergrößern: ' + (img.title || img.alt || 'Bild'));
+            function open() { opener = img; show(i); dlg.showModal(); }
+            img.addEventListener('click', open);
+            img.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+            });
+        });
+
+        dlg.querySelector('.lightbox-close').addEventListener('click', function () { dlg.close(); });
+        dlg.querySelector('.lightbox-prev').addEventListener('click', function () { show(current - 1); });
+        dlg.querySelector('.lightbox-next').addEventListener('click', function () { show(current + 1); });
+        // Klick neben das Bild schließt
+        dlg.addEventListener('click', function (e) {
+            if (e.target === dlg || e.target.classList.contains('lightbox-figure')) { dlg.close(); }
+        });
+        dlg.addEventListener('keydown', function (e) {
+            if (images.length > 1 && e.key === 'ArrowLeft') { show(current - 1); }
+            if (images.length > 1 && e.key === 'ArrowRight') { show(current + 1); }
+        });
+        // Wischgesten auf dem Handy
+        let touchX = null;
+        dlg.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+        dlg.addEventListener('touchend', function (e) {
+            if (touchX === null || images.length < 2) { return; }
+            const dx = e.changedTouches[0].clientX - touchX;
+            if (Math.abs(dx) > 50) { show(current + (dx < 0 ? 1 : -1)); }
+            touchX = null;
+        });
+        dlg.addEventListener('close', function () {
+            big.removeAttribute('src');
+            if (opener) { opener.focus(); }
+        });
     }
 });
