@@ -243,7 +243,7 @@ Mit `TESTTOS.PRG` lässt sich ein eigenes Image `C:\TESTTOS.IMG` testen. Auf die
 
 ## Quellen
 
-- [umatthe/suska4](https://github.com/umatthe/suska4): `Documents/005_firmware-readme.md`, `006_firmware-userguide.md`, `012_shadow_ram.md`
+- [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/005_firmware-readme.md`, `006_firmware-userguide.md`, `012_shadow_ram.md`
 - Mails (2021–2024)
 - Benutzerhandbuch Suska-III-C, Rev. 1.4 (Inventronik, 2013): Anschlüsse, SW1-Tabelle, suska-flasher
 - Suska-III-B setup procedure (Inventronik, 2016): `-B 10` bei fabrikneuem AVR

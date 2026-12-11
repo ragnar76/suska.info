@@ -206,7 +206,7 @@ Mit `TESTTOS.PRG` lässt sich ein eigenes Image `C:\TESTTOS.IMG` testen.
 
 ## Quellen
 
-- [umatthe/suska4](https://github.com/umatthe/suska4): `Documents/005_firmware-readme.md`, `006_firmware-userguide.md`, `012_shadow_ram.md`
+- [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/005_firmware-readme.md`, `006_firmware-userguide.md`, `012_shadow_ram.md`
 - Mails (2022, 2024)
 - Suska-III-B setup procedure, Rev. 1.0 (Inventronik, 2016): Fuses, `-B 10`
 - Daten-CD Suska-III-B (Januar 2022): `readme.txt`, `userguide.txt`, `tos_suska-iii-b_bf.txt`, Cores 2K21A

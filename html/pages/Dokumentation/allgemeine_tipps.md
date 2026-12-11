@@ -57,7 +57,7 @@ Anleitungen: [AVR flashen](?p=Dokumentation/avr_flashen), [FPGA-Shell](?p=Dokume
 ## Downloads und Quellen
 
 * Wolfgangs Cores, Sourcen und Releasenotes: [experiment-s.de](http://www.experiment-s.de/en/download/)
-* Firmware, Cores, TOS-Images und Doku der IV-B: [umatthe/suska4](https://github.com/umatthe/suska4), Firmware aller Boards: [umatthe/suska-firmware](https://github.com/umatthe/suska-firmware)
+* Firmware, Cores, TOS-Images und Doku der IV-B: [{SUSKA4}](https://github.com/{SUSKA4}), Firmware aller Boards: [umatthe/suska-firmware](https://github.com/umatthe/suska-firmware)
 * Das Suska-III-C ist komplett Open Source. Beim B und BF fehlen die Sourcen der Gigafile.
 
 <div class="alert alert-secondary" role="alert">

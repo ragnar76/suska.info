@@ -4,7 +4,7 @@ description: Aufbau und Bausteine des Suska-IV-B
 status: 200
 order: 10
 ---
-Die Suska-IV-B ist das neueste Board der Reihe, vorgestellt im August 2025 von Wolfgang Förster (Inventronik). Sie bildet einen **Atari Falcon** nach. Sie steckt in einem kleinen Gehäuse und wird über USB-C versorgt. Ein ausführliches Handbuch gibt es bewusst nicht, weil sich Core und Firmware ständig weiterentwickeln. Stattdessen gibt es kurze Howtos im Repository [umatthe/suska4](https://github.com/umatthe/suska4).
+Die Suska-IV-B ist das neueste Board der Reihe, vorgestellt im August 2025 von Wolfgang Förster (Inventronik). Sie bildet einen **Atari Falcon** nach. Sie steckt in einem kleinen Gehäuse und wird über USB-C versorgt. Ein ausführliches Handbuch gibt es bewusst nicht, weil sich Core und Firmware ständig weiterentwickeln. Stattdessen gibt es kurze Howtos im Repository [{SUSKA4}](https://github.com/{SUSKA4}).
 
 ## Eckdaten
 
@@ -46,6 +46,6 @@ Bei Inventronik gibt es passende Erweiterungen. Alle Details stehen auf der Seit
 
 ## Unterlagen
 
-* [umatthe/suska4](https://github.com/umatthe/suska4): Howtos (`Documents/`), Firmware, Cores, TOS-Kollektionen und HD-Images
+* [{SUSKA4}](https://github.com/{SUSKA4}): Howtos (`Documents/`), Firmware, Cores, TOS-Kollektionen und HD-Images
 * Schaltplan und Bestückungspläne: `Documents/Suska-IV-B Series-Cyclone-2025.2_*.pdf` im selben Repository
 * Downloads: [experiment-s.de](http://www.experiment-s.de/en/download/), Shop: [shop.inventronik.de](https://shop.inventronik.de/)

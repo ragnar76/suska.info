@@ -167,6 +167,6 @@ Die Shell startet trotzdem ganz normal. Die Zahl hinter `fres` verrät, woran es
 
 ## Quellen
 
-* [umatthe/suska4](https://github.com/umatthe/suska4): `Documents/006_firmware-userguide.md`
+* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/006_firmware-userguide.md`
 * Mails
 * eigene Tests an einer IV-B (Dezember 2026): `init.txt`, Fehlercodes

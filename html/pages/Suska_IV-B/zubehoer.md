@@ -88,4 +88,4 @@ Im Lieferumfang sind der Pico W, Befestigungsdübel und eine Kurzanleitung.
 ## Quellen
 
 * [shop.inventronik.de](https://shop.inventronik.de/), Produktseiten (Stand Dezember 2026)
-* [umatthe/suska4](https://github.com/umatthe/suska4): `Documents/000_a_leaflet.md`, `015_howto-wifi.md`, `016_keyboards_and_mice.md`
+* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/000_a_leaflet.md`, `015_howto-wifi.md`, `016_keyboards_and_mice.md`

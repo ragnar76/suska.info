@@ -4,7 +4,7 @@ description: Tipps, Tricks und bekannte Probleme beim Suska-IV-B
 status: 200
 order: 40
 ---
-Die Tipps stammen aus Mails (2025) und dem Repository [umatthe/suska4](https://github.com/umatthe/suska4).
+Die Tipps stammen aus Mails (2025) und dem Repository [{SUSKA4}](https://github.com/{SUSKA4}).
 
 ## Erste Schritte
 

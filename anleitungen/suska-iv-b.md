@@ -12,7 +12,7 @@ Diese Anleitung beschreibt, wie man beim Suska-IV-B die AVR-Firmware, den FPGA-C
 
 Ab Werk ist das Board mit einem aktuellen Falcon-Core und einem aktuellen EmuTOS ausgeliefert. Flashen muss man nur für Updates.
 
-Die Dateien gibt es im GitHub-Repository [umatthe/suska4](https://github.com/umatthe/suska4):
+Die Dateien gibt es im GitHub-Repository [{SUSKA4}](https://github.com/{SUSKA4}):
 - `Configware/`: FPGA-Cores (`.rbf`, `.pof`, `.sof`)
 - `Firmware/`: AVR-Firmware `system-bf.hex`
 - `Tos/`: TOS-Kollektionen
@@ -257,5 +257,5 @@ Bei älteren Cores sind die Farben vertauscht: Blau ↔ Grün und Gelb ↔ Rot.
 
 ## Quellen
 
-- [umatthe/suska4](https://github.com/umatthe/suska4): `Firmware/README.md`, `Configware/README.md`, `Configware/howto-rbf.txt`, `Tos/README.md`, `Documents/`
+- [{SUSKA4}](https://github.com/{SUSKA4}): `Firmware/README.md`, `Configware/README.md`, `Configware/howto-rbf.txt`, `Tos/README.md`, `Documents/`
 - Mails von Udo Matthe (2025)

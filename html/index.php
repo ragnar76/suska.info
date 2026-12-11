@@ -12,6 +12,10 @@ define('SITE_TITLE', 'suska.info'); // Wird im Browser-Tab verwendet (Standardti
 define('SITE_BRAND', 'suska.info'); // Wird in der Navbar als Name/Logo verwendet
 define('SITE_URL', 'https://suska.info'); // Öffentliche Adresse, für Canonical- und Open-Graph-URLs (ohne / am Ende)
 define('SITE_IMAGE', 'assets/images/og-default.jpg'); // Vorschaubild für Seiten ohne eigenes Bild (1200x630)
+// GitHub-Repository der Suska-IV-Doku. In den Markdown-Seiten steht dafür der Platzhalter {SUSKA4}.
+// Vorübergehend der Fork mit den nach Markdown konvertierten Howtos. Sobald der Pull Request
+// im Original übernommen ist, wieder auf 'umatthe/suska4' umstellen.
+define('SUSKA4_REPO', 'ragnar76/suska4');
 // ----------------------------------------------------
 
 
@@ -130,6 +134,7 @@ function get_page_data($pages_dir) {
  * Erwartet: # Titel \n Datum \n --- \n key: value \n ... \n --- \n Body
  */
 function extract_frontmatter_and_body($content) {
+    $content = str_replace('{SUSKA4}', SUSKA4_REPO, $content);
     $lines = explode("\n", $content);
     $meta = [];
     $body_lines = $lines;

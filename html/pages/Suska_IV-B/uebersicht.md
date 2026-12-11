@@ -40,6 +40,6 @@ Außerdem gibt es einen [Blogeintrag zur neuen Suska](?p=blog/003_neue_suska).
 
 ## Links
 
-* Doku, Firmware, Cores und HD-Images: [umatthe/suska4 auf GitHub](https://github.com/umatthe/suska4)
+* Doku, Firmware, Cores und HD-Images: [{SUSKA4} auf GitHub](https://github.com/{SUSKA4})
 * Downloads: [experiment-s.de](http://www.experiment-s.de/en/download/)
 * Zubehör (Extension-Board, PS/2-Option, Downloadadapter, WLAN): [shop.inventronik.de](https://shop.inventronik.de/), Übersicht unter [Zubehör](?p=Suska_IV-B/zubehoer)
