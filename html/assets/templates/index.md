@@ -16,5 +16,12 @@ Der Hauptvorteil von FPGAs besteht darin, dass sie eine hohe Flexibilität biete
 ### Was wird nachgebildet?
 Einfach alles. Wolfgang Förster, der "Erfinder" der Suskas hat so weit wie möglich an alles gedacht. Die Boards besitzt alle relevanten Steckverbinder, um den Betrieb auch älterer Atari Peripherie (ACSI, Keyboards, Monitore) zu ermöglichen. Die Hardware unterstützt ferner das Aufspielen neuer Betriebssysteme durch Bootstrap-Loader sowie das Ersetzen der FPGA-Konfiguration.
 
+<!-- Bildquelle: Bestückungsplan der Suska-II, gefunden in einem Forum.
+     Urheber und genaue Fundstelle noch nachtragen. -->
+<figure class="page-figure page-figure-plan">
+<img src="assets/images/suska2_pcb_top.jpg" width="723" height="434" loading="lazy" title="Bestückungsplan der Suska-II (Oberseite)" alt="Schwarzweiße Strichzeichnung der Oberseite einer Suska-II-Platine. Rundherum sind die Anschlüsse beschriftet: oben CF-Card, USB, SD-Card, Audio-Buchsen und DSP-Port, links Floppy, ACSI und Cartridge, unten Printer, zwei PS/2-Interfaces, Video-Ausgänge, RS232, MIDI In und Out und Atari-Keyboard, rechts Ethernet und zwei Monitoranschlüsse. In der Mitte das Altera-FPGA, Speicherchips und eine Knopfzelle.">
+<figcaption>Bestückungsplan der Suska-II: Fast jeder Atari-Anschluss hat seinen Platz. · Quelle: Forum</figcaption>
+</figure>
+
 ### Was noch?
 Puh.... Keine Ahnung was ich hier noch schreiben soll. Der Rest verteilt sich auf die Unterseiten. Von daher...

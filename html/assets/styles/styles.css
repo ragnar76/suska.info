@@ -612,3 +612,9 @@ pre, code, kbd, .btn, .badge, .copy-btn, th {
 }
 /* Hinweiskästen und Code-Blöcke neben einem schwebenden Bild nicht darunter durchlaufen lassen */
 #content-text-body .callout, #content-text-body pre { display: flow-root; }
+/* Strichzeichnungen (z. B. Bestückungspläne): weißer Hintergrund, im dunklen Theme invertiert */
+#content-text-body .page-figure-plan img, .page-figure-plan img { background: #fff; padding: .5rem; }
+html[data-bs-theme="dark"] .page-figure-plan img { filter: invert(.88) hue-rotate(180deg); }
+.page-figure-plan { margin: 1rem 0; text-align: center; }
+.page-figure-plan img { max-width: 100%; height: auto; border-radius: .5rem; display: block; margin: 0 auto; }
+.page-figure-plan figcaption { margin-top: .35rem; font-size: calc(var(--suska-text) * .8); color: var(--bs-secondary-color); }

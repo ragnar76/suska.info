@@ -165,6 +165,13 @@ Die Shell startet trotzdem ganz normal. Die Zahl hinter `fres` verrät, woran es
 
 `fres=13` kommt z. B., wenn auf der Karte ein mit Hatari erstelltes Festplatten-Image liegt. Hatari formatiert Atari-kompatibel mit großen logischen Sektoren (`mkdosfs -A`). TOS und HDDRIVER kommen damit klar, die Shell erwartet aber 512-Byte-Sektoren. Das gilt auch für exFAT, wie es auf Karten über 32 GB ab Werk üblich ist.
 
+<!-- Bildquelle: eigener Screenshot (minicom an einer Suska IV-B, Dezember 2026).
+     Unten abgeschnitten, damit die leere Terminalfläche wegfällt. -->
+<figure class="page-figure">
+<img src="assets/images/fpga-shell-startmeldung.png" width="1200" height="417" loading="lazy" title="Startmeldung der FPGA-Shell mit fres=13" alt="Terminalfenster mit minicom bei 38400 Baud 8N1. Die Startmeldung der FPGA-Shell einer Suska IV-B zeigt die Versionen von AVR-Firmware und FPGA-Core, darunter die Zeilen Error: Unable to open: fres=13 und FPGA Default init-File (init.txt) failed. Danach meldet sich trotzdem der Prompt BF fpga-shell und erkennt Tastatur und Maus.">
+<figcaption>Startmeldung mit <code>fres=13</code>: Auf der Karte im AVR-Slot lag ein Hatari-Image. · Screenshot: eigene IV-B</figcaption>
+</figure>
+
 ## Quellen
 
 * [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/006_firmware-userguide.md`
