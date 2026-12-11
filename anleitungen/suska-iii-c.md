@@ -49,7 +49,7 @@ Beim ISP-Kabel auf die Polarität achten: Pin 1 ist am Flachbandkabel rot markie
 ## 1. Prüfen, ob schon eine Firmware auf dem SDC-AVR ist
 
 1. Den UART-Adapter an **SDC_DEBUG (X43)** anschließen. Hat der Adapter einen Spannungsschalter, stellt man ihn auf **5 V**.
-2. Terminal einstellen: **38400 Baud, 8N1**, kein Hardware-Handshake, Local Echo aus.
+2. Terminal einstellen: **38400 Baud, 8N1**, kein Hardware-Handshake, Local Echo an.
 3. Board einschalten. Den Adapter vorher anschließen, sonst sieht man die Startmeldung nicht.
 
 Läuft die Firmware, erscheint etwa Folgendes:

@@ -49,14 +49,14 @@ Für die Arbeit mit FPGA-Shell, ISP oder USB-Blaster muss das Gehäuse geöffnet
 
 - USB-Seriell-Adapter (UART)
 - µSD-Karte, FAT16 oder FAT32
-- Terminalprogramm, eingestellt auf **38400 Baud, 8N1**
+- Terminalprogramm, eingestellt auf **38400 Baud, 8N1**, Local Echo an
 - für die AVR-Firmware: AVR-ISP-Programmer (z. B. AVRISP mkII) und avrdude
 - optional: USB-Blaster mit Quartus Prime Lite. Das FPGA der IV-B ist ein Cyclone 10, deshalb braucht man hier eine aktuelle Version und nicht das 13.0 der III-Boards.
 
 ## 1. Verbindung zur FPGA-Shell
 
 1. Den UART-Adapter an **AVR-Debug** anschließen.
-2. Das Terminal mit 38400 Baud, 8N1 öffnen.
+2. Das Terminal mit 38400 Baud, 8N1 und Local Echo öffnen.
 3. Das Board einschalten.
 
 Nach dem Einschalten erscheint:

@@ -31,15 +31,17 @@ Hat der Adapter einen Spannungsschalter, stellt man ihn auf **5 V**. TxD des Ada
 
 * **38400 Baud, 8N1** (8 Datenbits, keine Parität, 1 Stoppbit)
 * kein Hardware-Handshake
-* Local Echo aus
+* Local Echo **an**
+
+Nur wer am MFP-UART eine EmuCON benutzt, schaltet Local Echo dort besser aus.
 
 Unter Linux geht das z. B. so:
 
 ```
-picocom -b 38400 /dev/ttyUSB0
+picocom -b 38400 -c /dev/ttyUSB0
 ```
 
-oder mit `minicom -D /dev/ttyUSB0 -b 38400`. Unter Windows nimmt man z. B. Tera Term oder PuTTY.
+`-c` schaltet das Local Echo ein. Mit `minicom -D /dev/ttyUSB0 -b 38400` geht es auch, dort schaltet man Local Echo mit Strg+A und dann E ein. Unter Windows nimmt man z. B. Tera Term oder PuTTY.
 
 Den Adapter am besten **vor** dem Einschalten anschließen, dann sieht man die Startmeldung. Erscheint der Prompt `fpga-shell:>` nicht, einmal Return drücken.
 

@@ -66,7 +66,7 @@ Mit laufendem `UIPWIFI.TOS`:
 
 ## Serielle Schnittstellen
 
-* UART_MFP und UART_SCC laufen mit 38400 Baud. Am MFP-UART erscheinen je nach (Emu)TOS Debug-Ausgaben. Mit dem Kommandozeilen-EmuTOS läuft dort EmuCON.
+* UART_MFP und UART_SCC laufen mit 38400 Baud. Am MFP-UART erscheinen je nach (Emu)TOS Debug-Ausgaben. Mit dem Kommandozeilen-EmuTOS läuft dort EmuCON. Dafür im Terminal Local Echo besser ausschalten.
 
 ## Offene Frage
 

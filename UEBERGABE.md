@@ -24,7 +24,7 @@ Drei Anleitungen in `anleitungen/` (noch nicht in `html/pages/` übernommen):
 - IV-B: Udo schreibt von zwei µSD-Slots, Bestückungsplan zeigt nur einen
 - `013_howto-sd-cards.md`: TOS 4 bootet angeblich über ACSI, seit Core 260409 nur noch SCSI
 - `007_tos_suska-iv-b.md`: Endadressen der letzten Cartridge-Bereiche falsch (z. B. 0x740000 to 0x64ffff)
-- Terminal: Userguide sagt Local Echo an, Udo schrieb „ohne Local-Echo“
+- ~~Terminal: Userguide sagt Local Echo an, Udo schrieb „ohne Local-Echo“~~ geklärt (Udo, 12/2026): FPGA-Shell mit Local Echo an, EmuCON am MFP-UART besser aus
 
 ## refs/ durchsucht (2026-12-07, Claude Code)
 Ergiebig waren:

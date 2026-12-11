@@ -173,7 +173,7 @@ body {
  */
 /* Inline Code */
 code {
-    color: var(--bs-pink); 
+    color: var(--suska-code); /* früher Bootstrap-Pink, Kontrast nur 3,5:1 */
     background-color: var(--bs-body-bg); 
     padding: 2px 4px;
     border-radius: 4px;
@@ -379,9 +379,12 @@ html[data-bs-theme="light"] .navbar-glass { background-color: rgba(30, 34, 38, 0
 #content-text-body .alert-secondary { border-left-color: var(--suska-accent); background: var(--suska-accent-soft); color: inherit; }
 
 /* Code */
-code { background-color: var(--suska-surface-2); }
+code { background-color: var(--suska-surface-2); border: 1px solid var(--bs-border-color); }
+/* Inline-Code: Bernstein, Kontrast ca. 10:1 (dunkel) bzw. 6:1 (hell) */
+html[data-bs-theme="dark"]  { --suska-code: #f2c879; }
+html[data-bs-theme="light"] { --suska-code: #8a4b00; }
 pre { position: relative; background-color: var(--suska-surface-2); }
-pre code { background: none; padding: 0; color: var(--bs-body-color); font-size: .9rem; }
+pre code { background: none; border: 0; padding: 0; color: var(--bs-body-color); font-size: .9rem; }
 .copy-btn {
     position: absolute; top: .4rem; right: .4rem;
     border: 1px solid var(--bs-border-color);
@@ -473,7 +476,7 @@ pre:hover .copy-btn, .copy-btn:focus { opacity: 1; }
 #single-content, .content-card, .content-card .card-body { min-width: 0; }
 #content-text-body { overflow-wrap: break-word; }
 #content-text-body :not(pre) > code { overflow-wrap: anywhere; }
-.table-wrap td code { overflow-wrap: normal; }
+#content-text-body .table-wrap code { overflow-wrap: normal; white-space: nowrap; }
 @media (max-width: 575.98px) {
     .container-no-padding { padding-left: .5rem !important; padding-right: .5rem !important; }
 }

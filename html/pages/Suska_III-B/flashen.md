@@ -24,7 +24,7 @@ Quellcode und Binaries der Firmware liegen im Repository [umatthe/suska-firmware
 
 - USB-Seriell-Adapter (UART)
 - SD-Karte, FAT16 oder FAT32, max. 32 GB, für den **unteren** SD-Slot
-- Terminalprogramm, eingestellt auf **38400 Baud, 8N1**
+- Terminalprogramm, eingestellt auf **38400 Baud, 8N1**, Local Echo an
 - für die AVR-Firmware: AVR-ISP-Programmer (z. B. AVRISP mkII) und avrdude
 - optional: ByteBlaster / USB-Blaster mit Quartus: **13.0** für das III-B (Cyclone III), eine aktuelle Quartus Prime Lite für das III-BF (Cyclone 10 LP)
 
