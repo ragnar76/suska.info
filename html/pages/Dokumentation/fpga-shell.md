@@ -27,6 +27,8 @@ Man braucht einen **USB-Seriell-Adapter** (UART, z. B. mit FT232 oder CP2102, od
 
 Hat der Adapter einen Spannungsschalter, stellt man ihn auf **5 V**. TxD des Adapters gehört an RxD des Boards und umgekehrt.
 
+Die Karte für die Shell muss **normal formatiert** sein (MBR, FAT16 oder FAT32 mit 512-Byte-Sektoren). Ein mit Hatari erstelltes Festplatten-Image kann die Shell **nicht** lesen, siehe [Fehlermeldungen](#fehlermeldungen-beim-start). Bei der IV-B bleibt das Image deshalb im anderen Slot, die Shell bekommt eine eigene Karte im AVR-µSD-Slot.
+
 ## 2. Terminal einstellen
 
 * **38400 Baud, 8N1** (8 Datenbits, keine Parität, 1 Stoppbit)
@@ -62,7 +64,7 @@ Den Adapter am besten **vor** dem Einschalten anschließen, dann sieht man die S
 | `res 0/1/2` | Reset-Pin des FPGA: 0 = inaktiv, 1 = aktiv, 2 = Puls von 0,5 s |
 | `cres 0/1/2` | Core-Reset-Pin des FPGA, Werte wie bei `res` |
 
-Liegt auf der SD-Karte eine Datei **`init.txt`**, wird sie beim Einschalten automatisch wie mit `do` ausgeführt.
+Liegt auf der SD-Karte eine Datei **`init.txt`**, wird sie beim Einschalten automatisch wie mit `do` ausgeführt, siehe [unten](#4-automatisch-beim-start-init-txt).
 
 #### Config-Flash (FPGA-Core)
 
@@ -93,7 +95,78 @@ Wie man das TOS je Board flasht, unterscheidet sich deutlich. Details stehen auf
 
 Weitere Befehle wie `puzzle` (Benchmark), `sd` (Dateiserver für den Multicomp-Core) oder `r-write` sind zum Testen gedacht. Sie können den normalen Betrieb stören, z. B. funktioniert die PS/2-Tastatur dann nicht.
 
+## 4. Automatisch beim Start: `init.txt`
+
+Liegt im Hauptverzeichnis der Shell-Karte eine Datei **`init.txt`**, arbeitet die Shell sie beim Einschalten ab, genau wie mit `do`. So kann man z. B. bei jedem Start die Versionen anzeigen oder eine eigene Begrüßung ausgeben.
+
+* **Ein Befehl pro Zeile.** Erlaubt ist alles, was man auch von Hand eintippen kann.
+* **Jede Zeile wird vor dem Ausführen in spitzen Klammern angezeigt**, z. B. `<info>`.
+* **Leere Zeilen** schaden nicht, erscheinen aber als `<>`. Das passiert auch durch den Zeilenumbruch nach dem letzten Befehl. Wer das vermeiden will, speichert die Datei ohne abschließenden Zeilenumbruch, z. B. mit `printf`.
+* **Einen `echo`-Befehl gibt es nicht.** Text gibt man aus, indem man eine zweite Datei mit `cat` anzeigt. `cat` schreibt vorher zwei Diagnosezeilen (`Parameter:` und `Para filename:`).
+* **Zeilen höchstens 78 Zeichen breit**, sonst bricht das Terminal bei 80 Spalten um. Bei Dateien mit Windows-Zeilenenden (CR/LF) besser 77.
+
+> **Achtung:** Befehle, die etwas schreiben oder löschen (`f-erase`, `f-write`, `as-write`), haben in der `init.txt` nichts zu suchen. Sie würden bei **jedem** Einschalten ausgeführt.
+
+### Beispiel
+
+Die `init.txt` erzeugt man unter Linux am einfachsten so, dann fehlt auch der Zeilenumbruch am Ende:
+
+```
+printf 'info\ncat hallo.txt' > init.txt
+```
+
+In der `hallo.txt` steht die Begrüßung:
+
+```
++----------------------------------------------------------+
+|                                                          |
+|               Hallo von meiner Suska IV-B!               |
+|                                                          |
++----------------------------------------------------------+
+```
+
+Beim nächsten Einschalten erscheint dann nach der Startmeldung (gekürzt):
+
+```
+<info>
+ATMEGA-Version: 20250729
+FPGA-Coretype: 07 30 (Suska-III/IV-B* FALCON WF68K30)
+FPGA-Version: 20251224
+<cat hallo.txt>
+Parameter: hallo.txt
+Para filename: hallo.txt
++----------------------------------------------------------+
+|                                                          |
+|               Hallo von meiner Suska IV-B!               |
+|                                                          |
++----------------------------------------------------------+
+*** Suska-III-BF FPGA-Shell ***
+BF fpga-shell:>
+```
+
+Ausprobiert auf einer IV-B mit AVR-Firmware 20250729. Die IV-B meldet sich dabei als „Suska-III-BF FPGA-Shell“, weil sie die Firmware mit dem BF teilt.
+
+### Fehlermeldungen beim Start
+
+Kann die Shell die `init.txt` nicht öffnen, steht in der Startmeldung z. B.:
+
+```
+Error: Unable to open:  fres=4
+FPGA Default init-File (init.txt) failed
+```
+
+Die Shell startet trotzdem ganz normal. Die Zahl hinter `fres` verrät, woran es lag:
+
+| `fres` | Bedeutung | Was tun |
+|---|---|---|
+| 3 | Karte nicht bereit | Karte stecken bzw. neu stecken |
+| 4 | keine `init.txt` auf der Karte | nichts, wenn man keine will |
+| 13 | **kein lesbares FAT-Dateisystem** | Karte normal mit FAT16/FAT32 formatieren |
+
+`fres=13` kommt z. B., wenn auf der Karte ein mit Hatari erstelltes Festplatten-Image liegt. Hatari formatiert Atari-kompatibel mit großen logischen Sektoren (`mkdosfs -A`). TOS und HDDRIVER kommen damit klar, die Shell erwartet aber 512-Byte-Sektoren. Das gilt auch für exFAT, wie es auf Karten über 32 GB ab Werk üblich ist.
+
 ## Quellen
 
 * [umatthe/suska4](https://github.com/umatthe/suska4): `Documents/006_firmware-userguide.md`
 * Mails
+* eigene Tests an einer IV-B (Dezember 2026): `init.txt`, Fehlercodes

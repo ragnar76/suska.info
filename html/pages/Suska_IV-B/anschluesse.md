@@ -15,10 +15,19 @@ Die Suska-IV-B ist ein Falcon-kompatibles Board mit Cyclone-10-FPGA und 64 MB SD
 | Joystick | 9-polig (SUB-D) |
 | USB (2×, beschriftet *Keyboard* und *Mouse*) | USB-Tastatur und -Maus über die Lightning-Treiber auf der mitgelieferten SD-Karte |
 | Line-Out | 3,5-mm-Klinke |
-| SD-Card | Festplatte für den Atari und Dateien für die FPGA-Shell |
+| SD-Card | µSD-Karte, siehe [zwei Slots](#zwei-sd-slots) |
 | Config-Schalter 1–10 | durch die Öffnung **sys config** von außen erreichbar, siehe unten |
 
 Die Front- und Rückblende sind aus Kunststoff, damit ein eingebautes Pico W funken kann.
+
+### Zwei SD-Slots
+
+Die IV-B hat **zwei µSD-Slots**:
+
+* einen für die **Festplatte des Atari** (TOS bzw. EmuTOS bootet davon, z. B. ein mit Hatari erstelltes Image)
+* einen für den **AVR**, also die [FPGA-Shell](?p=Dokumentation/fpga-shell): Cores, TOS-Images zum Flashen und die [`init.txt`](?p=Dokumentation/fpga-shell#4-automatisch-beim-start-init-txt)
+
+Die Karte im AVR-Slot muss normal mit FAT16 oder FAT32 formatiert sein. Ein Atari-Festplatten-Image kann die Shell nicht lesen.
 
 ## Innen
 
