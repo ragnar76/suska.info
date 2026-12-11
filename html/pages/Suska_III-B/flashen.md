@@ -204,10 +204,6 @@ Ein TOS lässt sich auch ins RAM hinter dem ROM laden, ohne den Flash zu ändern
 
 Mit `TESTTOS.PRG` lässt sich ein eigenes Image `C:\TESTTOS.IMG` testen.
 
-## Offene Punkte
-
-- Wie der ISP-Anschluss des System-Controllers auf dem III-B/BF beschriftet ist, steht weder in den Mails noch im Repository noch in der Setup-Procedure. Deren einziges Platinenfoto zeigt ein III-C.
-
 ## Quellen
 
 - [umatthe/suska4](https://github.com/umatthe/suska4): `Documents/005_firmware-readme.md`, `006_firmware-userguide.md`, `012_shadow_ram.md`

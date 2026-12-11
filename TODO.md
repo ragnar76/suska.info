@@ -1,0 +1,35 @@
+# TODO: Offene Fragen zur Webseite
+
+Punkte, die noch geklärt werden müssen. Sie stehen bewusst nicht auf der Webseite.
+Ist ein Punkt geklärt, die passende Seite unter `html/pages/` ergänzen und den Punkt hier abhaken.
+
+## Noch zu klären
+
+- [ ] **III-B/BF: Beschriftung des ISP-Steckers des System-Controllers.**
+  Steht weder in den Mails noch im Repository noch in der Setup-Procedure; deren einziges Platinenfoto zeigt ein III-C.
+  Betrifft: `Suska_III-B/flashen.md` (stand dort bis 12/2026 als „Offene Punkte“)
+- [ ] **IV-B: Ein oder zwei µSD-Slots?**
+  In Mails ist von zwei µSD-Slots die Rede, der untere davon für den AVR. Der Bestückungsplan *2025.2* zeigt nur einen Slot „SD-Card“.
+  Vermutlich unterscheiden sich die Board-Revisionen.
+  Betrifft: `Suska_IV-B/tipps.md` (stand dort bis 12/2026 als „Offene Frage“), `Suska_IV-B/anschluesse.md`
+- [ ] **IV-B: Sind die Config-Schalter von außen erreichbar?** Ein Foto zeigt eine Gehäuseöffnung „sys config“.
+
+## Widersprüche in den Quellen
+
+Diese stehen auf der Webseite als Warnung für die Leser („im Zweifel ausprobieren“). Sobald geklärt, die Warnung durch die richtige Angabe ersetzen.
+
+- [ ] **III-C Config-Schalter 3** (68K10-Core): Core-Listing „On = 68K00, Off = 68K10“, eine Mail sagt „Off = 68000“.
+  Betrifft: `Suska_III-C/tipps.md`
+- [ ] **III-B ALTRAM-Slots:** Doku „über `1000`“, Quellcode „über `0101`“, eine Mail „über `1010`“.
+  Betrifft: `Suska_III-B/tipps.md`
+- [ ] **III-B „Das Ausgabe-Gerät empfängt keine Daten“:** Hilft ein Core ohne Floppy wirklich? Bisher nur Vermutung.
+  Betrifft: `Suska_III-B/tipps.md`
+- [ ] **IV-B picoWifi 2:** ungetestet, nur das normale picoWifi ist bestätigt.
+  Betrifft: `Suska_IV-B/tipps.md`, `Suska_IV-B/zubehoer.md`
+- [ ] **BF-HFuse:** alte Readme `0x97` (JTAG an), Repository `0xD7`.
+- [ ] **III-B Schalter 1–2:** Readme der Daten-CD (2020) zeigt eine andere Belegung als die aktuelle Doku (core-abhängig).
+
+## Fehler in den Upstream-Howtos (umatthe/suska4)
+
+- [ ] `013_howto-sd-cards.md`: TOS 4 bootet angeblich über ACSI, seit Core 260409 nur noch über SCSI.
+- [ ] `007_tos_suska-iv-b.md`: Endadressen der letzten Cartridge-Bereiche falsch (z. B. „0x740000 to 0x64ffff“).

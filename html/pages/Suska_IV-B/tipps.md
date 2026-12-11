@@ -68,8 +68,4 @@ Mit laufendem `UIPWIFI.TOS`:
 
 * UART_MFP und UART_SCC laufen mit 38400 Baud. Am MFP-UART erscheinen je nach (Emu)TOS Debug-Ausgaben. Mit dem Kommandozeilen-EmuTOS läuft dort EmuCON. Dafür im Terminal Local Echo besser ausschalten.
 
-## Offene Frage
-
-In Mails ist von zwei µSD-Slots die Rede, der untere davon für den AVR. Der Bestückungsplan *2025.2* zeigt nur einen Slot „SD-Card“. Vermutlich unterscheiden sich hier die Board-Revisionen.
-
 Siehe auch die [allgemeinen Tipps für alle Suskas](?p=Dokumentation/allgemeine_tipps).
