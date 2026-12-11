@@ -32,6 +32,7 @@ Wer WLAN möchte, steckt ein picoWifi auf den internen Micro-USB-Anschluss und s
 |---|---|
 | [Hardware](?p=Suska_IV-B/hardware) | FPGA, Speicher, USB, Core-Versionen, Zubehör |
 | [Anschlüsse](?p=Suska_IV-B/anschluesse) | Stecker außen und innen, Tasten, LEDs, Config-Schalter |
+| [Zubehör](?p=Suska_IV-B/zubehoer) | Extension-Board, PS/2-Option, Downloadadapter, WLAN |
 | [Flashen](?p=Suska_IV-B/flashen) | AVR-Firmware, FPGA-Core und TOS einspielen |
 | [Tipps](?p=Suska_IV-B/tipps) | USB, WLAN, EmuTOS, FreeMiNT und bekannte Probleme |
 
@@ -41,4 +42,4 @@ Außerdem gibt es einen [Blogeintrag zur neuen Suska](?p=blog/003_neue_suska).
 
 * Doku, Firmware, Cores und HD-Images: [umatthe/suska4 auf GitHub](https://github.com/umatthe/suska4)
 * Downloads: [experiment-s.de](http://www.experiment-s.de/en/download/)
-* Zubehör (Extension-Board, PS/2-Option, Developer Pack): [shop.inventronik.de](https://shop.inventronik.de/)
+* Zubehör (Extension-Board, PS/2-Option, Downloadadapter, WLAN): [shop.inventronik.de](https://shop.inventronik.de/), Übersicht unter [Zubehör](?p=Suska_IV-B/zubehoer)

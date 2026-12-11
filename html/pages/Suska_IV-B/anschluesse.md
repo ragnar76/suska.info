@@ -26,15 +26,15 @@ Für die inneren Anschlüsse (z. B. zum Flashen) muss man das Gehäuse öffnen: 
 
 | Anschluss | Bemerkung |
 |---|---|
-| AVR-Debug (3-polig) | UART der [FPGA-Shell](?p=Dokumentation/fpga-shell), 38400 Baud |
+| AVR-Debug (3-polig) | UART der [FPGA-Shell](?p=Dokumentation/fpga-shell), 38400 Baud, z. B. mit dem [Downloadadapter](?p=Suska_IV-B/zubehoer#downloadadapter) |
 | AVR-ISP (6-polig) | Firmware des System-Controllers flashen |
 | AVR-JTAG (10-polig) | **nicht nutzbar**, JTAG ist in den Fuses abgeschaltet |
 | Active Serial (10-polig) | USB-Blaster, `.pof` in den Config-Flash |
 | JTAG (10-polig) | USB-Blaster, `.sof` direkt ins FPGA |
 | UART_MFP, UART_SCC (je 3-polig) | serielle Schnittstellen des Atari (MFP bzw. SCC) |
-| PS/2 Option | für die PS/2-Option (Zubehör) |
-| Extension | für das Extension-Board (Zubehör) |
-| Pico WIFI (Micro-USB) | internes WLAN mit einem picoWifi-Modul |
+| PS/2 Option | für die [PS/2-Option](?p=Suska_IV-B/zubehoer#ps-2-option) (Zubehör) |
+| Extension | für das [Extension-Board](?p=Suska_IV-B/zubehoer#extension-board) (Zubehör) |
+| Pico WIFI (Micro-USB) | internes WLAN mit einem [picoWifi-Modul](?p=Suska_IV-B/zubehoer#wlan) |
 | Batterie | Knopfzelle Renata 364, Varta 364 oder kompatibel, für die Uhr |
 
 Der USB-Chip (ISP1164) hat einen Root-Hub mit 4 Ports. Drei davon sind herausgeführt: zwei hinten, einer innen für das picoWifi. Mit den originalen Lightning-Treibern funktionieren nur die zwei hinteren Ports, die Treiber auf der mitgelieferten SD-Karte können alle.

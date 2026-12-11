@@ -37,11 +37,12 @@ Ein STE-Core ist nur rudimentär vorhanden. TOS 1.x und 2.x sind deshalb auf der
 
 ## Zubehör
 
-Bei Inventronik gibt es passende Erweiterungen, z. B.:
+Bei Inventronik gibt es passende Erweiterungen. Alle Details stehen auf der Seite [Zubehör](?p=Suska_IV-B/zubehoer).
 
-* **Extension-Board** für den Extension-Stecker
+* **Extension-Board** für den Extension-Stecker: MIDI, Drucker, Falcon-Gameports, zweiter Joystick
 * **PS/2-Option** für PS/2-Tastatur und -Maus
-* **Developer Pack**
+* **Downloadadapter** (USB-Seriell) für die FPGA-Shell
+* **WLAN-Modul** (Raspberry Pi Pico W mit picoWifi)
 
 ## Unterlagen
 

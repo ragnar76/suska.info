@@ -47,7 +47,7 @@ Für die Arbeit mit FPGA-Shell, ISP oder USB-Blaster muss das Gehäuse geöffnet
 
 ### Werkzeug
 
-- USB-Seriell-Adapter (UART)
+- USB-Seriell-Adapter (UART), z. B. der [Downloadadapter](?p=Suska_IV-B/zubehoer#downloadadapter)
 - µSD-Karte, FAT16 oder FAT32
 - Terminalprogramm, eingestellt auf **38400 Baud, 8N1**, Local Echo an
 - für die AVR-Firmware: AVR-ISP-Programmer (z. B. AVRISP mkII) und avrdude
