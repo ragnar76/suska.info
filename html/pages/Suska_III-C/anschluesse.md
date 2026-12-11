@@ -67,7 +67,7 @@ Das Suska-III-C hat fast alle Schnittstellen eines ST/STE und noch einige mehr. 
 | Anschluss | Zweck |
 |---|---|
 | ISP_SDC (X42) | ISP des SDC-AVR (IC37), hier wird die FPGA-Shell geflasht |
-| SDC_DEBUG (X43) | UART der FPGA-Shell: Pin 1 TxD, Pin 2 RxD, Pin 3 GND |
+| SDC_DEBUG (X43) | UART der FPGA-Shell: Pin 1 TxD, Pin 2 RxD, Pin 3 GND, z. B. für den [Downloadadapter](?p=Suska_III-C/zubehoer#downloadadapter) |
 | ISP_SYSCTRL (X46) | ISP des System-Controllers (IC39) |
 | SYSCTRL_DEBUG (X47) | UART des System-Controllers: Pin 1 TxD, Pin 2 RxD, Pin 3 GND |
 | ISP_PS2 (X38) | ISP des PS/2-Controllers (IC36) |

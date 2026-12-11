@@ -16,7 +16,7 @@ Quellcode und Binaries der Firmware liegen im Repository [umatthe/suska-firmware
 
 ## Benötigtes Werkzeug
 
-- USB-Seriell-Adapter (UART)
+- USB-Seriell-Adapter (UART), z. B. der [Downloadadapter](?p=Suska_III-B/zubehoer#downloadadapter)
 - SD-Karte, FAT16 oder FAT32, max. 32 GB, für den **unteren** SD-Slot
 - Terminalprogramm, eingestellt auf **38400 Baud, 8N1**, Local Echo an
 - für die AVR-Firmware: AVR-ISP-Programmer (z. B. AVRISP mkII) und avrdude

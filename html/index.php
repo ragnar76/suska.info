@@ -75,6 +75,19 @@ function make_excerpt($html, $length) {
 }
 
 /**
+ * Kürzt einen Seitentitel fürs Menü um den Kategorienamen,
+ * z. B. "Suska III-B flashen" in Kategorie "Suska_III-B" -> "Flashen".
+ */
+function menu_title($title, $category_name) {
+    $prefix = str_replace('_', ' ', $category_name) . ' ';
+    if (mb_stripos($title, $prefix) !== 0 || mb_strlen($title) <= mb_strlen($prefix)) {
+        return $title;
+    }
+    $rest = mb_substr($title, mb_strlen($prefix));
+    return mb_strtoupper(mb_substr($rest, 0, 1)) . mb_substr($rest, 1);
+}
+
+/**
  * Scannt das Pages-Verzeichnis und erstellt die Menüstruktur.
  */
 function get_page_data($pages_dir) {
@@ -91,8 +104,11 @@ function get_page_data($pages_dir) {
             $filename_no_ext = pathinfo($file_path, PATHINFO_FILENAME);
             $data = extract_frontmatter_and_body(file_get_contents($file_path));
 
+            $title = $data['title'] !== '' ? $data['title'] : $filename_no_ext;
             $menu_items[] = [
-                'title' => $data['title'] !== '' ? $data['title'] : $filename_no_ext,
+                'title' => $title,
+                // Im Menü ohne Board-Präfix: "Suska III-B Hardware" -> "Hardware"
+                'menu_title' => menu_title($title, $category_name),
                 // Slug für Pages folgt der Konvention p=category/file
                 'slug'  => $category_name . '/' . $filename_no_ext,
                 // Reihenfolge im Menü: "order: 1" im Frontmatter, sonst alphabetisch dahinter
@@ -447,7 +463,7 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                             <ul class="dropdown-menu" id="dropdown-menu-<?= htmlspecialchars($category) ?>">
                                 <?php foreach ($items as $item): ?>
                                     <li id="dropdown-item-<?= htmlspecialchars($item['slug']) ?>"><a class="dropdown-item" href="?p=<?= htmlspecialchars($item['slug']) ?>">
-                                        <?= htmlspecialchars($item['title']) ?>
+                                        <?= htmlspecialchars($item['menu_title']) ?>
                                     </a></li>
                                 <?php endforeach; ?>
                             </ul>

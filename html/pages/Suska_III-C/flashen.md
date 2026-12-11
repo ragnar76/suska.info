@@ -46,7 +46,7 @@ Beim ISP-Kabel auf die Polarität achten: Pin 1 ist am Flachbandkabel rot markie
 
 ## Benötigtes Werkzeug
 
-- USB-Seriell-Adapter (UART), z. B. so einer, wie er an Raspberry Pis verwendet wird
+- USB-Seriell-Adapter (UART), z. B. der [Downloadadapter](?p=Suska_III-C/zubehoer#downloadadapter) oder einer, wie er an Raspberry Pis verwendet wird
 - AVR-ISP-Programmer (z. B. AVRISP mkII oder ein kompatibler Clone), nur für die AVR-Firmware
 - optional: Altera ByteBlaster / USB-Blaster mit **Quartus 13.0**. Ab 13.1 wird das FPGA des Boards nicht mehr unterstützt.
 - SD-Karte, FAT16 oder FAT32, **max. 32 GB**. Lange Dateinamen sind erlaubt.

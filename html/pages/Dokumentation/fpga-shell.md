@@ -17,7 +17,7 @@ Auf dem III-B, III-BF und IV-B ist die Shell Pflicht und ab Werk installiert. Au
 
 ## 1. Verbindung herstellen
 
-Man braucht einen **USB-Seriell-Adapter** (UART, z. B. mit FT232 oder CP2102) und eine SD-Karte mit **FAT16 oder FAT32** (max. 32 GB).
+Man braucht einen **USB-Seriell-Adapter** (UART, z. B. mit FT232 oder CP2102, oder den [Downloadadapter](?p=Suska_IV-B/zubehoer#downloadadapter) von Inventronik, der an alle Suskas passt) und eine SD-Karte mit **FAT16 oder FAT32** (max. 32 GB).
 
 | Board | Anschluss | SD-Karte |
 |---|---|---|

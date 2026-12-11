@@ -45,7 +45,7 @@ Der [Downloadadapter](https://shop.inventronik.de/de/startseite/40-suska-iv-down
 
 Über ihn spricht man mit der [FPGA-Shell](?p=Dokumentation/fpga-shell) auf dem System-Mikrocontroller, um z. B. TOS in den Flash zu schreiben, den FPGA-Core zu wechseln oder Systeminformationen auszulesen. Wie das geht, steht unter [Flashen](?p=Suska_IV-B/flashen).
 
-Im Lieferumfang sind der Adapter, ein USB-Kabel und das Suska-Verbindungskabel. Wer schon einen USB-Seriell-Adapter hat, kann auch den nehmen und braucht nur ein passendes Kabel.
+Im Lieferumfang sind der Adapter, ein USB-Kabel und das Suska-Verbindungskabel. Wer schon einen USB-Seriell-Adapter hat, kann auch den nehmen und braucht nur ein passendes Kabel. Der Downloadadapter passt auch an das [III-B](?p=Suska_III-B/zubehoer) und [III-C](?p=Suska_III-C/zubehoer).
 
 ## WLAN
 
