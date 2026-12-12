@@ -33,11 +33,11 @@ Der Driving Controller wird automatisch erkannt, sobald man ihn dreht. Dann leuc
 
 ## Download und Laden
 
-Alles liegt im GitHub-Repository dieser Seite unter [games/pong-iv-b](https://github.com/ragnar76/suska.info/tree/main/games/pong-iv-b): fertige Konfiguration, VHDL-Quellen, Quartus-Projekt und Testbench.
+Alles steckt in **[pong-iv-b.zip](https://github.com/ragnar76/suska.info/releases/download/{RELEASE}/pong-iv-b.zip)** aus dem aktuellen Release dieser Seite: fertige Konfiguration `PONG_IV_B.sof`, VHDL-Quellen, Quartus-Projekt und Testbench. Den aktuellen Stand gibt es auch im GitHub-Repository unter [games/pong-iv-b](https://github.com/ragnar76/suska.info/tree/main/games/pong-iv-b).
 
-1. [PONG_IV_B.sof](https://github.com/ragnar76/suska.info/raw/main/games/pong-iv-b/PONG_IV_B.sof) herunterladen.
+1. [pong-iv-b.zip](https://github.com/ragnar76/suska.info/releases/download/{RELEASE}/pong-iv-b.zip) herunterladen und entpacken.
 2. Den USB-Blaster am JTAG-Stecker der Suska anschließen und in Quartus den Programmer öffnen (siehe [Flashen mit Quartus](?p=Dokumentation/quartus_flashen)).
-3. Im Programmer den Modus **JTAG** wählen, die `.sof` hinzufügen und auf **Start** klicken.
+3. Im Programmer den Modus **JTAG** wählen, `PONG_IV_B.sof` hinzufügen und auf **Start** klicken.
 
 Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten startet die Suska wieder ganz normal als Atari.
 

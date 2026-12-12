@@ -16,6 +16,10 @@ define('SITE_IMAGE', 'assets/images/og-default.jpg'); // Vorschaubild für Seite
 // Vorübergehend der Fork mit den nach Markdown konvertierten Howtos. Sobald der Pull Request
 // im Original übernommen ist, wieder auf 'umatthe/suska4' umstellen.
 define('SUSKA4_REPO', 'ragnar76/suska4');
+// Release dieser Seite auf GitHub mit den Spiele-Zips. In den Markdown-Seiten steht dafür der
+// Platzhalter {RELEASE}. Bei jedem neuen Release vorher hochzählen, die Spiele-Zips gehören
+// immer mit ins Release (GitHubs „latest“-Link funktioniert bei Pre-Releases nicht).
+define('RELEASE_TAG', 'v0.0.12-alpha');
 // ----------------------------------------------------
 
 
@@ -153,7 +157,7 @@ function get_page_data($pages_dir) {
  * Erwartet: # Titel \n Datum \n --- \n key: value \n ... \n --- \n Body
  */
 function extract_frontmatter_and_body($content) {
-    $content = str_replace('{SUSKA4}', SUSKA4_REPO, $content);
+    $content = str_replace(['{SUSKA4}', '{RELEASE}'], [SUSKA4_REPO, RELEASE_TAG], $content);
     $lines = explode("\n", $content);
     $meta = [];
     $body_lines = $lines;

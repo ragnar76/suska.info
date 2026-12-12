@@ -36,11 +36,11 @@ Weil die Maus eingeschaltet ist, meldet der System-Controller Joystick 0 nicht. 
 
 ## Download und Laden
 
-Alles liegt im GitHub-Repository dieser Seite unter [games/himmelswacht-iv-b](https://github.com/ragnar76/suska.info/tree/main/games/himmelswacht-iv-b): fertige Konfiguration, VHDL-Quellen, Quartus-Projekt und Testbench.
+Alles steckt in **[himmelswacht-iv-b.zip](https://github.com/ragnar76/suska.info/releases/download/{RELEASE}/himmelswacht-iv-b.zip)** aus dem aktuellen Release dieser Seite: fertige Konfiguration `HIMMELSWACHT_IV_B.sof`, VHDL-Quellen, Quartus-Projekt und Testbench. Den aktuellen Stand gibt es auch im GitHub-Repository unter [games/himmelswacht-iv-b](https://github.com/ragnar76/suska.info/tree/main/games/himmelswacht-iv-b).
 
-1. [HIMMELSWACHT_IV_B.sof](https://github.com/ragnar76/suska.info/raw/main/games/himmelswacht-iv-b/HIMMELSWACHT_IV_B.sof) herunterladen.
+1. [himmelswacht-iv-b.zip](https://github.com/ragnar76/suska.info/releases/download/{RELEASE}/himmelswacht-iv-b.zip) herunterladen und entpacken.
 2. Den USB-Blaster am JTAG-Stecker der Suska anschließen und in Quartus den Programmer öffnen (siehe [Flashen mit Quartus](?p=Dokumentation/quartus_flashen)).
-3. Im Programmer den Modus **JTAG** wählen, die `.sof` hinzufügen und auf **Start** klicken.
+3. Im Programmer den Modus **JTAG** wählen, `HIMMELSWACHT_IV_B.sof` hinzufügen und auf **Start** klicken.
 
 Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten startet die Suska wieder ganz normal als Atari.
 
