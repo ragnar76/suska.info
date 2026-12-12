@@ -1,0 +1,74 @@
+# Ziegelei für die Suska-IV-B
+
+Ein Mauerbrecher-Spiel als eigenständiger FPGA-Core: 640 × 480 bei 60 Hz über HDMI (IV-BH), Ton über den Audio-DAC, Steuerung über den AVR. Gerüst, IKBD-Anbindung und Ton stammen aus Pong (`../pong-iv-b`).
+
+## Laden
+
+Die fertige Konfiguration `ZIEGELEI_IV_B.sof` (für die IV-BH) liegt in diesem Ordner und wird im Quartus-Programmer per JTAG geladen. Sie landet nur im FPGA, nach dem Aus- und Einschalten startet die Suska wieder normal. Selbst übersetzen mit Quartus Prime Lite **24.1** (nicht 13.1), Projekt `quartus/ZIEGELEI_IV_B.qpf`. Für die IV-BV (VGA) das Generic `HDMI_FORMAT` auf `false` setzen.
+
+## Spielen
+
+Unten ein Schläger, oben eine Mauer aus 6 × 12 Steinen. Drei Bälle.
+
+**Ablauf**
+- Nach dem Einschalten erscheint das Titelbild mit „ZIEGELEI“ und blinkendem „PRESS BUTTON TO PLAY“. Feuer oder Leertaste startet ein Spiel.
+- Kommt 15 Sekunden lang keine Eingabe, spielt der Computer selbst (Demo, mit Ton). Im laufenden Spiel geschieht das erst nach 60 Sekunden ohne Eingabe.
+  - Die Demo macht absichtlich Fehler, damit sie irgendwann endet. Danach kommt wieder das Titelbild.
+  - Feuer startet aus der Demo ein Spiel, jede andere Eingabe führt zum Titelbild.
+- Nach dem letzten Ball erscheint „GAME OVER“. Feuer wirkt erst nach 3 Sekunden wieder, dann blinkt „PRESS BUTTON TO PLAY“.
+- Die Wartezeit lässt sich über das Generic `IDLE_SEC` ändern.
+
+| Eingabe | Wirkung |
+|---|---|
+| Tastatur | Cursor links/rechts oder A/D, Leertaste schießt ab |
+| Joystick (Joystick 0 oder 1) | links/rechts, Feuer |
+| Driving Controller (CX20, Joystick 0 oder 1) | Drehen bewegt den Schläger, 16 Pixel pro Raststufe, Knopf schießt ab |
+
+- Der Ball liegt zu Beginn und nach jedem Verlust auf dem Schläger. Mit Feuer oder Leertaste geht er los.
+- Wo der Ball den Schläger trifft, bestimmt den Winkel: Mitte senkrecht, an den Enden flach.
+- Punkte pro Stein: oberste Reihe 6, darunter 5 … unterste Reihe 1. Eine volle Mauer bringt 252 Punkte.
+- Alle 12 Steine wird der Ball eine Stufe schneller. Ist die Mauer weg, kommt eine neue, der Ball startet dann schneller (Mauer-Nummer oben in der Mitte, bis 9).
+- Oben links die Punkte, oben rechts die übrigen Bälle. Nach dem letzten Ball blinken die Punkte.
+- Der Driving Controller wird wie in Pong automatisch erkannt (LED3).
+- **Schalter 10 oben:** Ton an, **unten:** stumm.
+- Töne: Schläger 360 Hz, Wand 220 Hz, Steine je nach Reihe 880 Hz (oben) bis 440 Hz (unten), Ball verloren 110 Hz, Mauer geräumt 1320 Hz.
+
+LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 PLL nicht eingerastet.
+
+## Aufbau
+
+- `rtl/ikbd.vhd`: wie in Pong, liefert aber alle Tasten als Vektor `keys(0 to 127)` nach Atari-Scancode. Damit lässt sich jede Taste ohne Änderung am Modul abfragen.
+- `rtl/drive_input.vhd`: Joystick-Richtungen beider Ports und Driving-Controller-Erkennung als eigenes Modul, zum Wiederverwenden in weiteren Spielen. Liefert die Drehschritte pro Bild.
+- `rtl/ziegel_sound.vhd`: Ton-Modul aus Pong, jetzt mit Tontabelle (`snd_id` 0–15), die Halbperioden rechnet Quartus beim Übersetzen aus.
+- `rtl/ziegel_pkg.vhd`: Typ für die BCD-Punkte (auch für die Testbench).
+- `rtl/ziegelei_iv_b.vhd`: Bild und Spiel. Die Spielrechnung läuft in drei Takten nach dem Bildende: Schläger, Wände und betroffene Zellen; Steine prüfen und abräumen; Punkte, Tempo, Schläger-Abprall, Ballverlust und Mauerwechsel. In einem einzigen Takt wäre der Pfad für 25 MHz zu lang.
+- `rtl/text_overlay.vhd`: Textzeilen (Schrift 5 × 7, A–Z) für Titel, „PRESS BUTTON TO PLAY“ und „GAME OVER“. Gemeinsam mit Pong und Himmelswacht.
+- `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
+
+Belegung: 2.914 Logikelemente (4 %). Timing in allen Ecken erfüllt.
+
+## Simulation
+
+```bash
+ghdl -a --std=08 rtl/ziegel_pkg.vhd sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/ziegel_sound.vhd rtl/ziegelei_iv_b.vhd sim/tb_ziegelei.vhd
+ghdl -e --std=08 tb_ziegelei
+ghdl -r --std=08 tb_ziegelei --assert-level=error --stop-time=6000ms
+```
+
+Die Testbench läuft zwei Instanzen mit `SIM_FAST_TICK` (Spieltakt pro Zeile). Die erste (mit `IDLE_SEC` = 6) prüft:
+- Titelbild, Demo nach Leerlauf, Spielstart mit Feuer aus der Demo.
+- Die IKBD-Kommandos, Tastatur, Joystick, Driving Controller und den Abschuss.
+- „GAME OVER“ nach drei Bällen samt Feuer-Sperre, Demo nach Leerlauf und den Weg zurück zum Titelbild.
+
+Die zweite spielt mit `AUTOPLAY` fehlerfrei (Schläger folgt dem Ball) und muss eine ganze Mauer mit genau 252 Punkten abräumen. Dauer etwa anderthalb Minuten.
+
+## Screenshots
+
+`sim/tb_screenshot.vhd` zeichnet zwei Bilder als PPM auf: das Titelbild und eine Szene aus der Vorführung. Das interne Signal `sim_hold` hält dafür `SIM_FAST_TICK` an, damit ein ganzes Bild mit festem Spielstand entsteht. In der Synthese ist es immer `'0'` und fällt weg.
+
+```bash
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/ziegel_pkg.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/ziegel_sound.vhd rtl/ziegelei_iv_b.vhd sim/tb_screenshot.vhd
+ghdl -e --std=08 tb_screenshot
+ghdl -r --std=08 tb_screenshot --stop-time=4000ms
+convert titel.ppm titel.png; convert spiel.ppm spiel.png
+```

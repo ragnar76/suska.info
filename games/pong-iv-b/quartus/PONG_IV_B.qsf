@@ -1,0 +1,109 @@
+# Pong fuer die Suska-IV-B - Quartus Prime Lite 24.1
+# Geraet und Pins aus Configware 2K26A (SUSKA_IV_B_FALCON_68K30_TOP.qsf) uebernommen.
+
+set_global_assignment -name DEVICE 10CL080YU484C8G
+set_global_assignment -name FAMILY "Cyclone 10 LP"
+set_global_assignment -name TOP_LEVEL_ENTITY PONG_IV_B
+set_global_assignment -name LAST_QUARTUS_VERSION "24.1std.0 Lite Edition"
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name NUM_PARALLEL_PROCESSORS ALL
+set_global_assignment -name MIN_CORE_JUNCTION_TEMP 0
+set_global_assignment -name MAX_CORE_JUNCTION_TEMP 85
+set_global_assignment -name NOMINAL_CORE_SUPPLY_VOLTAGE 1.2V
+set_global_assignment -name STRATIX_DEVICE_IO_STANDARD "3.3-V LVTTL"
+set_global_assignment -name ENABLE_OCT_DONE OFF
+set_global_assignment -name ENABLE_CONFIGURATION_PINS OFF
+set_global_assignment -name ENABLE_BOOT_SEL_PIN OFF
+set_global_assignment -name CRC_ERROR_OPEN_DRAIN OFF
+set_global_assignment -name CYCLONEII_RESERVE_NCEO_AFTER_CONFIGURATION "USE AS REGULAR IO"
+# Nicht benutzte Pins (SDRAM, Flash, USB, SD, AVR-Handshake ...) bleiben hochohmige Eingaenge mit Pull-up.
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-STATED WITH WEAK PULL-UP"
+
+set_global_assignment -name VHDL_FILE ../rtl/pll_25m.vhd
+set_global_assignment -name VHDL_FILE ../rtl/text_overlay.vhd
+set_global_assignment -name VHDL_FILE ../rtl/ikbd.vhd
+set_global_assignment -name VHDL_FILE ../rtl/pong_sound.vhd
+set_global_assignment -name VHDL_FILE ../rtl/pong_iv_b.vhd
+set_global_assignment -name SDC_FILE pong_iv_b.sdc
+
+# Pins
+set_location_assignment PIN_T21 -to CLK_IN6
+set_location_assignment PIN_B22 -to CONFIG[10]
+set_location_assignment PIN_H22 -to CONFIG[1]
+set_location_assignment PIN_G22 -to CONFIG[2]
+set_location_assignment PIN_G21 -to CONFIG[3]
+set_location_assignment PIN_F22 -to CONFIG[4]
+set_location_assignment PIN_F21 -to CONFIG[5]
+set_location_assignment PIN_E22 -to CONFIG[6]
+set_location_assignment PIN_E21 -to CONFIG[7]
+set_location_assignment PIN_D22 -to CONFIG[8]
+set_location_assignment PIN_C22 -to CONFIG[9]
+set_location_assignment PIN_M2 -to KEYB_RxD
+set_location_assignment PIN_M1 -to KEYB_TxD
+set_location_assignment PIN_H19 -to LED1
+set_location_assignment PIN_G18 -to LED2
+set_location_assignment PIN_F17 -to LED3
+set_location_assignment PIN_F19 -to LED4
+set_location_assignment PIN_W1 -to RESET_COREn
+set_location_assignment PIN_V1 -to RESETn
+set_location_assignment PIN_AA3 -to VDAC_CLK
+set_location_assignment PIN_V11 -to V_B[0]
+set_location_assignment PIN_Y10 -to V_B[1]
+set_location_assignment PIN_V10 -to V_B[2]
+set_location_assignment PIN_V9 -to V_B[3]
+set_location_assignment PIN_Y8 -to V_B[4]
+set_location_assignment PIN_Y7 -to V_B[5]
+set_location_assignment PIN_Y6 -to V_B[6]
+set_location_assignment PIN_V5 -to V_B[7]
+set_location_assignment PIN_Y4 -to V_B[8]
+set_location_assignment PIN_Y3 -to V_B[9]
+set_location_assignment PIN_AB3 -to V_G[0]
+set_location_assignment PIN_U9 -to V_G[1]
+set_location_assignment PIN_AB4 -to V_G[2]
+set_location_assignment PIN_AA4 -to V_G[3]
+set_location_assignment PIN_AB5 -to V_G[4]
+set_location_assignment PIN_AA5 -to V_G[5]
+set_location_assignment PIN_AB6 -to V_G[6]
+set_location_assignment PIN_AA6 -to V_G[7]
+set_location_assignment PIN_AB7 -to V_G[8]
+set_location_assignment PIN_AA7 -to V_G[9]
+set_location_assignment PIN_Y2 -to V_HSYNC
+set_location_assignment PIN_V8 -to V_R[0]
+set_location_assignment PIN_W8 -to V_R[1]
+set_location_assignment PIN_W6 -to V_R[2]
+set_location_assignment PIN_W7 -to V_R[3]
+set_location_assignment PIN_AA8 -to V_R[4]
+set_location_assignment PIN_AA9 -to V_R[5]
+set_location_assignment PIN_AB8 -to V_R[6]
+set_location_assignment PIN_AA10 -to V_R[7]
+set_location_assignment PIN_AB9 -to V_R[8]
+set_location_assignment PIN_AB10 -to V_R[9]
+set_location_assignment PIN_Y1 -to V_VSYNC
+
+# Audio-DAC AD5302 (Pins aus der Suska-qsf)
+set_location_assignment PIN_U21 -to DAC_SCLK
+set_location_assignment PIN_U22 -to DAC_SYNCn
+set_location_assignment PIN_T20 -to DAC_SDATA
+set_location_assignment PIN_R22 -to DAC_LDACn
+# Pull-ups wie im Suska-Original (CONFIG[2] und [3] liegen auf Pins G22/G21 ohne internen Pull-up)
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to CONFIG[1]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to CONFIG[4]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to CONFIG[5]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to CONFIG[6]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to CONFIG[7]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to CONFIG[8]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to CONFIG[9]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to CONFIG[10]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to KEYB_RxD
+
+# Videoausgaenge direkt aus den I/O-Registern, damit alle Bits gleichzeitig schalten
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to V_R[*]
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to V_G[*]
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to V_B[*]
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to V_HSYNC
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to V_VSYNC
+
+set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
+set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
+set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

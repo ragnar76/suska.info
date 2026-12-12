@@ -97,7 +97,7 @@ function menu_title($title, $category_name) {
  */
 const CATEGORY_LABELS = ['Kuriositaeten' => 'Kuriositäten'];
 // Diese Kategorien stehen im Menü ganz hinten
-const CATEGORIES_LAST = ['Kuriositaeten'];
+const CATEGORIES_LAST = ['Games', 'Kuriositaeten'];
 
 function category_label($category_name) {
     return CATEGORY_LABELS[$category_name] ?? ucwords(str_replace('_', ' ', $category_name));
