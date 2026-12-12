@@ -34,6 +34,6 @@ Die Cores sind komplett eigenständig und brauchen nichts vom Suska-Core. Ein pa
 
 ## Kleingedrucktes
 
-Die fertigen `.sof`-Dateien sind für die **IV-BH** mit HDMI übersetzt. Wer eine IV-BV mit VGA hat, stellt im Quartus-Projekt ein Generic um und übersetzt neu. Die Maussteuerung von Himmelswacht konnte ich noch nicht auf echter Hardware testen.
+Die Maussteuerung von Himmelswacht konnte ich noch nicht auf echter Hardware testen.
 
-Wer die Spiele ausprobiert: Ich freue mich über Rückmeldungen, vor allem von IV-BV-Besitzern und zur Maus!
+Wer die Spiele ausprobiert: Ich freue mich über Rückmeldungen, vor allem zur Maus!

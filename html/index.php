@@ -19,7 +19,7 @@ define('SUSKA4_REPO', 'ragnar76/suska4');
 // Release dieser Seite auf GitHub mit den Spiele-Zips. In den Markdown-Seiten steht dafür der
 // Platzhalter {RELEASE}. Bei jedem neuen Release vorher hochzählen, die Spiele-Zips gehören
 // immer mit ins Release (GitHubs „latest“-Link funktioniert bei Pre-Releases nicht).
-define('RELEASE_TAG', 'v0.0.13-alpha');
+define('RELEASE_TAG', 'v0.0.14-alpha');
 // ----------------------------------------------------
 
 
