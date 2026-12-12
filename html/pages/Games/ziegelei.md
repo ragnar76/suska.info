@@ -43,8 +43,6 @@ Alles steckt in **[ziegelei-iv-b.zip](https://github.com/ragnar76/suska.info/rel
 
 Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten startet die Suska wieder ganz normal als Atari.
 
-Die `.sof` ist für die **IV-BH** (HDMI) übersetzt. Für eine IV-BV (VGA) im Quartus-Projekt das Generic `HDMI_FORMAT` auf `false` setzen und neu übersetzen. Zum Übersetzen braucht man Quartus Prime Lite 24.1, mit 13.1 geht es nicht.
-
 ## Technik
 
 Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Bild 640 × 480 bei 60 Hz ohne Bildspeicher: Jeder Pixel wird in dem Moment berechnet, in dem er ausgegeben wird. Die Spielrechnung läuft nach jedem Bild in drei Schritten, weil sie in einem einzigen Takt bei 25 MHz nicht fertig würde. Eingaben kommen über den System-Controller (AVR) im Atari-IKBD-Protokoll, der Ton über den Audio-DAC. Der Core belegt etwa 2.900 Logikelemente, rund 4 % des FPGA.

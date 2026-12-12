@@ -41,8 +41,6 @@ Alles steckt in **[pong-iv-b.zip](https://github.com/ragnar76/suska.info/release
 
 Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten startet die Suska wieder ganz normal als Atari.
 
-Die `.sof` ist für die **IV-BH** (HDMI) übersetzt. Für eine IV-BV (VGA) im Quartus-Projekt das Generic `HDMI_FORMAT` auf `false` setzen und neu übersetzen. Zum Übersetzen braucht man Quartus Prime Lite 24.1, mit 13.1 geht es nicht.
-
 ## Technik
 
 Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Bild 640 × 480 bei 60 Hz, gerechnet wird einmal pro Bild in der Austastlücke. Tastatur, Joystick und Driving Controller kommen über den System-Controller (AVR) im Atari-IKBD-Protokoll, der Ton über den Audio-DAC des Boards. Der Core belegt etwa 1.700 Logikelemente, das sind rund 2 % des FPGA.

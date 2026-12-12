@@ -44,8 +44,6 @@ Alles steckt in **[himmelswacht-iv-b.zip](https://github.com/ragnar76/suska.info
 
 Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten startet die Suska wieder ganz normal als Atari.
 
-Die `.sof` ist für die **IV-BH** (HDMI) übersetzt. Für eine IV-BV (VGA) im Quartus-Projekt das Generic `HDMI_FORMAT` auf `false` setzen und neu übersetzen. Zum Übersetzen braucht man Quartus Prime Lite 24.1, mit 13.1 geht es nicht.
-
 ## Technik
 
 Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Es gibt keinen Bildspeicher: Während eine Bildzeile ausgegeben wird, rechnet der Core für die nächste Zeile aus, wo jede Raketenspur und jede Explosion sie schneidet. Beim Ausgeben werden dann nur noch diese Abschnitte verglichen. Die Spielrechnung läuft nach jedem Bild als Ablauf in mehreren Schritten, die Steigungen der Flugbahnen berechnet ein serieller Dividierer. Der Core belegt etwa 8.100 Logikelemente, rund 10 % des FPGA.
