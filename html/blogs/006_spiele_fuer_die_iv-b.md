@@ -34,6 +34,4 @@ Die Cores sind komplett eigenständig und brauchen nichts vom Suska-Core. Ein pa
 
 ## Kleingedrucktes
 
-Die Maussteuerung von Himmelswacht konnte ich noch nicht auf echter Hardware testen.
-
-Wer die Spiele ausprobiert: Ich freue mich über Rückmeldungen, vor allem zur Maus!
+Wer die Spiele ausprobiert: Ich freue mich über Rückmeldungen.

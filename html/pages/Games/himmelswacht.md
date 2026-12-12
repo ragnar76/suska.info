@@ -21,7 +21,7 @@ hinweis: Ein Hobbyprojekt, getestet auf einer Suska-IV-BH (HDMI). Der Core erset
 | Joystick (Joystick 1) | Fadenkreuz, Feuer |
 | Atari Driving Controller CX20 (Joystick 1) | Drehen bewegt das Fadenkreuz waagerecht, Knopf feuert |
 
-Weil die Maus eingeschaltet ist, meldet der System-Controller Joystick 0 nicht. Joystick und Driving Controller gehören deshalb an Joystick 1. Die Steuerung mit der Maus ist noch nicht auf echter Hardware getestet.
+Weil die Maus eingeschaltet ist, meldet der System-Controller Joystick 0 nicht. Joystick und Driving Controller gehören deshalb an Joystick 1.
 
 ## Spielablauf
 
