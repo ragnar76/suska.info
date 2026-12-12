@@ -9,5 +9,6 @@ Eigene FPGA-Cores, die die Suska-IV-B für eine Weile in eine Spielkonsole verwa
 | Himmelswacht, Raketenabwehr | [himmelswacht-iv-b](himmelswacht-iv-b) | Maus, Tastatur, Joystick, Driving Controller |
 | Grenzflug, seitlich scrollendes Ballerspiel | [grenzflug-iv-b](grenzflug-iv-b) | Tastatur, Joystick, Driving Controller |
 | Lindwurm, Schießspiel gegen einen Wurm | [lindwurm-iv-b](lindwurm-iv-b) | Maus, Tastatur, Joystick, Driving Controller |
+| Spinnennetz, Schießspiel im Netz | [spinnennetz-iv-b](spinnennetz-iv-b) | Driving Controller, Maus, Tastatur, Joystick |
 
 Alle haben ein Titelbild, eine Vorführung, wenn eine Weile niemand spielt, und „GAME OVER“ am Ende. Die `.sof`-Dateien sind für die IV-BH (HDMI) übersetzt, mit Quartus Prime Lite 24.1. Beschreibungen mit Screenshots stehen auf [suska.info](https://suska.info/) unter „Games“.

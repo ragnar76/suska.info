@@ -3,7 +3,7 @@ Grenzflug
 description: Grenzflug, ein seitlich scrollendes Ballerspiel als eigener FPGA-Core für die Suska-IV-B, mit Tastatur, Joystick oder Atari Driving Controller
 status: 200
 order: 40
-siehe: Games/lindwurm, Games/himmelswacht, Dokumentation/quartus_flashen
+siehe: Games/lindwurm, Games/spinnennetz, Games/himmelswacht, Dokumentation/quartus_flashen
 hinweis: Ein Hobbyprojekt, getestet auf einer Suska-IV-BH (HDMI). Der Core ersetzt den Atari nur bis zum nächsten Ausschalten, am Flash ändert sich nichts.
 ---
 **Grenzflug** ist ein seitlich scrollendes Ballerspiel als eigener FPGA-Core für die **Suska-IV-B**. Ein Gleiter verteidigt die Siedler in einem Tal, das sich endlos wiederholt. Grüne **Greifer** holen sich Siedler und tragen sie nach oben. Kommt ein Greifer oben an, ist der Siedler verloren, und aus dem Greifer wird ein roter **Jäger**, der direkt auf dich zufliegt.

@@ -3,7 +3,7 @@ Himmelswacht
 description: Himmelswacht, ein Raketenabwehr-Spiel als eigener FPGA-Core für die Suska-IV-B, mit Maus, Tastatur, Joystick oder Atari Driving Controller
 status: 200
 order: 30
-siehe: Games/pong, Games/ziegelei, Games/grenzflug, Games/lindwurm, Dokumentation/quartus_flashen
+siehe: Games/pong, Games/ziegelei, Games/grenzflug, Games/lindwurm, Games/spinnennetz, Dokumentation/quartus_flashen
 hinweis: Ein Hobbyprojekt, getestet auf einer Suska-IV-BH (HDMI). Der Core ersetzt den Atari nur bis zum nächsten Ausschalten, am Flash ändert sich nichts.
 ---
 **Himmelswacht** ist ein Raketenabwehr-Spiel als eigener FPGA-Core für die **Suska-IV-B**. Von oben fallen Raketen auf sechs Städte und drei Abschussrampen. Du zielst mit dem Fadenkreuz und schickst Abfangraketen hinauf, deren Explosionen die angreifenden Raketen erwischen.

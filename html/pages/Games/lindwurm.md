@@ -3,7 +3,7 @@ Lindwurm
 description: Lindwurm, ein Schießspiel als eigener FPGA-Core für die Suska-IV-B, mit Maus, Tastatur, Joystick oder Atari Driving Controller
 status: 200
 order: 50
-siehe: Games/grenzflug, Games/himmelswacht, Dokumentation/quartus_flashen
+siehe: Games/grenzflug, Games/himmelswacht, Games/spinnennetz, Dokumentation/quartus_flashen
 hinweis: Ein Hobbyprojekt, getestet auf einer Suska-IV-BH (HDMI). Der Core ersetzt den Atari nur bis zum nächsten Ausschalten, am Flash ändert sich nichts.
 ---
 **Lindwurm** ist ein Schießspiel als eigener FPGA-Core für die **Suska-IV-B**. In einer Höhle voller Kristalle windet sich ein Wurm aus vielen Gliedern von oben nach unten. Unten wehrst du dich mit der Kristallkanone. Jedes getroffene Glied wird zu einem Kristall, und der Wurm zerfällt dort in zwei Teile. Am besten spielt es sich mit der Maus.
