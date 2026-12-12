@@ -413,7 +413,7 @@ begin
             -- Mausbewegung sammeln
             if m_strobe = '1' then
                 macc_x <= clamp(macc_x + m_dx, -2048, 2047);
-                macc_y <= clamp(macc_y - m_dy, -2048, 2047); -- IKBD: positiv = nach unten?
+                macc_y <= clamp(macc_y - m_dy, -2048, 2047); -- IKBD: dy positiv = nach unten
             end if;
 
             if rst = '1' then

@@ -3,7 +3,7 @@ Pong
 description: Pong als eigener FPGA-Core für die Suska-IV-B, gegen den Computer, mit Tastatur, Joystick oder Atari Driving Controller
 status: 200
 order: 10
-siehe: Games/ziegelei, Games/himmelswacht, Dokumentation/quartus_flashen
+siehe: Games/ziegelei, Games/himmelswacht, Games/grenzflug, Games/lindwurm, Dokumentation/quartus_flashen
 hinweis: Ein Hobbyprojekt, getestet auf einer Suska-IV-BH (HDMI). Der Core ersetzt den Atari nur bis zum nächsten Ausschalten, am Flash ändert sich nichts.
 ---
 Der Klassiker unter den Videospielen als eigener FPGA-Core für die **Suska-IV-B**. Du spielst rechts, links spielt der Computer. Wer zuerst 9 Punkte hat, gewinnt.

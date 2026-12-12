@@ -3,7 +3,7 @@ Ziegelei
 description: Ziegelei, ein Mauerbrecher-Spiel als eigener FPGA-Core für die Suska-IV-B, mit Tastatur, Joystick oder Atari Driving Controller
 status: 200
 order: 20
-siehe: Games/pong, Games/himmelswacht, Dokumentation/quartus_flashen
+siehe: Games/pong, Games/himmelswacht, Games/grenzflug, Games/lindwurm, Dokumentation/quartus_flashen
 hinweis: Ein Hobbyprojekt, getestet auf einer Suska-IV-BH (HDMI). Der Core ersetzt den Atari nur bis zum nächsten Ausschalten, am Flash ändert sich nichts.
 ---
 **Ziegelei** ist ein Mauerbrecher-Spiel als eigener FPGA-Core für die **Suska-IV-B**: Unten ein Schläger, oben eine Mauer aus 6 × 12 Steinen, dazu drei Bälle. Am meisten Spaß macht es mit dem Atari Driving Controller.
