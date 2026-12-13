@@ -87,4 +87,4 @@ Die Schalter sitzen hinter der Öffnung **sys config** im Gehäuse. Zum Umstelle
 
 ## Quellen
 
-* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/Readme.md`, `001_a_first_time_attachment_to_suska-iv-b.md`, `014_howto-usb-subsystem.md`, `015_howto-wifi.md`, Bestückungsplan `Suska-IV-B Series-Cyclone-2025_Toplabels.pdf`
+* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/README.md`, `A first time attachment to Suska-IV-B.txt`, `howto-USB-subsystem.txt`, `howto-WIFI.txt`, Bestückungsplan `Suska-IV-B Series-Cyclone-2025_Toplabels.pdf`

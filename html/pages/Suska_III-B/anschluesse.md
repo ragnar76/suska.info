@@ -53,5 +53,5 @@ Binär, Schalter 3 = MSB, Schalter 6 = LSB, also 16 Slots à 512 KB. Beispiel: O
 ## Quellen
 
 * Readme der Daten-CD Suska-III-B (Wolfgang, 2020)
-* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/005_firmware-readme.md`, `006_firmware-userguide.md`
+* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/firmware-readme.txt`, `firmware-userguide.txt`
 * Mails (2022, 2024)

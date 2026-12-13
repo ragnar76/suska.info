@@ -33,5 +33,5 @@ Diese stehen auf der Webseite als Warnung für die Leser („im Zweifel ausprobi
 
 ## Fehler in den Upstream-Howtos (umatthe/suska4)
 
-- [ ] `013_howto-sd-cards.md`: TOS 4 bootet angeblich über ACSI, seit Core 260409 nur noch über SCSI.
-- [ ] `007_tos_suska-iv-b.md`: Endadressen der letzten Cartridge-Bereiche falsch (z. B. „0x740000 to 0x64ffff“).
+- [ ] `Documents/howto-SD-cards.txt`: TOS 4 bootet angeblich über ACSI, seit Core 260409 nur noch über SCSI.
+- [ ] `Documents/tos_suska-iv-b.txt`: Endadressen der letzten Cartridge-Bereiche falsch (z. B. „0x740000 to 0x64ffff“).
