@@ -168,7 +168,7 @@ Schalter 1 ist der linke. Die Schalter sind gegen Masse geschaltet, deshalb gilt
 | 01 | 72-Hz-kompatible Modi (35 kHz) |
 | 00 | Monochrom bzw. VGA monochrom |
 
-Diese Belegung hängt vom Core ab. In der Readme der Daten-CD (Wolfgang, November 2020) steht für den damaligen Core: 11 reserviert, 10 = 320×200×4 mit 72 Hz, 01 = 320×200×4 mit 50/60 Hz, 00 = Multisync 72 Hz monochrom.
+Diese Belegung gilt für die aktuellen Cores. Ende 2021 hat Wolfgang die Config-Schalter neu sortiert, damit sie bei den STE- und Falcon-Cores gleich sind. Ältere Cores nutzen noch die alte Belegung aus der Readme der Daten-CD (November 2020): 11 reserviert, 10 = 320×200×4 mit 72 Hz, 01 = 320×200×4 mit 50/60 Hz, 00 = Multisync 72 Hz monochrom.
 
 **Tasten:** Die lange Taste kurz drücken schaltet ein und aus. Die kurze Taste löst einen Systemreset aus.
 

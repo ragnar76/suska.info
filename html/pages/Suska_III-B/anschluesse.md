@@ -44,7 +44,7 @@ Schalter 1 ist der linke. Die Schalter sind gegen Masse geschaltet, deshalb gilt
 | 01 | 72-Hz-kompatible Modi (35 kHz) |
 | 00 | Monochrom bzw. VGA monochrom |
 
-Achtung: Die Codes unterscheiden sich vom III-C! Sehr alte Cores (2020) hatten außerdem noch eine andere Belegung.
+Achtung: Die Codes unterscheiden sich vom III-C! Die Belegung gilt für die aktuellen Cores. Ende 2021 wurden die Config-Schalter neu sortiert, ältere Cores (Daten-CD, 2020) nutzen noch eine andere Belegung, siehe [Flashen](?p=Suska_III-B/flashen#5-config-schalter-des-b-boards).
 
 **Schalter 3–6: TOS-Slot**
 
