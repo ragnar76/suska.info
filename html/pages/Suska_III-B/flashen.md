@@ -124,7 +124,7 @@ Die Shell hat Zugriff auf den **ganzen** TOS-Flash. Man schreibt deshalb eine ei
 
 Einzelne Slots lassen sich nicht überschreiben. Für eine Änderung löscht man alles und schreibt die Kollektion neu.
 
-Eine eigene Kollektion baut man, indem man 16 Images à 512 KB aneinanderhängt. Leere Slots füllt man mit einer 512-KB-Leerdatei:
+Eine eigene Kollektion baut man, indem man 16 Images à 512 KB aneinanderhängt. Leere Slots füllt man mit einer 512-KB-Leerdatei. Ausführlich mit Auffüllen und Prüfen steht das unter [TOS-Images erstellen](?p=Dokumentation/tos_images):
 
 ```
 cat kos104de.img tos100de.img tos104de.img ... etoscli.img > tosfile.img

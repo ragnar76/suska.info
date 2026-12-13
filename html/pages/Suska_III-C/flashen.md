@@ -167,7 +167,7 @@ Mit `.sof` kann man einen Core gefahrlos testen, weil der Flash unverändert ble
 
 ## 5. TOS flashen
 
-Der TOS-Flash ist ein 4-MB-Chip mit 8 Slots. Gewählt wird der Slot mit den Schaltern **SW1 2–4** (FLASH_OFFSET). Schalter 1 ist nicht angeschlossen.
+Der TOS-Flash ist ein 4-MB-Chip mit 8 Slots. Wie man Images vorbereitet, steht unter [TOS-Images erstellen](?p=Dokumentation/tos_images). Gewählt wird der Slot mit den Schaltern **SW1 2–4** (FLASH_OFFSET). Schalter 1 ist nicht angeschlossen.
 
 | SW1-2 | SW1-3 | SW1-4 | Offset |
 |---|---|---|---|

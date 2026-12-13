@@ -13,3 +13,6 @@ neue_bilder/
 
 # Gepackte Releases (werden aus html/ erzeugt)
 release/
+
+# Zugangsdaten für deploy.sh
+deploy.local

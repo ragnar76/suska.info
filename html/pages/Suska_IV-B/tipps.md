@@ -57,7 +57,7 @@ Mit laufendem `UIPWIFI.TOS`:
 
 * Baut sich der Bildschirm mit dem EmuTOS von der Webseite langsam auf, ein EmuTOS aus [umatthe/emutos-suska](https://github.com/umatthe/emutos-suska) mit `localconf.h.cur` bauen.
 * In der Kollektion `r-b4dbg.img` gilt: Schalterstellung 0000 = normales EmuTOS, 1111 = EmuTOS mit Kommandozeile, alle anderen = Debug-EmuTOS.
-* Für TOS 4.04 gibt es einen Patch (`TOSPATCH.TTP` mit `404_BF.FIL`) auf der SD-Karte. Seit Core 20260409 bootet der Core von **SCSI** statt ACSI. Ältere Anleitungen, die vom ACSI-Boot sprechen, sind damit überholt.
+* Für TOS 4.04 gibt es einen Patch ([TOSPATCH](https://www.markusheiden.de/atari/tospatch.html) von Markus Heiden, `TOSPATCH.TTP` mit `404_BF.FIL`) auf der SD-Karte, siehe auch [TOS-Images erstellen](?p=Dokumentation/tos_images). Seit Core 20260409 bootet der Core von **SCSI** statt ACSI. Ältere Anleitungen, die vom ACSI-Boot sprechen, sind damit überholt.
 
 ## FreeMiNT
 

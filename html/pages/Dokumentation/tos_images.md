@@ -1,0 +1,91 @@
+TOS-Images erstellen
+---
+description: Woher man TOS- und EmuTOS-Images bekommt, wie man sie auf 512 KB auffüllt und zu einer TOS-Kollektion zusammenbaut
+status: 200
+order: 35
+os: linux
+siehe: Suska_III-B/flashen, Suska_III-C/flashen, Suska_IV-B/flashen, Dokumentation/allgemeine_tipps
+---
+Jede Suska hat einen eigenen Flash-Chip für das Betriebssystem, aufgeteilt in **Slots zu je 512 KB**. Welcher Slot bootet, wählt man mit den Config-Schaltern. Diese Seite zeigt, wie man die Images dafür vorbereitet. Das Flashen selbst steht auf den Seiten der Boards.
+
+| Board | TOS-Flash | So wird geflasht |
+|---|---|---|
+| III-C | 4 MB, 8 Slots | jedes Image einzeln in seinen Slot, siehe [III-C flashen](?p=Suska_III-C/flashen#5-tos-flashen) |
+| III-B | 8 MB, 16 Slots | immer die ganze Kollektion, siehe [III-B flashen](?p=Suska_III-B/flashen#4-tos-flashen) |
+| IV-B | 8 MB, 16 Slots | ganze Kollektion oder einzelner Slot, siehe [IV-B flashen](?p=Suska_IV-B/flashen#4-tos-flashen) |
+
+Die Images werden so verwendet, wie sie sind. Ein Byte-Tausch wie bei manchen Emulatoren oder EPROM-Brennern ist nicht nötig.
+
+## 1. Images besorgen
+
+* **EmuTOS:** frei und kostenlos. Von [emutos.sourceforge.io](https://emutos.sourceforge.io/) die **512-KB-Variante** (`emutos-512k-…zip`) herunterladen. Sie ist schon genau 512 KB groß.
+* **EmuTOS für die Suska:** Für die IV-B gibt es angepasste Fassungen (`etoscurr.img`, `etosdebug.img`, `etoscli.img`) im Ordner `Tos/` von [{SUSKA4}](https://github.com/{SUSKA4}). `etoscurr` kann ALTRAM und Blitter zugleich, mit dem Standard-EmuTOS bleibt der Blitter bei vorhandenem ALTRAM aus.
+* **Original-TOS:** Das Atari-TOS ist weiterhin urheberrechtlich geschützt. Man liest es am besten aus dem eigenen Atari aus.
+* **Fertige Kollektionen:** Auf der Daten-CD des III-B und im suska4-Repository liegen fertige Kollektionen, z. B. `r-b4dbg.img` für die IV-B.
+* **TOS 4.04 für die IV-B** muss vorher gepatcht werden, mit [TOSPATCH von Markus Heiden](https://www.markusheiden.de/atari/tospatch.html). TOSPATCH und die passende Patch-Datei `404_BF.FIL` liegen auf der SD-Karte der IV-B, siehe [IV-B Tipps](?p=Suska_IV-B/tipps).
+
+## 2. Auf 512 KB auffüllen
+
+Jedes Image muss genau einen Slot füllen, also **512 KB = 524288 Byte** groß sein. Kleinere Images füllt man hinten mit Nullen auf:
+
+| Image | Größe | Auffüllen |
+|---|---|---|
+| TOS 1.x | 192 KB | 320 KB Nullen anhängen |
+| TOS 2.x, 3.x | 256 KB | 256 KB Nullen anhängen |
+| TOS 4.x | 512 KB | passt so |
+| EmuTOS 512k | 512 KB | passt so |
+
+Unter Linux geht das mit `truncate`. Es hängt Nullen an, bis die angegebene Größe erreicht ist:
+
+```
+cp tos104de.img tos104de-512k.img
+truncate -s 512K tos104de-512k.img
+```
+
+Für leere Slots braucht man eine Leerdatei mit 512 KB:
+
+```
+truncate -s 512K leer512k.img
+```
+
+Prüfen, ob alles stimmt:
+
+```
+ls -l *.img
+```
+
+Jede Datei muss `524288` Byte groß sein.
+
+## 3. Kollektion zusammenbauen (III-B und IV-B)
+
+Eine Kollektion ist eine einzige Datei mit **16 Images hintereinander**, zusammen genau 8 MB. Das erste Image landet in Slot 0, das letzte in Slot 15. Fehlende Slots füllt man mit `leer512k.img`.
+
+```
+cat leer512k.img leer512k.img tos162de.img tos162uk.img tos206de.img tos206uk.img \
+    tos306bf.img tos404bf.img etos140.img tos404bf-68k30l.img leer512k.img \
+    leer512k.img leer512k.img etoscurr.img etosdebug.img etoscli.img > meine-kollektion.img
+```
+
+Das ist die Belegung der Standard-Kollektion `r-b4.img` der IV-B. Die Größe muss danach genau **8388608 Byte** sein:
+
+```
+ls -l meine-kollektion.img
+```
+
+Welche Schalterstellung welchen Slot wählt, steht bei den Boards. Die Schalter wählen den Slot **binär**, Slot 0 ist also nicht unbedingt „alle Schalter aus“. Am besten notiert man sich die Belegung der eigenen Kollektion.
+
+Auf dem III-B laufen nicht alle Images: TOS 4.04 braucht einen Falcon-Core, und dafür ist das FPGA des III-B zu klein.
+
+## 4. Einzelne Images (III-C und IV-B)
+
+* **III-C:** Hier gibt es keine Kollektion. Man wählt den Slot mit den Schaltern SW1 2–4 und schreibt das Image mit `f-write 0 <datei>` hinein. Welches TOS in welchem Slot liegt, ist egal, gewählt wird es ohnehin über die Schalter.
+* **IV-B:** Ab Core 20260409 mit aktueller AVR-Firmware lässt sich ein einzelner Slot mit `f-erase <slot>` und `f-write <slot> <datei>` austauschen.
+
+## 5. Vorher ausprobieren
+
+Ein neues TOS kann man testen, ohne den Flash anzufassen, siehe [Shadow-TOS](?p=Dokumentation/allgemeine_tipps#shadow-tos-tos-ausprobieren-ohne-zu-flashen).
+
+## Quellen
+
+* [{SUSKA4}](https://github.com/{SUSKA4}): `Tos/README.md`, `Documents/mkrom-b4`, `Documents/howto-EmuTOS.txt`, `Documents/howto-patch-tos404.txt`
+* Daten-CD Suska-III-B (Januar 2022): `tos_suska-iii-b_bf.txt`

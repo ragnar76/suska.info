@@ -39,13 +39,7 @@ Dringend zu empfehlen ist ein Core **ohne Floppy** (Dateien mit `noFloppy` im Na
 
 ### Eigene TOS-Kollektion bauen
 
-Jeder Slot muss genau 512 KB groß sein, insgesamt höchstens 16 Slots (8 MB):
-
-* TOS 1.x (192 KB): mit 320 KB Nullen auffüllen
-* TOS 2.x/3.x (256 KB): mit 256 KB Nullen auffüllen
-* EmuTOS (512 KB): passt so
-
-Leere Slots füllt man mit einer 512-KB-Leerdatei. Dann alles mit `cat` aneinanderhängen. Wie man die Kollektion flasht, steht unter [Suska III-B flashen](?p=Suska_III-B/flashen).
+Jeder Slot muss genau 512 KB groß sein, insgesamt 16 Slots (8 MB). Wie man Images auffüllt und zusammenhängt, steht unter [TOS-Images erstellen](?p=Dokumentation/tos_images). Wie man die Kollektion flasht, steht unter [Suska III-B flashen](?p=Suska_III-B/flashen).
 
 ## FPGA-Shell
 

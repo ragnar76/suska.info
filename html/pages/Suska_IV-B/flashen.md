@@ -193,7 +193,7 @@ Eine Kollektion ist ein 8-MB-Image mit 16 Slots à 512 KB.
    f-write 0 r-b4dbg.img # Kollektion schreiben, danach bootet das Board
    ```
 
-Eine eigene Kollektion baut man, indem man 16 Images à 512 KB aneinanderhängt:
+Eine eigene Kollektion baut man, indem man 16 Images à 512 KB aneinanderhängt. Ausführlich mit Auffüllen und Prüfen steht das unter [TOS-Images erstellen](?p=Dokumentation/tos_images):
 
 ```
 cat leer512k.img leer512k.img tos162de.img tos162uk.img tos206de.img tos206uk.img \
