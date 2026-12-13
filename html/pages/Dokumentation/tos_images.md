@@ -19,7 +19,7 @@ Die Images werden so verwendet, wie sie sind. Ein Byte-Tausch wie bei manchen Em
 ## 1. Images besorgen
 
 * **EmuTOS:** frei und kostenlos. Von [emutos.sourceforge.io](https://emutos.sourceforge.io/) die **512-KB-Variante** (`emutos-512k-…zip`) herunterladen. Sie ist schon genau 512 KB groß.
-* **EmuTOS für die Suska:** Für die IV-B gibt es angepasste Fassungen (`etoscurr.img`, `etosdebug.img`, `etoscli.img`) im Ordner `Tos/` von [{SUSKA4}](https://github.com/{SUSKA4}). `etoscurr` kann ALTRAM und Blitter zugleich, mit dem Standard-EmuTOS bleibt der Blitter bei vorhandenem ALTRAM aus.
+* **EmuTOS für die Suska:** Für die IV-B gibt es angepasste Fassungen (`etoscurr.img`, `etosdebug.img`, `etoscli.img`) im Ordner [`Tos/` von umatthe/suska4](https://github.com/umatthe/suska4/tree/main/Tos). `etoscurr` kann ALTRAM und Blitter zugleich, mit dem Standard-EmuTOS bleibt der Blitter bei vorhandenem ALTRAM aus.
 * **Original-TOS:** Das Atari-TOS ist weiterhin urheberrechtlich geschützt. Man liest es am besten aus dem eigenen Atari aus.
 * **Fertige Kollektionen:** Auf der Daten-CD des III-B und im suska4-Repository liegen fertige Kollektionen, z. B. `r-b4dbg.img` für die IV-B.
 * **TOS 4.04 für die IV-B** muss vorher gepatcht werden, mit [TOSPATCH von Markus Heiden](https://www.markusheiden.de/atari/tospatch.html). TOSPATCH und die passende Patch-Datei `404_BF.FIL` liegen auf der SD-Karte der IV-B, siehe [IV-B Tipps](?p=Suska_IV-B/tipps).
@@ -87,5 +87,5 @@ Ein neues TOS kann man testen, ohne den Flash anzufassen, siehe [Shadow-TOS](?p=
 
 ## Quellen
 
-* [{SUSKA4}](https://github.com/{SUSKA4}): `Tos/README.md`, `Documents/mkrom-b4`, `Documents/howto-EmuTOS.txt`, `Documents/howto-patch-tos404.txt`
+* [umatthe/suska4](https://github.com/umatthe/suska4): `Tos/README.md`, `Documents/mkrom-b4`, `Documents/howto-EmuTOS.txt`, `Documents/howto-patch-tos404.txt`
 * Daten-CD Suska-III-B (Januar 2022): `tos_suska-iii-b_bf.txt`
