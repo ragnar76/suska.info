@@ -22,12 +22,12 @@ Man braucht einen **USB-Seriell-Adapter** (UART, z. B. mit FT232 oder CP2102, od
 | Board | Anschluss | SD-Karte |
 |---|---|---|
 | III-C | SDC_DEBUG (X43): Pin 1 TxD, Pin 2 RxD, Pin 3 GND | SD-Slot X41 (Platinenunterseite) |
-| III-B | 3-poliger UART-Anschluss | unterer SD-Slot |
+| III-B | 3-poliger UART-Anschluss | SD-Slot (normale Größe), dieselbe Karte wie die Festplatte |
 | IV-B | AVR-Debug | AVR-µSD-Slot (microSD, Lötseite) |
 
 Hat der Adapter einen Spannungsschalter, stellt man ihn auf **5 V**. TxD des Adapters gehört an RxD des Boards und umgekehrt.
 
-Die Karte für die Shell muss **normal formatiert** sein (MBR, FAT16 oder FAT32 mit 512-Byte-Sektoren), sonst meldet sie beim Start einen [Fehler](#fehlermeldungen-beim-start). Bei der IV-B hat die Shell mit dem AVR-µSD-Slot eine eigene microSD-Karte. Die Festplatte des Atari steckt im Slot „SD-Card“, siehe [zwei SD-Slots](?p=Suska_IV-B/anschluesse#zwei-sd-slots).
+Die Karte für die Shell muss **normal formatiert** sein (MBR, FAT16 oder FAT32 mit 512-Byte-Sektoren), sonst meldet sie beim Start einen [Fehler](#fehlermeldungen-beim-start). Bei der IV-B hat die Shell mit dem AVR-µSD-Slot eine eigene microSD-Karte. Die Festplatte des Atari steckt im Slot „SD-Card“, siehe [zwei SD-Slots](?p=Suska_IV-B/anschluesse#zwei-sd-slots). Beim III-C ist die Festplatte eine CF-Karte, die SD-Karte gehört allein der Shell. Beim III-B liegen Shell-Dateien und Festplatte auf derselben SD-Karte.
 
 ## 2. Terminal einstellen
 

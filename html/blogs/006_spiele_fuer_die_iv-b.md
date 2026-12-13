@@ -1,7 +1,7 @@
 # Spiele für die Suska IV-B!
 2026-12-12 by ragnar
 ---
-description: Pong, Ziegelei und Himmelswacht: drei eigene FPGA-Cores machen die Suska IV-B zur Spielkonsole
+description: Pong, Ziegelei, Himmelswacht und seit dem Edit auch Grenzflug, Lindwurm und Spinnennetz: eigene FPGA-Cores machen die Suska IV-B zur Spielkonsole
 author: ragnar
 tags: [atari, suska, suska 4b, fpga, vhdl, spiele]
 ---
@@ -35,3 +35,17 @@ Die Cores sind komplett eigenständig und brauchen nichts vom Suska-Core. Ein pa
 ## Kleingedrucktes
 
 Wer die Spiele ausprobiert: Ich freue mich über Rückmeldungen.
+
+## Edit, 13.12.2026: Drei neue Spiele
+
+Es hat mich nicht losgelassen. Aus drei Spielen sind inzwischen **sechs** geworden:
+
+* **[Grenzflug](?p=Games/grenzflug):** Ein seitlich scrollendes Ballerspiel. Mit einem Gleiter beschützt du die Siedler in einem endlosen Tal vor Greifern, die sie nach oben tragen. Schafft es ein Greifer bis oben, wird aus ihm ein Jäger, der direkt auf dich zufliegt. Oben zeigt ein Radar das ganze Tal.
+* **[Lindwurm](?p=Games/lindwurm):** Ein Wurm aus vielen Gliedern windet sich durch eine Höhle voller Kristalle nach unten. Jedes getroffene Glied wird zum Kristall, und der Wurm zerfällt in zwei Teile. Am besten spielt es sich mit der Maus.
+* **[Spinnennetz](?p=Games/spinnennetz):** Du sitzt als Spinne am Rand deines Netzes, und aus der Mitte krabbeln Insekten die Fäden herauf. Gemacht ist es für den Atari Driving Controller: Eine Raste ist genau ein Faden weiter.
+
+<img src="assets/images/games-neue-spiele.png" class="img-fluid mx-auto d-block mb-3" width="1296" height="976" loading="lazy" title="Lindwurm und Grenzflug" alt="Vier Bildschirmfotos. Oben Lindwurm: links das Titelbild mit türkisen Kristallen auf dunklem Grund, rechts das Spiel mit einem grünen Wurm oben rechts, Kristallen und der Kanone unten. Unten Grenzflug: links das Titelbild über violetten Bergen, rechts ein weißer Gleiter, der auf grüne Greifer schießt, darüber die Radarleiste.">
+
+<img src="assets/images/games-spinnennetz-uebersicht.png" class="img-fluid mx-auto d-block mb-3" width="1296" height="488" loading="lazy" title="Spinnennetz" alt="Zwei Bildschirmfotos von Spinnennetz: links das Titelbild mit einem blauen, runden Netz aus Fäden, rechts ein rotes, dreieckiges Netz, auf dessen Fäden hellblaue Insekten nach außen krabbeln, am linken Rand die gelbe Spinne beim Schuss.">
+
+Bei Lindwurm liegt das Kristallfeld im internen Speicher des FPGA, die ersten drei Spiele kamen noch ganz ohne Speicher aus. Auch diese drei gibt es als Zip im [aktuellen Release](https://github.com/ragnar76/suska.info/releases/tag/{RELEASE}).

@@ -5,7 +5,13 @@ status: 200
 order: 10
 hinweis: Das III-T ist nie erschienen. Diese Seite sammelt, was darüber bekannt ist. Wer mehr weiß oder Fotos hat, gerne melden!
 ---
-Das **Suska-III-T** (T = *Tiny*) sollte das kleine Gegenstück zum III-C werden. Wolfgang hat es auf [experiment-s.de](https://www.experiment-s.de/de/boards/suska-iii-t/) als „in Vorbereitung“ angekündigt, erhältlich war es aber nie. Dort ist auch ein Foto des Prototyps zu sehen.
+Das **Suska-III-T** (T = *Tiny*) sollte das kleine Gegenstück zum III-C werden. Wolfgang hat es auf [experiment-s.de](https://www.experiment-s.de/de/boards/suska-iii-t/) als „in Vorbereitung“ angekündigt, erhältlich war es aber nie. Von dort stammt auch das Foto des Prototyps.
+
+<!-- Bildquelle: https://www.experiment-s.de/de/boards/suska-iii-t/ (images/suska_3_t.jpg) -->
+<figure class="page-figure page-figure-side">
+<img src="assets/images/suska3t_proto.jpg" width="460" height="345" loading="lazy" title="Prototyp des Suska-III-T" alt="Grüne Platine von oben. In der Mitte ein großer quadratischer Chip mit der Aufschrift Altera Cyclone III, daneben mehrere Speicherchips. Unten fünf USB-Buchsen und eine Netzwerkbuchse, oben fünf farbige Klinkenbuchsen, links eine Knopfzelle und zwei Taster, rechts ein Micro-SD-Slot.">
+<figcaption>Prototyp des Suska-III-T · Foto: Inventronik</figcaption>
+</figure>
 
 ## Die Idee
 

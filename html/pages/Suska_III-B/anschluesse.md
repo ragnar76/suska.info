@@ -14,7 +14,7 @@ Das Suska-III-B ist ein kompaktes STE-kompatibles Board mit Cyclone-III-FPGA (EP
 | Video | VGA bzw. RGB, Modus über Config-Schalter 1–2 |
 | PS/2-Tastatur und -Maus | über den System-Controller (AVR) |
 | Joystick | hängt am Tastatur-AVR, **keine** Enhanced-Joystick-Ports wie beim III-C |
-| SD-Karte (unterer Slot) | am System-Controller: Festplatte (Gigafile) und Dateien für die FPGA-Shell |
+| SD-Karte (normale Größe) | einziger Kartenslot, am System-Controller: Festplatte (Gigafile) und Dateien für die FPGA-Shell auf derselben Karte |
 | UART (3-polig) | [FPGA-Shell](?p=Dokumentation/fpga-shell), 38400 Baud, z. B. mit dem [Downloadadapter](?p=Suska_III-B/zubehoer#downloadadapter). Mit der Tastatur geteilt. |
 | AVR-ISP | Firmware des System-Controllers flashen; Beschriftung auf der Platine ist uns nicht bekannt |
 | Active Serial / JTAG | für ByteBlaster bzw. USB-Blaster |

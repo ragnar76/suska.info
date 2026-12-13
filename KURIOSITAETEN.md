@@ -54,8 +54,3 @@ Erweiterungsstecker für das FPGA-Board.
   `Suska-III-T2-Core-F`.
 * FPGA laut `Suska-III-T-Core-F.qsf`: Cyclone III **EP3C40F484I7**.
 * Weitere Infos (Ankündigung, Datum, geplante Ausstattung) fehlen noch.
-
-## Weitere Kandidaten
-
-* Suska-II (Bestückungsplan auf der Startseite)
-* `Suska-Prototype-68K00` und diverse Testboards in Configware 2K20A

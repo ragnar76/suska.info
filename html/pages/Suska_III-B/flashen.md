@@ -23,7 +23,7 @@ Quellcode und Binaries der Firmware liegen im Repository [umatthe/suska-firmware
 ## Benötigtes Werkzeug
 
 - USB-Seriell-Adapter (UART), z. B. der [Downloadadapter](?p=Suska_III-B/zubehoer#downloadadapter)
-- SD-Karte, FAT16 oder FAT32, max. 32 GB, für den **unteren** SD-Slot
+- SD-Karte, FAT16 oder FAT32, max. 32 GB, für den SD-Slot (normale Größe); dieselbe Karte dient auch als Festplatte
 - Terminalprogramm, eingestellt auf **38400 Baud, 8N1**, Local Echo an
 - für die AVR-Firmware: AVR-ISP-Programmer (z. B. AVRISP mkII) und avrdude
 - optional: ByteBlaster / USB-Blaster mit Quartus: **Quartus II 13.0** (Cyclone III)
@@ -83,7 +83,7 @@ avrdude> quit
 
 ### Variante A: über die FPGA-Shell (`.rbf`)
 
-1. Die `.rbf`-Datei auf die SD-Karte kopieren und die Karte in den unteren Slot stecken.
+1. Die `.rbf`-Datei auf die SD-Karte kopieren und die Karte in den SD-Slot stecken.
 2. In der Shell:
    ```
    ls                    # Datei vorhanden?
@@ -112,7 +112,7 @@ Auf der Daten-CD vom Januar 2022 liegen die B-Cores der Version 2K21A als `.pof`
 
 Die Shell hat Zugriff auf den **ganzen** TOS-Flash. Man schreibt deshalb eine einzige Datei, die bis zu 16 TOS-Images à 512 KB hintereinander enthält, die sogenannte TOS-Kollektion.
 
-1. Die Kollektion (z. B. `tosfile.img`) auf die SD-Karte kopieren und die Karte in den unteren Slot stecken.
+1. Die Kollektion (z. B. `tosfile.img`) auf die SD-Karte kopieren und die Karte in den SD-Slot stecken.
 2. Den Flash löschen:
    ```
    f-erase

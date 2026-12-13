@@ -22,7 +22,7 @@ Das Suska-III-B ist eine kompakte, günstigere Variante der Suska-III-Reihe, sei
 | System-Controller | ATmega644, 8 MHz |
 | ALTRAM | 16 MB |
 | TOS-Flash | 8 MB, 16 Slots à 512 KB |
-| SD-Karte | am AVR, unterer Slot (Gigafile + FPGA-Shell) |
+| SD-Karte | ein SD-Slot (normale Größe) am AVR, für Festplatte (Gigafile) und FPGA-Shell zugleich |
 | FPGA-Shell | nur beim Einschalten erreichbar |
 
 Weitere Bausteine laut Core: SDRAM, Video-DAC, Audio-DAC über SPI und die Echtzeituhr DS1392 (wie beim III-C).
