@@ -48,7 +48,7 @@ Zu den Befehlen der Shell:
 
 ## 2. AVR-Firmware flashen
 
-Das ist nur nötig, wenn die Firmware fehlt oder aktualisiert werden soll. **Beim Flashen darf keine SD-Karte stecken**, weil ISP und SD-Karte sich die Leitungen teilen. Solange der Programmer angeschlossen ist, gibt es auch keinen Zugriff auf die SD-Karte bzw. Festplatte.
+Das ist nur nötig, wenn die Firmware fehlt oder aktualisiert werden soll. Der AVR-ISP-Programmer kommt an den Stecker **ISP_SYSCTRL**. **Beim Flashen darf keine SD-Karte stecken**, weil ISP und SD-Karte sich die Leitungen teilen. Solange der Programmer angeschlossen ist, gibt es auch keinen Zugriff auf die SD-Karte bzw. Festplatte.
 
 > **Fabrikneuer AVR:** Ein AVR mit Werkseinstellung läuft mit 1 MHz. Dann zusätzlich `-B 10` angeben, damit avrdude den SPI-Takt auf etwa 100 kHz senkt. Mit den Suska-Fuses läuft der AVR mit 8 bzw. 16 MHz, dann ist `-B 10` nicht mehr nötig. Als Erstes setzt man bei einem neuen AVR die Fuses.
 

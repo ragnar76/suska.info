@@ -5,9 +5,7 @@ Ist ein Punkt geklärt, die passende Seite unter `html/pages/` ergänzen und den
 
 ## Noch zu klären
 
-- [ ] **III-B: Beschriftung des ISP-Steckers des System-Controllers.**
-  Steht weder in den Mails noch im Repository noch in der Setup-Procedure; deren einziges Platinenfoto zeigt ein III-C.
-  Betrifft: `Suska_III-B/flashen.md` (stand dort bis 12/2026 als „Offene Punkte“)
+- [x] **III-B: Beschriftung des ISP-Steckers des System-Controllers.** Geklärt 12/2026: **ISP_SYSCTRL**. Das III-B hat außerdem JTAG, Active Serial und einen 3-poligen UART-Debug-Header, dessen Beschriftung von einem Bauteil verdeckt ist. Steht jetzt auf `Suska_III-B/anschluesse.md` und `Suska_III-B/flashen.md`.
 - [x] **IV-B: Ein oder zwei µSD-Slots?** Geklärt 12/2026: zwei Slots, „SD-Card“ (Oberseite, normal große SD) für die Atari-Festplatte und der unbeschriftete AVR-µSD-Slot (Lötseite, microSD) für die FPGA-Shell. Deshalb zeigt der Bestückungsplan der Oberseite nur einen Slot. Steht jetzt auf `Suska_IV-B/anschluesse.md`.
   In Mails ist von zwei µSD-Slots die Rede, der untere davon für den AVR. Der Bestückungsplan *2025.2* zeigt nur einen Slot „SD-Card“.
   Vermutlich unterscheiden sich die Board-Revisionen.

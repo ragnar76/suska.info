@@ -15,9 +15,10 @@ Das Suska-III-B ist ein kompaktes STE-kompatibles Board mit Cyclone-III-FPGA (EP
 | PS/2-Tastatur und -Maus | über den System-Controller (AVR) |
 | Joystick | hängt am Tastatur-AVR, **keine** Enhanced-Joystick-Ports wie beim III-C |
 | SD-Karte (normale Größe) | einziger Kartenslot, am System-Controller: Festplatte (Gigafile) und Dateien für die FPGA-Shell auf derselben Karte |
-| UART (3-polig) | [FPGA-Shell](?p=Dokumentation/fpga-shell), 38400 Baud, z. B. mit dem [Downloadadapter](?p=Suska_III-B/zubehoer#downloadadapter). Mit der Tastatur geteilt. |
-| AVR-ISP | Firmware des System-Controllers flashen; Beschriftung auf der Platine ist uns nicht bekannt |
-| Active Serial / JTAG | für ByteBlaster bzw. USB-Blaster |
+| UART (3-polig) | Debug-Anschluss der [FPGA-Shell](?p=Dokumentation/fpga-shell), 38400 Baud, für einen USB-TTL-Adapter wie den [Downloadadapter](?p=Suska_III-B/zubehoer#downloadadapter). Mit der Tastatur geteilt. Die Beschriftung auf der Platine ist von einem Bauteil verdeckt. |
+| ISP_SYSCTRL | ISP des System-Controllers (ATmega644): Firmware mit einem AVR-ISP-Programmer flashen |
+| Active Serial | USB-Blaster bzw. ByteBlaster, `.pof` dauerhaft in den Config-Flash |
+| JTAG | USB-Blaster bzw. ByteBlaster, `.sof` direkt ins FPGA |
 
 Beim ISP-Flashen darf keine SD-Karte stecken, weil ISP und SD-Karte dieselben Leitungen nutzen. Wie man flasht, steht unter [Suska III-B flashen](?p=Suska_III-B/flashen).
 
