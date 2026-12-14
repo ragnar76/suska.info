@@ -8,14 +8,19 @@
 --   Kaefer  : kriecht geradeaus, spuckt ab und zu eine Giftblase
 --   Huepfer : springt unterwegs immer wieder in eine Nachbarbahn
 --   Kokon   : langsam; getroffen platzt er in zwei Kaefer
--- Wer den Rand erreicht, ist gepanzert (gelber Rahmen): Schuesse prallen
--- ab, nur das Netzbeben erledigt ihn. Er laeuft am Rand auf die Spinne zu.
+-- Wer den Rand erreicht, kauert dort gepanzert (gelber Rahmen): Schuesse
+-- prallen ab. Er springt Bahn fuer Bahn auf die Spinne zu; mitten im Sprung
+-- ist er ungeschuetzt und wird von einem Schuss in der Start- oder Zielbahn
+-- getroffen. Landet er in der Bahn der Spinne oder laeuft die Spinne in ihn
+-- hinein, ist sofort ein Leben weg. Laeuft schon ein Gegner am Rand, nimmt
+-- ein neuer die Gegenrichtung (Zange).
 -- Sitzt er in der Bahn der Spinne, beisst er nach kurzer Zeit zu. Verliert
 -- die Spinne ein Leben, fallen alle gepanzerten Gegner zurueck in die
 -- Mitte und verlieren ihren Panzer. Giftblasen, die
 -- in der Bahn der Spinne den Rand erreichen, kosten ebenfalls ein Leben.
 -- Die Spinne schiesst die Bahn hinunter. Einmal je Welle loest sie ein
--- Netzbeben aus, das alle Gegner erledigt, auch die gepanzerten. Eine
+-- Netzbeben aus: der erste Einsatz je Welle erledigt alle Gegner, auch die
+-- gepanzerten, der zweite nur noch einen (bevorzugt am Rand). Eine
 -- Welle ist geschafft, wenn kein Gegner mehr uebrig ist.
 -- Jede Welle hat eine neue Netzform und neue Farben, offene und
 -- geschlossene Formen wechseln sich ab.
@@ -120,6 +125,7 @@ architecture rtl of SPINNENNETZ_IV_B is
     constant Z_RIM   : integer := 504;   -- Tiefe am Rand (8 Schritte je Tiefenstufe)
     constant LIVES0  : integer := START_LIVES;
     constant DIE_FR  : integer := 90;    -- Dauer der Explosion der Spinne
+    constant JUMP_FR : integer := 8;     -- Dauer eines Sprungs am Rand
     constant MSG_FR  : integer := 90;    -- GET READY / WAVE CLEARED
     constant IDLE_FR : integer := IDLE_SEC * 60;
     constant FB_WORDS: integer := 19200; -- 640 / 16 * 480 je Puffer und Bank
@@ -351,7 +357,10 @@ architecture rtl of SPINNENNETZ_IV_B is
     signal shot_tmr  : integer range 0 to 7 := 0;
     signal e_on      : std_logic_vector(0 to NE - 1) := (others => '0');
     signal e_rim     : std_logic_vector(0 to NE - 1) := (others => '0');
-    signal e_bite    : std_logic_vector(0 to NE - 1) := (others => '0');
+    signal e_jmp     : std_logic_vector(0 to NE - 1) := (others => '0');  -- springt gerade am Rand
+    signal e_jdir    : std_logic_vector(0 to NE - 1) := (others => '0');  -- Sprungrichtung, '1' = Bahn + 1
+    signal e_pinc    : std_logic_vector(0 to NE - 1) := (others => '0');  -- Zange: feste Richtung
+    signal e_tl      : lane_arr_t(0 to NE - 1) := (others => 0);          -- Zielbahn des Sprungs
     signal e_typ     : typ_arr_t(0 to NE - 1) := (others => 0);
     signal e_lane    : lane_arr_t(0 to NE - 1) := (others => 0);
     signal e_z       : z_arr_t(0 to NE - 1) := (others => 0);
@@ -379,7 +388,16 @@ architecture rtl of SPINNENNETZ_IV_B is
     signal clear_tmr : integer range 0 to 127 := 0;
     signal quake_tmr : integer range 0 to 31 := 0;
     signal quake_now : std_logic := '0';
-    signal quake_ok  : std_logic := '1';  -- Netzbeben in dieser Welle noch frei
+    signal quake_n   : integer range 0 to 2 := 2;  -- Netzbeben in dieser Welle noch frei (2, 1, 0)
+    signal quake_one : std_logic := '0';  -- zweites Netzbeben: nur ein Gegner
+    signal q_sel     : integer range 0 to NE := NE;  -- Opfer des zweiten Netzbebens (NE = keins)
+    signal q_rim, q_web : integer range 0 to NE := NE;
+    signal rim_n, rim_n_acc : integer range 0 to 2 := 0;  -- Gegner am Rand (gesaettigt)
+    signal rim_d, rim_d_acc : std_logic := '0';           -- Richtung eines davon
+    signal rim_mask, rim_mask_acc : std_logic_vector(0 to 15) := (others => '0');  -- belegte Randbahnen
+    signal dbg_jkill : std_logic := '0';  -- nur Testbench: Gegner im Sprung getroffen
+    signal dbg_qn, dbg_qk : integer range 0 to 15 := 0;  -- nur Testbench: Gegner und Opfer beim letzten Netzbeben
+    signal dbg_qrim  : std_logic := '0';                 -- nur Testbench: letztes Opfer war am Rand
     signal to_spawn  : integer range 0 to 63 := 0;
     signal spawn_tmr : integer range 0 to 127 := 0;
     signal spawn_req : std_logic := '0';
@@ -390,7 +408,6 @@ architecture rtl of SPINNENNETZ_IV_B is
     signal sp_int    : integer range 0 to 127 := 80;
     signal rim_int   : integer range 0 to 63 := 36;
     signal fire_th   : integer range 0 to 15 := 1;
-    signal bite_fr   : integer range 0 to 63 := 24; -- so lange sitzt ein Gegner bei der Spinne, bis er beisst
     signal lfsr      : std_logic_vector(31 downto 0) := x"6A3B19C5";
 
     type mode_t is (M_TITLE, M_PLAY, M_DEMO, M_OVER);
@@ -404,7 +421,6 @@ architecture rtl of SPINNENNETZ_IV_B is
     signal a_prio    : integer range -1 to 1023 := -1;
     signal a_lane    : integer range 0 to 15 := 0;
     signal a_near    : std_logic := '0';
-    signal a_dir     : std_logic := '0';
 
     signal snd_start : std_logic := '0';
     signal snd_id    : integer range 0 to 15 := 0;
@@ -426,8 +442,8 @@ architecture rtl of SPINNENNETZ_IV_B is
     signal oi        : integer range 0 to 16 := 0;
     signal li        : integer range 0 to 7 := 0;
     signal o_shape   : integer range 0 to 10 := 0;
-    signal o_q       : integer range 0 to 64 := 0;   -- linker Rand der Bahn in Viertelbahnen
-    signal o_d       : integer range 0 to 63 := 0;
+    signal o_q       : integer range -4 to 68 := 0;  -- linker Rand der Bahn in Viertelbahnen
+    signal o_d       : integer range 0 to 71 := 0;
     signal o_t       : integer range 0 to 7 := 1;
     signal o_col     : std_logic_vector(1 downto 0) := "01";
     signal va_q, vb_q : integer range 0 to 64 := 0;
@@ -548,6 +564,7 @@ begin
     ------------------------------------------------------------------
     P_GAME: process(clk)
         variable mx, st, v, w, n, pr : integer;
+        variable qn, qk : integer range 0 to 15;
         variable fire, user, fire_edge, quake, left_k, right_k : std_logic;
         variable snd_on : boolean;
         variable s_id   : integer range 0 to 15;
@@ -581,12 +598,11 @@ begin
             sh <= s; closed <= SH_CLOSED(s); pl <= SH_START(s);
             to_spawn <= clamp(8 + 2 * wv, 0, 30);
             spawn_tmr <= 40; spawn_req <= '0'; split_n <= 0;
-            quake_ok <= '1';
+            quake_n <= 2;
             spd <= clamp(2 + (wv - 1) / 2, 1, 6);
             sp_int <= clamp(84 - 8 * wv, 24, 127);
             rim_int <= clamp(38 - 3 * wv, 12, 63);
             fire_th <= clamp(1 + wv / 2, 1, 6);
-            bite_fr <= clamp(25 - wv, 10, 24);
         end procedure;
 
         procedure clear_objects is
@@ -697,6 +713,8 @@ begin
                                 v := lane_step(pl, auto_tl, closed);
                                 if v > 0 then st := 1; elsif v < 0 then st := -1; end if;
                             end if;
+                            -- nie in eine Randbahn mit einem Gegner laufen
+                            if rim_mask(lane_add(pl, st, closed)) = '1' then st := 0; end if;
                             quake := a_near and rnd(9) and rnd(8) and rnd(7);
                         end if;
 
@@ -705,9 +723,13 @@ begin
                         end if;
 
                         quake_old <= quake;
-                        quake_now <= '0';
-                        if quake = '1' and quake_old = '0' and quake_ok = '1' and active then
-                            quake_now <= '1'; quake_ok <= '0'; quake_tmr <= 24; sound(5);
+                        quake_now <= '0'; quake_one <= '0';
+                        if quake = '1' and quake_old = '0' and active then
+                            if quake_n = 2 then
+                                quake_now <= '1'; quake_n <= 1; quake_tmr <= 24; sound(5);
+                            elsif quake_n = 1 and q_sel /= NE then
+                                quake_one <= '1'; quake_n <= 0; quake_tmr <= 12; sound(5);
+                            end if;
                         end if;
                         if quake_tmr /= 0 then quake_tmr <= quake_tmr - 1; end if;
 
@@ -730,7 +752,7 @@ begin
                                 elsif user = '1' then
                                     new_game('1'); mode <= M_TITLE;
                                 else
-                                    fire_hold <= not fcnt(4);
+                                    fire_hold <= not fcnt(4) or (a_near and not fcnt(5));
                                 end if;
                             when M_OVER =>
                                 if over_tmr /= 0 then
@@ -764,11 +786,31 @@ begin
                             sound(0);
                         end if;
                         eng <= E_ENEMY; idx <= 0;
+                        rim_n_acc <= 0; dbg_jkill <= '0';
 
                     when E_ENEMY =>
-                        -- ein Gegner je Takt
+                        -- ein Gegner je Takt; nebenbei Gegner am Rand zaehlen (fuer die Zange)
+                        n := rim_n_acc;
+                        if e_on(idx) = '1' and e_rim(idx) = '1' then
+                            if n < 2 then n := n + 1; end if;
+                            rim_d_acc <= e_jdir(idx);
+                        end if;
+                        rim_n_acc <= n;
+                        if idx = NE - 1 then
+                            rim_n <= n;
+                            if e_on(idx) = '1' and e_rim(idx) = '1' then rim_d <= e_jdir(idx); else rim_d <= rim_d_acc; end if;
+                        end if;
+                        -- nur fuer die Testbench: Netzbeben mitzaehlen
+                        if quake_now = '1' or quake_one = '1' then
+                            if idx = 0 then qn := 0; qk := 0; else qn := dbg_qn; qk := dbg_qk; end if;
+                            if e_on(idx) = '1' then
+                                qn := qn + 1;
+                                if quake_now = '1' or idx = q_sel then qk := qk + 1; dbg_qrim <= e_rim(idx); end if;
+                            end if;
+                            dbg_qn <= qn; dbg_qk <= qk;
+                        end if;
                         if e_on(idx) = '1' then
-                            if quake_now = '1' then
+                            if quake_now = '1' or (quake_one = '1' and idx = q_sel) then
                                 e_on(idx) <= '0'; add_score(e_points(e_typ(idx)));
                                 explode(e_lane(idx), e_z(idx));
                             elsif active then
@@ -792,7 +834,14 @@ begin
                                         end if;
                                     end if;
                                     if v >= Z_RIM then
-                                        v := Z_RIM; e_rim(idx) <= '1'; e_tmr(idx) <= 0; e_bite(idx) <= '0';
+                                        v := Z_RIM; e_rim(idx) <= '1'; e_tmr(idx) <= 0; e_jmp(idx) <= '0';
+                                        -- Zange: laeuft genau ein anderer am Rand, in die Gegenrichtung
+                                        if rim_n = 1 then
+                                            e_pinc(idx) <= '1'; e_jdir(idx) <= not rim_d;
+                                        else
+                                            e_pinc(idx) <= '0';
+                                            if lane_step(e_lane(idx), pl, closed) >= 0 then e_jdir(idx) <= '1'; else e_jdir(idx) <= '0'; end if;
+                                        end if;
                                         if e_typ(idx) = 2 then e_typ(idx) <= 0; end if;
                                         sound(9);
                                     end if;
@@ -803,27 +852,34 @@ begin
                                         g_on(g_next) <= '1'; g_lane(g_next) <= e_lane(idx); g_z(g_next) <= v;
                                         if g_next = NG - 1 then g_next <= 0; else g_next <= g_next + 1; end if;
                                     end if;
-                                else
-                                    -- am Rand: auf die Spinne zulaufen oder beissen
-                                    if e_lane(idx) = pl then
-                                        if e_bite(idx) = '0' then
-                                            e_bite(idx) <= '1'; e_tmr(idx) <= 0;
-                                        elsif e_tmr(idx) >= bite_fr then
-                                            die_tmr <= DIE_FR; sound(4);
-                                        else
-                                            e_tmr(idx) <= e_tmr(idx) + 1;
-                                        end if;
+                                elsif e_jmp(idx) = '1' then
+                                    -- am Rand im Sprung: nach JUMP_FR Bildern in der Zielbahn landen
+                                    if e_tmr(idx) >= JUMP_FR - 1 then
+                                        e_jmp(idx) <= '0'; e_tmr(idx) <= 0; e_lane(idx) <= e_tl(idx);
+                                        if e_tl(idx) = pl then die_tmr <= DIE_FR; sound(4); end if;
                                     else
-                                        e_bite(idx) <= '0';
-                                        if e_tmr(idx) >= rim_int then
-                                            e_tmr(idx) <= 0;
-                                            w := lane_step(e_lane(idx), pl, closed);
-                                            if w > 0 then w := 1; else w := -1; end if;
-                                            e_lane(idx) <= lane_add(e_lane(idx), w, closed);
-                                        else
-                                            e_tmr(idx) <= e_tmr(idx) + 1;
-                                        end if;
+                                        e_tmr(idx) <= e_tmr(idx) + 1;
                                     end if;
+                                elsif e_lane(idx) = pl then
+                                    -- die Spinne ist in den kauernden Gegner gelaufen
+                                    die_tmr <= DIE_FR; sound(4);
+                                elsif e_tmr(idx) >= rim_int then
+                                    -- kauern vorbei: Sprung in die Nachbarbahn beginnen
+                                    if e_pinc(idx) = '1' then
+                                        if e_jdir(idx) = '1' then w := 1; else w := -1; end if;
+                                    else
+                                        w := lane_step(e_lane(idx), pl, closed);
+                                        if w > 0 then w := 1; else w := -1; end if;
+                                    end if;
+                                    -- offenes Netz: am Ende umkehren
+                                    if closed = '0' and ((e_lane(idx) = 0 and w < 0) or (e_lane(idx) = 15 and w > 0)) then
+                                        w := -w;
+                                    end if;
+                                    if w > 0 then e_jdir(idx) <= '1'; else e_jdir(idx) <= '0'; end if;
+                                    e_tl(idx) <= lane_add(e_lane(idx), w, closed);
+                                    e_jmp(idx) <= '1'; e_tmr(idx) <= 0;
+                                else
+                                    e_tmr(idx) <= e_tmr(idx) + 1;
                                 end if;
                             end if;
                         end if;
@@ -851,16 +907,17 @@ begin
                         if p_on(idx) = '1' and active then
                             hit := NE;
                             for j in NE - 1 downto 0 loop
-                                if e_on(j) = '1' and e_lane(j) = p_lane(idx) and
+                                if e_on(j) = '1' and (e_lane(j) = p_lane(idx) or (e_jmp(j) = '1' and e_tl(j) = p_lane(idx))) and
                                    e_z(j) + 24 > p_z(idx) and e_z(j) < p_z(idx) + 24 then
                                     hit := j;
                                 end if;
                             end loop;
-                            if hit /= NE and e_rim(hit) = '1' then
-                                -- gepanzert: Schuss prallt ab
+                            if hit /= NE and e_rim(hit) = '1' and e_jmp(hit) = '0' then
+                                -- kauert gepanzert: Schuss prallt ab
                                 p_on(idx) <= '0'; sound(10);
                             elsif hit /= NE then
                                 p_on(idx) <= '0'; e_on(hit) <= '0';
+                                if e_jmp(hit) = '1' then dbg_jkill <= '1'; end if;
                                 add_score(e_points(e_typ(hit)));
                                 explode(e_lane(hit), e_z(hit));
                                 if e_typ(hit) = 2 then
@@ -897,14 +954,14 @@ begin
                         -- freie Plaetze: erst die zwei Kaefer aus einem Kokon, dann ein neuer Gegner
                         if e_on(idx) = '0' then
                             if split_n /= 0 then
-                                e_on(idx) <= '1'; e_typ(idx) <= 0; e_rim(idx) <= '0'; e_tmr(idx) <= 0; e_bite(idx) <= '0';
+                                e_on(idx) <= '1'; e_typ(idx) <= 0; e_rim(idx) <= '0'; e_tmr(idx) <= 0; e_jmp(idx) <= '0';
                                 e_z(idx) <= split_z;
                                 if split_n = 2 then w := -1; else w := 1; end if;
                                 e_lane(idx) <= lane_add(split_lane, w, closed);
                                 split_n <= split_n - 1;
                             elsif spawn_req = '1' then
                                 spawn_req <= '0';
-                                e_on(idx) <= '1'; e_rim(idx) <= '0'; e_tmr(idx) <= 0; e_bite(idx) <= '0';
+                                e_on(idx) <= '1'; e_rim(idx) <= '0'; e_tmr(idx) <= 0; e_jmp(idx) <= '0';
                                 e_z(idx) <= 0;
                                 e_lane(idx) <= to_integer(unsigned(rnd(3 downto 0)));
                                 v := to_integer(unsigned(rnd(9 downto 8)));
@@ -917,33 +974,48 @@ begin
                         end if;
                         if idx = NE - 1 then
                             eng <= E_AUTO; idx <= 0; a_prio <= -1; a_near <= '0';
+                            q_rim <= NE; q_web <= NE; rim_mask_acc <= (others => '0');
                             split_n <= 0;
                         else
                             idx <= idx + 1;
                         end if;
 
                     when E_AUTO =>
-                        -- Ziel der Vorfuehrung: der vorderste Gegner im Netz. Gepanzerten
-                        -- am Rand weicht sie aus (a_near, a_dir: Richtung zum Gegner).
+                        -- Ziel der Vorfuehrung: der vorderste Gegner im Netz. Ein Gegner am
+                        -- Rand direkt daneben (a_near): stehen bleiben und schiessen, er wird
+                        -- im Sprung getroffen. Dazu die belegten Randbahnen (rim_mask) und das
+                        -- Opfer fuer das zweite Netzbeben (q_sel: am Rand, sonst der vorderste).
                         if e_on(idx) = '1' then
                             w := lane_step(pl, e_lane(idx), closed);
                             if e_rim(idx) = '1' then
-                                if abs w <= 2 then
-                                    a_near <= '1';
-                                    if w >= 0 then a_dir <= '1'; else a_dir <= '0'; end if;
-                                end if;
+                                if abs w <= 1 then a_near <= '1'; end if;
+                                if q_rim = NE then q_rim <= idx; end if;
                             else
                                 pr := e_z(idx);
-                                if pr > a_prio then a_prio <= pr; a_lane <= e_lane(idx); end if;
+                                if pr > a_prio then a_prio <= pr; a_lane <= e_lane(idx); q_web <= idx; end if;
                             end if;
                         end if;
-                        if idx = NE - 1 then eng <= E_AUTO2; else idx <= idx + 1; end if;
+                        if idx = NE - 1 then
+                            eng <= E_AUTO2;
+                            for i in 0 to NE - 1 loop
+                                if e_on(i) = '1' and e_rim(i) = '1' then
+                                    if e_jmp(i) = '1' then
+                                        rim_mask_acc(e_tl(i)) <= '1';
+                                    else
+                                        rim_mask_acc(e_lane(i)) <= '1';
+                                    end if;
+                                end if;
+                            end loop;
+                        else
+                            idx <= idx + 1;
+                        end if;
 
                     when E_AUTO2 =>
+                        rim_mask <= rim_mask_acc;
+                        if q_rim /= NE then q_sel <= q_rim; else q_sel <= q_web; end if;
                         if a_near = '1' and mode = M_DEMO then
-                            -- weg vom gepanzerten Gegner
-                            if a_dir = '1' then auto_tl <= lane_add(pl, -3, closed);
-                            else auto_tl <= lane_add(pl, 3, closed); end if;
+                            -- Gegner am Rand daneben: stehen bleiben
+                            auto_tl <= pl;
                         elsif auto_tmr = 0 then
                             if unsigned(rnd(7 downto 0)) < 80 then
                                 auto_tl <= to_integer(unsigned(rnd(3 downto 0)));
@@ -968,7 +1040,7 @@ begin
                                 -- gepanzerte Gegner fallen zurueck in die Mitte und verlieren den Panzer
                                 for i in 0 to NE - 1 loop
                                     if e_rim(i) = '1' then
-                                        e_rim(i) <= '0'; e_bite(i) <= '0'; e_tmr(i) <= 0; e_z(i) <= 0;
+                                        e_rim(i) <= '0'; e_jmp(i) <= '0'; e_tmr(i) <= 0; e_z(i) <= 0;
                                     end if;
                                 end loop;
                                 p_on <= (others => '0'); g_on <= (others => '0'); x_on <= (others => '0');
@@ -993,8 +1065,8 @@ begin
                                 clear_objects;
                                 ready_tmr <= 40;
                             end if;
-                        elsif active and to_spawn = 0 and e_on = (e_on'range => '0') then
-                            -- Welle geschafft
+                        elsif active and to_spawn = 0 and (e_on and not e_rim) = (e_on'range => '0') then
+                            -- Welle geschafft: im Netz ist keiner mehr, die am Rand verschwinden
                             clear_tmr <= MSG_FR;
                             add_score(clamp(250 * wave, 0, 9999));
                             sound(6);
@@ -1034,7 +1106,7 @@ begin
     -- nur fuer die Testbench: gepanzerter Gegner in der Bahn der Spinne
     -- (wird nirgends benutzt und faellt in der Synthese weg)
     G_ATPL: for i in 0 to NE - 1 generate
-        e_atpl(i) <= '1' when e_on(i) = '1' and e_rim(i) = '1' and e_lane(i) = pl else '0';
+        e_atpl(i) <= '1' when e_on(i) = '1' and e_rim(i) = '1' and e_jmp(i) = '0' and e_lane(i) = pl else '0';
     end generate;
 
     LED1 <= hb;
@@ -1068,6 +1140,8 @@ begin
         variable spider_vis : boolean;
         variable wcol  : std_logic_vector(1 downto 0);
         variable k     : integer range 0 to 16;
+        type hop_t is array (0 to 7) of integer range 0 to 7;
+        constant JUMP_HOP : hop_t := (0, 2, 3, 4, 4, 3, 2, 1);
 
         function fix_q(q : integer; cl : std_logic) return integer is
         begin
@@ -1141,13 +1215,20 @@ begin
                                 if p_on(oi) = '0' then dstate <= D_OBJ; end if;
                                 if oi = NP - 1 then oph <= O_ENEMY; oi <= 0; else oi <= oi + 1; end if;
                             when O_ENEMY =>
-                                o_shape <= O_ENE_S + e_typ(oi); o_q <= 4 * e_lane(oi); o_d <= e_z(oi) / 8; o_col <= "10";
+                                o_shape <= O_ENE_S + e_typ(oi); o_col <= "10";
+                                o_q <= 4 * e_lane(oi); o_d <= e_z(oi) / 8;
+                                if e_rim(oi) = '1' and e_jmp(oi) = '1' then
+                                    -- im Sprung: Zwischenstellung, dabei etwas vom Netz abheben
+                                    if e_jdir(oi) = '1' then o_q <= 4 * e_lane(oi) + e_tmr(oi) / 2;
+                                    else o_q <= 4 * e_lane(oi) - e_tmr(oi) / 2; end if;
+                                    o_d <= e_z(oi) / 8 + JUMP_HOP(e_tmr(oi) mod 8);
+                                end if;
                                 if e_on(oi) = '0' then dstate <= D_OBJ; end if;
                                 if oi = NE - 1 then oph <= O_ARMOR; oi <= 0; else oi <= oi + 1; end if;
                             when O_ARMOR =>
                                 -- gelber Rahmen um gepanzerte Gegner am Rand
                                 o_shape <= O_ARMOR_S; o_q <= 4 * e_lane(oi); o_d <= e_z(oi) / 8; o_col <= "11";
-                                if e_on(oi) = '0' or e_rim(oi) = '0' then dstate <= D_OBJ; end if;
+                                if e_on(oi) = '0' or e_rim(oi) = '0' or e_jmp(oi) = '1' then dstate <= D_OBJ; end if;
                                 if oi = NE - 1 then oph <= O_GIFT; oi <= 0; else oi <= oi + 1; end if;
                             when O_GIFT =>
                                 o_shape <= O_GIFT_S; o_q <= 4 * g_lane(oi); o_d <= g_z(oi) / 8; o_col <= "10";
@@ -1395,9 +1476,11 @@ begin
                     s1_dig <= true;
                 end if;
             end if;
-            -- Netzbeben noch frei: kleine Raute neben der Welle
+            -- Netzbeben noch frei: je Einsatz eine kleine Raute neben der Welle
             ax := abs (x - 339) + abs (y - 8);
-            s1_qk <= quake_ok = '1' and over = '0' and ax <= 5 and ax >= 3;
+            s1_qk <= quake_n >= 1 and over = '0' and ax <= 5 and ax >= 3;
+            ax := abs (x - 351) + abs (y - 8);
+            if quake_n = 2 and over = '0' and ax <= 5 and ax >= 3 then s1_qk <= true; end if;
             s1_life <= false;
             for i in 0 to 6 loop
                 if i < lives and over = '0' and y >= 3 and y < 14 then

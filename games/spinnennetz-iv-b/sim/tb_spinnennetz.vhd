@@ -3,11 +3,11 @@
 --   DUT : nur ueber den AVR-Eingang gesteuert, START_LIVES = 2. Prueft
 --         Titelbild, Start mit der Leertaste, Cursortasten, Maus, Driving
 --         Controller (eine Raste = eine Bahn, links drehen = gegen den
---         Uhrzeigersinn), Treffer mit Dauerfeuer, dass Schuesse an einem
---         gepanzerten Gegner am Rand abprallen und das Netzbeben ihn
---         erledigt (dafuer mit sim_hold ein Spieltakt je Bild), ein verlorenes
---         Leben, GAME OVER, danach die Vorfuehrung und Feuer in der
---         Vorfuehrung. Am Ende: laengste Zeichenzeit eines Bildes.
+--         Uhrzeigersinn), Treffer mit Dauerfeuer, das erste Netzbeben, ein
+--         verlorenes Leben, GAME OVER, danach die Vorfuehrung und Feuer in
+--         der Vorfuehrung. Am Ende: laengste Zeichenzeit eines Bildes.
+--         Die Regeln am Rand (Sprung, Biss, Wellenende, zweites Netzbeben)
+--         prueft die kuerzere Testbench tb_regeln.
 --   AUTO: IDLE_SEC = 1, geht von selbst in die Vorfuehrung. Prueft, dass
 --         der Computer Punkte macht und die Vorfuehrung irgendwann endet.
 library ieee;
@@ -90,7 +90,7 @@ begin
         alias lives     is << signal .tb_spinnennetz.DUT.lives     : integer range 0 to 7 >>;
         alias ready_tmr is << signal .tb_spinnennetz.DUT.ready_tmr : integer range 0 to 127 >>;
         alias e_on      is << signal .tb_spinnennetz.DUT.e_on      : std_logic_vector(0 to 11) >>;
-        alias quake_ok  is << signal .tb_spinnennetz.DUT.quake_ok  : std_logic >>;
+        alias quake_n   is << signal .tb_spinnennetz.DUT.quake_n   : integer range 0 to 2 >>;
         alias draw_max  is << signal .tb_spinnennetz.DUT.draw_max  : integer range 0 to 1048575 >>;
         alias draw_last is << signal .tb_spinnennetz.DUT.draw_last : integer range 0 to 1048575 >>;
     begin
@@ -144,27 +144,16 @@ begin
         assert ev_hit and score > sc0 report "kein Gegner getroffen" severity error;
         report "Treffer ok: Punkte " & integer'image(score) & " bei " & time'image(now);
 
-        -- Panzer: ein Gegner am Rand in der Bahn der Spinne uebersteht das Dauerfeuer,
-        -- das Netzbeben erledigt ihn. Ab hier ein Spieltakt je Bild, damit die
-        -- Tasten schneller ankommen als der Biss.
-        if arm_idx < 0 then wait until arm_idx >= 0 for 600 ms; end if;
-        assert arm_idx >= 0 report "kein gepanzerter Gegner bei der Spinne" severity error;
-        aj := arm_idx;
-        hold <= '1';
-        c0 := n_clang;
-        wait for 100 ms;   -- 6 Bilder Dauerfeuer
-        assert e_on(aj) = '1' report "gepanzerter Gegner von einem Schuss zerstoert" severity error;
-        assert n_clang > c0 report "kein Abpraller am Panzer" severity error;
-        report "Panzer ok: Gegner " & integer'image(aj) & " uebersteht das Dauerfeuer";
+        -- erstes Netzbeben: alle Gegner weg
+        send(x"B9");
+        if popcount(e_on) = 0 then wait until popcount(e_on) > 0 for 200 ms; end if;
         sc0 := score;
-        send(x"30");
-        wait for 40 ms;
-        assert quake_ok = '0' report "Netzbeben nicht ausgeloest" severity error;
-        assert e_on(aj) = '0' report "Netzbeben erledigt den gepanzerten Gegner nicht" severity error;
+        send(x"30"); send(x"B0");
+        wait for 200 us;
+        assert quake_n = 1 report "Netzbeben nicht ausgeloest" severity error;
+        assert e_on = (e_on'range => '0') report "Netzbeben laesst Gegner uebrig" severity error;
         assert score > sc0 report "Netzbeben bringt keine Punkte" severity error;
-        report "Netzbeben ok: Gegner jetzt " & integer'image(popcount(e_on)) & ", Punkte " & integer'image(score);
-        send(x"B0"); send(x"B9");
-        hold <= '0';
+        report "Netzbeben ok: Punkte " & integer'image(score);
 
         -- ohne Abwehr: erst ein Leben weg, dann GAME OVER
         l0 := lives;

@@ -26,8 +26,10 @@ Hält man Feuer gedrückt, schießt die Spinne laufend. Weil die Maus eingeschal
 ## Spielablauf
 
 - **Käfer** kriechen geradeaus herauf und spucken ab und zu eine Giftblase zum Rand. **Hüpfer** springen unterwegs in Nachbarfäden.
-- Wer den Rand erreicht, ist **gepanzert**: Schüsse prallen ab, und er läuft am Rand auf die Spinne zu und beißt zu. Also die Gegner erwischen, solange sie noch im Netz sind.
-- Das **Netzbeben** gibt es einmal pro Welle. Es räumt das ganze Netz ab, auch die gepanzerten Gegner, und ist das einzige Mittel gegen sie.
+- Wer den Rand erreicht, kauert dort **gepanzert**, Schüsse prallen ab. Dann springt er Faden für Faden auf die Spinne zu. Mitten im Sprung ist er ungeschützt: Ein Schuss in dem Faden, aus dem er kommt oder in den er springt, erwischt ihn. Stehen bleiben und feuern ist also oft die beste Abwehr.
+- Landet er im Faden der Spinne, oder läuft die Spinne in einen kauernden Gegner, ist sofort ein Leben weg. Läuft schon ein Gegner am Rand, kommt ein neuer aus der Gegenrichtung.
+- Das **Netzbeben** gibt es zweimal pro Welle. Das erste räumt das ganze Netz ab, auch die gepanzerten Gegner. Das zweite erledigt nur noch einen Gegner, bevorzugt einen am Rand.
+- Eine Welle ist geschafft, sobald nichts mehr nachkommt und kein Gegner mehr im Netz ist. Die am Rand verschwinden dann einfach.
 - Nach einem verlorenen Leben fallen alle gepanzerten Gegner zurück in die Mitte und verlieren ihren Panzer.
 - Jede Welle hat eine neue Netzform und neue Farben: Kreis, Quadrat, Stern, Dreieck, Blume und offene Formen wie eine Rinne, bei denen es am Ende nicht weitergeht. Mit jeder Welle kommen mehr und schnellere Gegner.
 - 3 Leben, alle 10.000 Punkte ein weiteres.
@@ -45,4 +47,4 @@ Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten st
 
 ## Technik
 
-Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Anders als die anderen Spiele hat Spinnennetz einen echten Bildspeicher im FPGA, und zwar zweimal: Während ein Bild angezeigt wird, zeichnet ein Linienzeichner das nächste in den anderen Speicher. So entsteht der Vektor-Look aus lauter Linien. Ein Bild ist nach rund 26.000 Takten fertig, Zeit wäre für 420.000. Der Core belegt etwa 7.300 Logikelemente, rund 9 % des FPGA, aber fast die Hälfte des internen Speichers.
+Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Anders als die anderen Spiele hat Spinnennetz einen echten Bildspeicher im FPGA, und zwar zweimal: Während ein Bild angezeigt wird, zeichnet ein Linienzeichner das nächste in den anderen Speicher. So entsteht der Vektor-Look aus lauter Linien. Ein Bild ist nach rund 26.000 Takten fertig, Zeit wäre für 420.000. Der Core belegt etwa 8.300 Logikelemente, rund 10 % des FPGA, aber fast die Hälfte des internen Speichers.
