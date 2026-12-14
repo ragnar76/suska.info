@@ -22,6 +22,13 @@ Diese stehen auf der Webseite als Warnung für die Leser („im Zweifel ausprobi
 - [ ] **IV-B Extension-Board-Sequencer:** Laut Kopf des IV-B-Cores seit 2K25B eingebaut, laut Releasenotes 2K26A erst „the next upcoming feature“.
   Betrifft: `Suska_IV-B/uebersicht.md` (Ausblick)
 
+## Am Board ausprobieren
+
+- [ ] **IV-B WLAN mit STinG:** `USB_NET.STX`, USBether, `ROUTE.TAB` wie auf der Seite beschrieben. Laut `howto-WIFI.txt` sollte es wie mit jedem Lightning-USB laufen, getestet ist auf der Suska bisher nur das uIP-Tool.
+  Betrifft: `Suska_IV-B/wlan.md` (Hinweis oben auf der Seite)
+- [ ] **IV-B WLAN mit FreeMiNT:** `picowifi.xif`, `pwi0`, mit den USB1164-Treibern. Im Howto steht dazu noch „to be done“.
+  Betrifft: `Suska_IV-B/wlan.md`
+
 ## Zurückgestellt: braucht einen VGA-Monitor oder HDMI-Upscaler
 
 Diese Punkte lassen sich erst am Board prüfen, wenn ein passender Monitor da ist.

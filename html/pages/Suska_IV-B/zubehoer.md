@@ -79,7 +79,7 @@ Im Lieferumfang sind der Adapter, ein USB-Kabel und das Suska-Verbindungskabel. 
 
 Das [WLAN-Modul](https://shop.inventronik.de/de/startseite/43-suska-iv-wlan.html) ist ein **Raspberry Pi Pico W**, der direkt auf den internen Micro-USB-Anschluss **Pico WIFI** gesteckt wird. Damit kommt die Suska ins WLAN. Die Front- und Rückblende des Gehäuses sind aus Kunststoff, damit das Funksignal durchkommt.
 
-Auf dem Pico W läuft das [picoWifi von C. Zietz](https://github.com/czietz/picowifi). Die Einrichtung ist einfach, und wer sich das nicht zutraut, kann sie laut Shop kostenlos von Inventronik erledigen lassen. Wie man danach unter TOS ins Netz kommt und Dateien überträgt, steht unter [WLAN mit picoWifi](?p=Suska_IV-B/tipps#wlan-mit-picowifi).
+Auf dem Pico W läuft das [picoWifi von C. Zietz](https://github.com/czietz/picowifi). Die Einrichtung ist einfach, und wer sich das nicht zutraut, kann sie laut Shop kostenlos von Inventronik erledigen lassen. Wie man das Modul einrichtet, Dateien überträgt und ins Internet kommt, steht unter [WLAN und Internet](?p=Suska_IV-B/wlan).
 
 Im Lieferumfang sind der Pico W, Befestigungsdübel und eine Kurzanleitung.
 

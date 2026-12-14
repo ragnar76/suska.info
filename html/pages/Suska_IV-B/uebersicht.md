@@ -24,7 +24,7 @@ Die **Suska-IV-B** ist ein Atari-Falcon-kompatibler Rechner auf FPGA-Basis. Sie 
 3. Die rechte Taste etwa 2 Sekunden drücken: Die Suska schaltet ein und bootet EmuTOS von der SD-Karte.
 4. Knopfzelle (Renata/Varta 364) prüfen, sonst stimmt die Uhrzeit nicht.
 
-Wer WLAN möchte, steckt ein picoWifi auf den internen Micro-USB-Anschluss und startet `C:\UIPWIFI.TOS`. Mehr dazu unter [Tipps](?p=Suska_IV-B/tipps).
+Wer WLAN möchte, steckt ein picoWifi auf den internen Micro-USB-Anschluss und startet `C:\UIPWIFI.TOS`. Die Anleitung dazu steht unter [WLAN und Internet](?p=Suska_IV-B/wlan).
 
 ## Alle Seiten zur IV-B
 
@@ -34,6 +34,7 @@ Wer WLAN möchte, steckt ein picoWifi auf den internen Micro-USB-Anschluss und s
 | [Anschlüsse](?p=Suska_IV-B/anschluesse) | Stecker außen und innen, Tasten, LEDs, Config-Schalter |
 | [Zubehör](?p=Suska_IV-B/zubehoer) | Extension-Board, PS/2-Option, Downloadadapter, WLAN |
 | [Flashen](?p=Suska_IV-B/flashen) | AVR-Firmware, FPGA-Core und TOS einspielen |
+| [WLAN und Internet](?p=Suska_IV-B/wlan) | picoWifi einrichten, Dateien übertragen, mit STinG oder FreeMiNT ins Internet |
 | [Tipps](?p=Suska_IV-B/tipps) | USB, WLAN, EmuTOS, FreeMiNT und bekannte Probleme |
 
 Außerdem gibt es einen [Blogeintrag zur neuen Suska](?p=blog/003_neue_suska).

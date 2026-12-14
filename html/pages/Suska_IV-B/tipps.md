@@ -37,6 +37,8 @@ Auf dem Board gibt es den Wannenstecker **PS/2 Option**. Mit der PS/2-Option (Zu
 
 ## WLAN mit picoWifi
 
+Die ausführliche Anleitung, vom Aufspielen der Firmware bis ins Internet mit STinG oder FreeMiNT, steht unter [WLAN und Internet](?p=Suska_IV-B/wlan). Hier nur das Wichtigste:
+
 * Verwendet wird das normale [picoWifi von C. Zietz](https://github.com/czietz/picowifi), nicht das picoWifi 2 (ungetestet). Es steckt flach auf dem internen Micro-USB-Anschluss, deshalb **keine Stiftleisten** in die IOs einlöten.
 * Die WLAN-Zugangsdaten am besten auf dem picoWifi speichern, dann braucht man keine `UIP.CFG`. Bei Problemen eine fehlerhafte `UIP.CFG` löschen.
 * `C:\UIPWIFI.TOS` meldet die IP-Adresse. `F2` zeigt Link- und WLAN-Status. Die grüne LED am picoWifi leuchtet, sobald es im WLAN ist.
