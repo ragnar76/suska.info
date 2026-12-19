@@ -57,7 +57,7 @@ Mit laufendem `UIPWIFI.TOS`:
 
 ## EmuTOS und TOS 4
 
-* Baut sich der Bildschirm mit dem EmuTOS von der Webseite langsam auf, ein EmuTOS aus [umatthe/emutos-suska](https://github.com/umatthe/emutos-suska) mit `localconf.h.cur` bauen.
+* Baut sich der Bildschirm mit dem EmuTOS von der EmuTOS-Webseite langsam auf, das angepasste `etoscurr.img` nehmen. Es nutzt den Blitter auch mit ALTRAM. Wo es liegt und wie man es selbst baut, steht unter [EmuTOS für die IV-B](?p=Dokumentation/tos_images#emutos-fuer-die-iv-b).
 * In der Kollektion `r-b4dbg.img` gilt: Schalterstellung 0000 = normales EmuTOS, 1111 = EmuTOS mit Kommandozeile, alle anderen = Debug-EmuTOS.
 * Für TOS 4.04 gibt es einen Patch ([TOSPATCH](https://www.markusheiden.de/atari/tospatch.html) von Markus Heiden, `TOSPATCH.TTP` mit `404_BF.FIL`) auf der SD-Karte, siehe auch [TOS-Images erstellen](?p=Dokumentation/tos_images). Seit Core 20260409 bootet der Core von **SCSI** statt ACSI. Ältere Anleitungen, die vom ACSI-Boot sprechen, sind damit überholt.
 
