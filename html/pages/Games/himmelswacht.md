@@ -8,7 +8,7 @@ hinweis: Ein Hobbyprojekt, getestet auf einer Suska-IV-BH (HDMI). Der Core erset
 ---
 **Himmelswacht** ist ein Raketenabwehr-Spiel als eigener FPGA-Core für die **Suska-IV-B**. Von oben fallen Raketen auf sechs Städte und drei Abschussrampen. Du zielst mit dem Fadenkreuz und schickst Abfangraketen hinauf, deren Explosionen die angreifenden Raketen erwischen.
 
-<img src="assets/images/games-himmelswacht-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Himmelswacht: Titelbild" alt="Nachthimmel mit Farbverlauf und Sternen, unten grüner Boden mit sechs Städten und drei Abschussrampen. In der Mitte steht groß HIMMELSWACHT, darunter PRESS BUTTON TO PLAY.">
+<img src="assets/images/games-himmelswacht-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Himmelswacht: Titelbild" alt="Nachthimmel mit Farbverlauf und Sternen, unten grüner Boden mit sechs Städten und drei Abschussrampen. In der Mitte steht groß HIMMELSWACHT, darunter PRESS BUTTON TO PLAY und (c) by suska.info.">
 
 <img src="assets/images/games-himmelswacht-spiel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Himmelswacht: Vorführung" alt="Himmelswacht während der Vorführung: Rote Raketenspuren ziehen schräg vom oberen Rand nach unten, hellblaue Abfangraketen steigen von den Rampen auf, dazwischen bunte runde Explosionen. Oben links die Punkte, in der Mitte die Welle.">
 
@@ -46,4 +46,4 @@ Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten st
 
 ## Technik
 
-Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Es gibt keinen Bildspeicher: Während eine Bildzeile ausgegeben wird, rechnet der Core für die nächste Zeile aus, wo jede Raketenspur und jede Explosion sie schneidet. Beim Ausgeben werden dann nur noch diese Abschnitte verglichen. Die Spielrechnung läuft nach jedem Bild als Ablauf in mehreren Schritten, die Steigungen der Flugbahnen berechnet ein serieller Dividierer. Der Core belegt etwa 8.100 Logikelemente, rund 10 % des FPGA.
+Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Es gibt keinen Bildspeicher: Während eine Bildzeile ausgegeben wird, rechnet der Core für die nächste Zeile aus, wo jede Raketenspur und jede Explosion sie schneidet. Beim Ausgeben werden dann nur noch diese Abschnitte verglichen. Die Spielrechnung läuft nach jedem Bild als Ablauf in mehreren Schritten, die Steigungen der Flugbahnen berechnet ein serieller Dividierer. Der Core belegt etwa 8.300 Logikelemente, rund 10 % des FPGA.

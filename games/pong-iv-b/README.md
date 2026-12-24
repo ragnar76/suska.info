@@ -20,7 +20,7 @@ Der Computer ist absichtlich nicht perfekt: Bei jedem Ballwechsel zielt er zufä
 | Joystick (an Joystick 0 oder 1) | hoch/runter |
 | Driving Controller (Atari CX20, an Joystick 0 oder 1) | Drehen bewegt den Schläger, 12 Pixel pro Raststufe |
 
-- **Titelbild:** Nach dem Einschalten steht „PONG“ und blinkend „PRESS BUTTON TO PLAY“ auf dem Bildschirm.
+- **Titelbild:** Nach dem Einschalten steht „PONG“ und blinkend „PRESS BUTTON TO PLAY“ auf dem Bildschirm. Darunter steht „(c) by suska.info“.
 - **Start:** Leertaste oder Feuerknopf.
 - **Demo:** Kommt 15 Sekunden lang keine Eingabe (im laufenden Spiel 60 Sekunden), spielt der Computer auf beiden Seiten, mit Ton. Start beginnt ein richtiges Spiel, jede andere Eingabe führt zurück zum Titelbild, ebenso das Ende des Demo-Spiels. Die Wartezeit steht im Generic `IDLE_SEC`.
 - **Game Over:** „GAME OVER“ mit „YOU WIN“ oder „YOU LOSE“, der Punktestand des Gewinners blinkt. Start wirkt erst nach 3 Sekunden, damit ein letzter Tastendruck nicht gleich ein neues Spiel beginnt; dann steht dort „PRESS BUTTON TO PLAY“.
@@ -41,7 +41,7 @@ LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 
 - `rtl/pong_sound.vhd`: Rechteck-Töne über den Audio-DAC AD5302. Das Protokoll stammt aus dem Suska-Core (`WF_AUDIO_DAC`, Configware 2K25A, `AUDIO_DAC/wf_audio_dac.vhd`, LGPL): 16-Bit-Wort, MSB zuerst, Kanal in Bit 15, Daten in Bit 11..4, danach ein `LDACn`-Puls. Etwa 24,6 kHz Abtastrate, beide Kanäle gleich.
 - `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
 
-Belegung: 1.703 Logikelemente (2 %), eine PLL. Timing in allen Ecken erfüllt.
+Belegung: 1.860 Logikelemente (2 %), eine PLL. Timing in allen Ecken erfüllt.
 
 ## Simulation
 

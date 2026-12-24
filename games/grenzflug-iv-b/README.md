@@ -21,7 +21,7 @@ Ein Gleiter verteidigt eine Siedlung am Rand eines 2048 Pixel breiten Tals, das 
 - Gegner abgeschossen: 150 Punkte. Siedler aufgefangen oder sicher gelandet: je 250. Nach jeder Welle 100 Punkte pro Siedler, mal Wellennummer (höchstens 5). Alle 10.000 Punkte ein Extraleben.
 - Die **Druckwelle** zerstört alle Gegner im Bild. Drei gibt es pro Spiel.
 - Sind alle Siedler verloren, gibt es nur noch Jäger. Alle fünf Wellen kommen die Siedler zurück.
-- Nach dem Einschalten erscheint das Titelbild mit „PRESS BUTTON TO PLAY“, Feuer startet ein Spiel. Nach einem Treffer steht kurz „GET READY“, nach einer Welle „WAVE CLEARED“.
+- Nach dem Einschalten erscheint das Titelbild mit „PRESS BUTTON TO PLAY“, Feuer startet ein Spiel. Nach einem Treffer steht kurz „GET READY“, nach einer Welle „WAVE CLEARED“. Darunter steht „(c) by suska.info“.
 - Sind alle drei Leben verbraucht, erscheint „GAME OVER“. Feuer ist dann 3 s gesperrt, danach startet es ein neues Spiel.
 - **Vorführung:** Kommt 15 s lang keine Eingabe (Titelbild, GAME OVER) oder während eines Spiels 60 s lang keine, spielt der Computer vor, mit Ton. Feuer startet ein eigenes Spiel, jede andere Eingabe führt zum Titelbild. Ist die Vorführung zu Ende, kommt wieder das Titelbild. Die Zeit stellt das Generic `IDLE_SEC` ein.
 - Oben links die Punkte, in der Mitte der Scanner mit dem ganzen Tal (Rahmen = sichtbarer Ausschnitt), rechts Leben, Druckwellen und Welle.
@@ -39,7 +39,7 @@ LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 
   - **Darstellung ohne Bildspeicher:** Während jeder Zeile holt `P_PREP` für die nächste Zeile die Bitmap-Zeilen aller sichtbaren Objekte (doppelt groß gezeichnet). Die Berge werden zwei Takte im Voraus aus 64 Stützpunkten interpoliert, die Sterne ziehen mit einem Viertel des Tempos vorbei.
   - **Bildaufbau** in zwei Registerstufen, sonst reicht die Zeit bei 25 MHz nicht.
 
-Belegung: 9.549 Logikelemente (12 %). Timing in allen Ecken erfüllt.
+Belegung: 9.671 Logikelemente (12 %). Timing in allen Ecken erfüllt.
 
 ## Simulation
 

@@ -19,7 +19,7 @@ Von oben fallen Raketen auf sechs Städte und drei Abschussrampen. Mit dem Faden
 
 - Abgefangene Rakete: 25 Punkte. Nach jeder Welle: 5 Punkte pro übrige Abfangrakete, 100 pro Stadt. Danach werden die Rampen aufgefüllt (je 10), die nächste Welle hat mehr und schnellere Raketen.
 - Ein Einschlag auf einer Rampe vernichtet ihre restliche Munition, auf einer Stadt die Stadt.
-- Nach dem Einschalten erscheint das Titelbild mit „PRESS BUTTON TO PLAY“, Feuer startet ein Spiel.
+- Nach dem Einschalten erscheint das Titelbild mit „PRESS BUTTON TO PLAY“, Feuer startet ein Spiel. Darunter steht „(c) by suska.info“.
 - Sind alle Städte zerstört, erscheint „GAME OVER“. Feuer ist dann 3 s gesperrt, danach startet es ein neues Spiel.
 - **Vorführung:** Kommt 15 s lang keine Eingabe (Titelbild, GAME OVER) oder während eines Spiels 60 s lang keine, spielt der Computer vor, mit Ton. Feuer startet ein eigenes Spiel, jede andere Eingabe führt zum Titelbild. Ist die Vorführung zu Ende, kommt wieder das Titelbild. Die Zeit stellt das Generic `IDLE_SEC` ein.
 - Oben links die Punkte, in der Mitte die Welle (blinkt in der Pause zwischen zwei Wellen), unter jeder Rampe die Munition.
@@ -33,7 +33,7 @@ LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 
 - `rtl/ikbd.vhd`: wie in Ziegelei, mit Generic `MOUSE`. Dann schickt es nach dem Reset `0x14 0x08` (Joystick-Ereignisse, relative Maus) statt `0x12 0x14` und wertet Maus-Pakete aus.
 - `rtl/drive_input.vhd`: unverändert aus Ziegelei.
 - `rtl/sky_sound.vhd`: Ton-Modul mit eigener Tontabelle.
-- `rtl/text_overlay.vhd`: Textzeilen (Titel, PRESS BUTTON TO PLAY, GAME OVER), 5×7-Schrift, in allen drei Spielen gleich.
+- `rtl/text_overlay.vhd`: Textzeilen (Titel, PRESS BUTTON TO PLAY, GAME OVER, Copyright-Zeile), 5×7-Schrift, in allen sechs Spielen gleich.
 - `rtl/serial_div.vhd`: serieller Dividierer für die Steigungen der Flugbahnen.
 - `rtl/himmelswacht_iv_b.vhd`:
   - **Spiel-Engine:** Zustandsautomat, der nach jedem Bild einmal alle Schritte abarbeitet (Eingabe, Abschuss, Raketen bewegen, Explosionen, Treffer prüfen, neue Raketen, Wellenende, Punkte in BCD). Positionen in Festkomma mit 6 Nachkommabits, Flugbahnen als Gerade mit Steigung.
@@ -41,7 +41,7 @@ LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 
   - **Bildaufbau** in zwei Registerstufen, sonst reicht die Zeit bei 25 MHz nicht.
 - `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
 
-Belegung: 8.143 Logikelemente (10 %). Timing in allen Ecken erfüllt.
+Belegung: 8.303 Logikelemente (10 %). Timing in allen Ecken erfüllt.
 
 ## Simulation
 

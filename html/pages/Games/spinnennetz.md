@@ -8,7 +8,7 @@ hinweis: Ein Hobbyprojekt, getestet auf einer Suska-IV-BH (HDMI). Der Core erset
 ---
 **Spinnennetz** ist ein Schießspiel als eigener FPGA-Core für die **Suska-IV-B**. Du bist eine Spinne am Rand deines Netzes und blickst hinein bis zur Mitte. Von dort krabbeln Insekten die Fäden herauf, und du schießt den Faden hinunter, an dem du sitzt. Gemacht ist es für den Atari Driving Controller: Eine Raste ist genau ein Faden weiter.
 
-<img src="assets/images/games-spinnennetz-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Spinnennetz: Titelbild" alt="Ein rundes blaues Netz aus Linien, von vorn gesehen, mit kleinem Kreis in der Mitte. Darüber steht groß SPINNENNETZ, darunter PRESS BUTTON TO PLAY.">
+<img src="assets/images/games-spinnennetz-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Spinnennetz: Titelbild" alt="Ein rundes blaues Netz aus Linien, von vorn gesehen, mit kleinem Kreis in der Mitte. Darüber steht groß SPINNENNETZ, darunter PRESS BUTTON TO PLAY und (c) by suska.info.">
 
 <img src="assets/images/games-spinnennetz-spiel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Spinnennetz: Vorführung" alt="Spinnennetz während der Vorführung in Welle 5: ein rotes dreieckiges Netz mit kleinem Dreieck in der Mitte. Links am Rand sitzt die gelbe Spinne und schießt gelbe Schüsse den Faden hinunter, auf anderen Fäden krabbeln türkise Insekten herauf. Oben stehen Punkte, Welle und Leben.">
 
@@ -47,4 +47,4 @@ Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten st
 
 ## Technik
 
-Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Anders als die anderen Spiele hat Spinnennetz einen echten Bildspeicher im FPGA, und zwar zweimal: Während ein Bild angezeigt wird, zeichnet ein Linienzeichner das nächste in den anderen Speicher. So entsteht der Vektor-Look aus lauter Linien. Ein Bild ist nach rund 26.000 Takten fertig, Zeit wäre für 420.000. Der Core belegt etwa 8.300 Logikelemente, rund 10 % des FPGA, aber fast die Hälfte des internen Speichers.
+Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Anders als die anderen Spiele hat Spinnennetz einen echten Bildspeicher im FPGA, und zwar zweimal: Während ein Bild angezeigt wird, zeichnet ein Linienzeichner das nächste in den anderen Speicher. So entsteht der Vektor-Look aus lauter Linien. Ein Bild ist nach rund 26.000 Takten fertig, Zeit wäre für 420.000. Der Core belegt etwa 8.500 Logikelemente, rund 10 % des FPGA, aber fast die Hälfte des internen Speichers.

@@ -8,7 +8,7 @@ hinweis: Ein Hobbyprojekt, getestet auf einer Suska-IV-BH (HDMI). Der Core erset
 ---
 Der Klassiker unter den Videospielen als eigener FPGA-Core für die **Suska-IV-B**. Du spielst rechts, links spielt der Computer. Wer zuerst 9 Punkte hat, gewinnt.
 
-<img src="assets/images/games-pong-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Pong: Titelbild" alt="Schwarzer Bildschirm mit weißer Bande oben und unten und gestrichelter Mittellinie. In der Mitte steht groß PONG, darunter PRESS BUTTON TO PLAY.">
+<img src="assets/images/games-pong-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Pong: Titelbild" alt="Schwarzer Bildschirm mit weißer Bande oben und unten und gestrichelter Mittellinie. In der Mitte steht groß PONG, darunter PRESS BUTTON TO PLAY und (c) by suska.info.">
 
 <img src="assets/images/games-pong-spiel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Pong: Vorführung" alt="Pong-Spielfeld in Schwarz-Weiß: links und rechts je ein weißer Schläger, dazwischen der gelbe Ball. Oben stehen die Punkte der beiden Seiten in großen Ziffern.">
 
@@ -43,4 +43,4 @@ Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten st
 
 ## Technik
 
-Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Bild 640 × 480 bei 60 Hz, gerechnet wird einmal pro Bild in der Austastlücke. Tastatur, Joystick und Driving Controller kommen über den System-Controller (AVR) im Atari-IKBD-Protokoll, der Ton über den Audio-DAC des Boards. Der Core belegt etwa 1.700 Logikelemente, das sind rund 2 % des FPGA.
+Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Bild 640 × 480 bei 60 Hz, gerechnet wird einmal pro Bild in der Austastlücke. Tastatur, Joystick und Driving Controller kommen über den System-Controller (AVR) im Atari-IKBD-Protokoll, der Ton über den Audio-DAC des Boards. Der Core belegt etwa 1.900 Logikelemente, das sind rund 2 % des FPGA.

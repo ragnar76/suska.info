@@ -30,7 +30,7 @@ Du bist eine Spinne am Rand deines Netzes. Das Netz hat 16 Bahnen und wird von v
 - 3 Leben (gelbe Rauten oben rechts), alle 10000 Punkte ein weiteres. Nach einem verlorenen Leben fallen alle gepanzerten Gegner zurück in die Mitte, verlieren ihren Panzer und krabbeln neu herauf; so bleibt keine Welle hängen.
 - Eine Welle ist geschafft, wenn keiner mehr nachkommt und kein Gegner mehr im Netz ist; die am Rand verschwinden dann einfach. Dann erscheint „WAVE CLEARED“. Jede Welle hat eine neue Netzform und neue Farben: Kreis, Quadrat, Rinne (offen), Stern, Dreieck, Ebene (offen), Blume, Zacken (offen), dann wieder von vorn. Bei offenen Formen geht es am Ende nicht weiter. Mit jeder Welle kommen mehr Gegner, schneller und dichter.
 - Oben links die Punkte, in der Mitte die Welle.
-- Nach dem Einschalten erscheint das Titelbild mit „PRESS BUTTON TO PLAY“, Feuer startet ein Spiel. Nach dem letzten Leben erscheint „GAME OVER“, Feuer ist dann 3 s gesperrt.
+- Nach dem Einschalten erscheint das Titelbild mit „PRESS BUTTON TO PLAY“, Feuer startet ein Spiel. Nach dem letzten Leben erscheint „GAME OVER“, Feuer ist dann 3 s gesperrt. Darunter steht „(c) by suska.info“.
 - **Vorführung:** Kommt 15 s lang keine Eingabe (Titelbild, GAME OVER) oder während eines Spiels 60 s lang keine, spielt der Computer vor, mit Ton. Er zielt auf Gegner im Netz, läuft nie in einen Gegner am Rand, bleibt stehen und feuert, wenn einer daneben kauert, und schießt sonst in Stößen, verliert also irgendwann. Feuer startet ein eigenes Spiel, jede andere Eingabe führt zum Titelbild. Die Zeit stellt das Generic `IDLE_SEC` ein.
 - Die Maus ist eingeschaltet. Joystick 0 teilt sich beim Atari den Anschluss mit der Maus und wird deshalb nicht gemeldet; Joystick und Driving Controller gehören an X6.
 - **Schalter 10 oben:** Ton an, **unten:** stumm.
@@ -49,7 +49,7 @@ LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 
   - **Spiel-Engine:** Zustandsautomat nach jedem Bild: Eingabe, Schüsse, Gegner (einer pro Takt), Giftblasen, Treffer (ein Schuss pro Takt gegen alle Gegner), freie Plätze für neue Gegner und geplatzte Kokons, Ziel für die Vorführung, Wellenende, Punkte in BCD.
 - `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
 
-Belegung: 8.341 Logikelemente (10 %), 161 M9K-Blöcke (160 für den Bildspeicher), 4 Multiplizierer (9 Bit); Timing in allen Ecken erfüllt (Setup-Reserve +10,7 ns, Hold +0,143 ns).
+Belegung: 8.453 Logikelemente (10 %), 161 M9K-Blöcke (160 für den Bildspeicher), 4 Multiplizierer (9 Bit); Timing in allen Ecken erfüllt (Setup-Reserve +11,6 ns, Hold +0,145 ns).
 
 ## Simulation
 

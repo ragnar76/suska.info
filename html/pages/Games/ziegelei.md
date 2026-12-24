@@ -8,7 +8,7 @@ hinweis: Ein Hobbyprojekt, getestet auf einer Suska-IV-BH (HDMI). Der Core erset
 ---
 **Ziegelei** ist ein Mauerbrecher-Spiel als eigener FPGA-Core für die **Suska-IV-B**: Unten ein Schläger, oben eine Mauer aus 6 × 12 Steinen, dazu drei Bälle. Am meisten Spaß macht es mit dem Atari Driving Controller.
 
-<img src="assets/images/games-ziegelei-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Ziegelei: Titelbild" alt="Oben eine bunte Mauer aus sechs Reihen Steinen, unten der Schläger mit dem Ball. In der Mitte steht groß ZIEGELEI, darunter PRESS BUTTON TO PLAY.">
+<img src="assets/images/games-ziegelei-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Ziegelei: Titelbild" alt="Oben eine bunte Mauer aus sechs Reihen Steinen, unten der Schläger mit dem Ball. In der Mitte steht groß ZIEGELEI, darunter PRESS BUTTON TO PLAY und (c) by suska.info.">
 
 <img src="assets/images/games-ziegelei-spiel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Ziegelei: Vorführung" alt="Ziegelei während der Vorführung: In der bunten Mauer fehlen schon etliche Steine, der Ball fliegt zwischen Mauer und Schläger. Oben links die Punkte, in der Mitte die Nummer der Mauer, rechts die übrigen Bälle.">
 
@@ -45,4 +45,4 @@ Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten st
 
 ## Technik
 
-Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Bild 640 × 480 bei 60 Hz ohne Bildspeicher: Jeder Pixel wird in dem Moment berechnet, in dem er ausgegeben wird. Die Spielrechnung läuft nach jedem Bild in drei Schritten, weil sie in einem einzigen Takt bei 25 MHz nicht fertig würde. Eingaben kommen über den System-Controller (AVR) im Atari-IKBD-Protokoll, der Ton über den Audio-DAC. Der Core belegt etwa 2.900 Logikelemente, rund 4 % des FPGA.
+Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Bild 640 × 480 bei 60 Hz ohne Bildspeicher: Jeder Pixel wird in dem Moment berechnet, in dem er ausgegeben wird. Die Spielrechnung läuft nach jedem Bild in drei Schritten, weil sie in einem einzigen Takt bei 25 MHz nicht fertig würde. Eingaben kommen über den System-Controller (AVR) im Atari-IKBD-Protokoll, der Ton über den Audio-DAC. Der Core belegt etwa 3.100 Logikelemente, rund 4 % des FPGA.

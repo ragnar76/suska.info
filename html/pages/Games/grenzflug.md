@@ -8,7 +8,7 @@ hinweis: Ein Hobbyprojekt, getestet auf einer Suska-IV-BH (HDMI). Der Core erset
 ---
 **Grenzflug** ist ein seitlich scrollendes Ballerspiel als eigener FPGA-Core für die **Suska-IV-B**. Ein Gleiter verteidigt die Siedler in einem Tal, das sich endlos wiederholt. Grüne **Greifer** holen sich Siedler und tragen sie nach oben. Kommt ein Greifer oben an, ist der Siedler verloren, und aus dem Greifer wird ein roter **Jäger**, der direkt auf dich zufliegt.
 
-<img src="assets/images/games-grenzflug-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Grenzflug: Titelbild" alt="Violetter Abendhimmel mit Sternen über einer violetten Bergkette, am Boden zwei gelbe Siedler. Oben eine Leiste mit Punkten, einem Scanner und den übrigen Leben. In der Mitte steht groß GRENZFLUG, darunter PRESS BUTTON TO PLAY.">
+<img src="assets/images/games-grenzflug-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Grenzflug: Titelbild" alt="Violetter Abendhimmel mit Sternen über einer violetten Bergkette, am Boden zwei gelbe Siedler. Oben eine Leiste mit Punkten, einem Scanner und den übrigen Leben. In der Mitte steht groß GRENZFLUG, darunter PRESS BUTTON TO PLAY und (c) by suska.info.">
 
 <img src="assets/images/games-grenzflug-spiel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Grenzflug: Vorführung" alt="Grenzflug während der Vorführung: Ein weißer Gleiter schießt hellblaue Strahlen nach links auf zwei grüne Greifer, unten die Berge mit zwei Siedlern. Im Scanner oben sind alle Gegner und Siedler des Tals als Punkte zu sehen.">
 
@@ -47,4 +47,4 @@ Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten st
 
 ## Technik
 
-Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Es gibt keinen Bildspeicher: Während eine Bildzeile ausgegeben wird, holt der Core für die nächste Zeile die passenden Zeilen aus den Bitmaps aller sichtbaren Objekte. Die Berge werden aus 64 Stützpunkten interpoliert, die Sterne ziehen langsamer vorbei als die Landschaft. Die Spielrechnung läuft nach jedem Bild als Ablauf in mehreren Schritten. Der Core belegt etwa 9.500 Logikelemente, rund 12 % des FPGA.
+Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Es gibt keinen Bildspeicher: Während eine Bildzeile ausgegeben wird, holt der Core für die nächste Zeile die passenden Zeilen aus den Bitmaps aller sichtbaren Objekte. Die Berge werden aus 64 Stützpunkten interpoliert, die Sterne ziehen langsamer vorbei als die Landschaft. Die Spielrechnung läuft nach jedem Bild als Ablauf in mehreren Schritten. Der Core belegt etwa 9.700 Logikelemente, rund 12 % des FPGA.

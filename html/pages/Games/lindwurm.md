@@ -8,7 +8,7 @@ hinweis: Ein Hobbyprojekt, getestet auf einer Suska-IV-BH (HDMI). Der Core erset
 ---
 **Lindwurm** ist ein Schießspiel als eigener FPGA-Core für die **Suska-IV-B**. In einer Höhle voller Kristalle windet sich ein Wurm aus vielen Gliedern von oben nach unten. Unten wehrst du dich mit der Kristallkanone. Jedes getroffene Glied wird zu einem Kristall, und der Wurm zerfällt dort in zwei Teile. Am besten spielt es sich mit der Maus.
 
-<img src="assets/images/games-lindwurm-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Lindwurm: Titelbild" alt="Dunkle Höhle mit verstreuten türkisen Kristallen. In der Mitte steht groß LINDWURM, darunter PRESS BUTTON TO PLAY.">
+<img src="assets/images/games-lindwurm-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Lindwurm: Titelbild" alt="Dunkle Höhle mit verstreuten türkisen Kristallen. In der Mitte steht groß LINDWURM, darunter PRESS BUTTON TO PLAY und (c) by suska.info.">
 
 <img src="assets/images/games-lindwurm-spiel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Lindwurm: Vorführung" alt="Lindwurm während der Vorführung: Oben rechts kriecht ein grüner Wurm mit goldenem Kopf zwischen den türkisen Kristallen, einige Kristalle sind schon angeschlagen und kleiner. Unten fliegt eine violette Fledermaus, ganz unten steht die Kanone und schießt nach oben.">
 
@@ -49,4 +49,4 @@ Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten st
 
 ## Technik
 
-Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Das Kristallfeld (40 × 30 Zellen) liegt im internen Speicher des FPGA, der Bildaufbau liest es immer einen Pixel im Voraus. Jedes Glied des Wurms folgt denselben Regeln wie ein Kopf, deshalb lenkt ein neuer Kristall mitten im Wurm den hinteren Teil ab. Die Maus kommt über den System-Controller (AVR) als Atari-IKBD-Mauspakete an. Der Core belegt etwa 8.700 Logikelemente, rund 11 % des FPGA.
+Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Das Kristallfeld (40 × 30 Zellen) liegt im internen Speicher des FPGA, der Bildaufbau liest es immer einen Pixel im Voraus. Jedes Glied des Wurms folgt denselben Regeln wie ein Kopf, deshalb lenkt ein neuer Kristall mitten im Wurm den hinteren Teil ab. Die Maus kommt über den System-Controller (AVR) als Atari-IKBD-Mauspakete an. Der Core belegt etwa 8.900 Logikelemente, rund 11 % des FPGA.

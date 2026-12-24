@@ -27,7 +27,7 @@ In einer Höhle voller Kristalle windet sich ein Lindwurm von oben nach unten. S
 - 3 Leben, alle 12000 Punkte ein weiteres (Dreiecke oben rechts).
 - Ist der ganze Wurm weg, erscheint „WAVE CLEARED“. Der nächste Wurm ist länger, ab Welle 4 doppelt so schnell, und die Kristalle wechseln die Farbe.
 - Oben links die Punkte, in der Mitte die Welle.
-- Nach dem Einschalten erscheint das Titelbild mit „PRESS BUTTON TO PLAY“, Feuer startet ein Spiel. Nach dem letzten Leben erscheint „GAME OVER“, Feuer ist dann 3 s gesperrt.
+- Nach dem Einschalten erscheint das Titelbild mit „PRESS BUTTON TO PLAY“, Feuer startet ein Spiel. Nach dem letzten Leben erscheint „GAME OVER“, Feuer ist dann 3 s gesperrt. Darunter steht „(c) by suska.info“.
 - **Vorführung:** Kommt 15 s lang keine Eingabe (Titelbild, GAME OVER) oder während eines Spiels 60 s lang keine, spielt der Computer vor, mit Ton. Feuer startet ein eigenes Spiel, jede andere Eingabe führt zum Titelbild. Die Zeit stellt das Generic `IDLE_SEC` ein.
 - Die Maus ist eingeschaltet. Joystick 0 teilt sich beim Atari den Anschluss mit der Maus und wird deshalb nicht gemeldet; Joystick und Driving Controller gehören an X6.
 - Die Maus läuft über den AVR: Er reicht sie als relative IKBD-Mauspakete weiter (auf dem Board getestet).
@@ -47,7 +47,7 @@ LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 
   - **Bildaufbau** ohne Bildspeicher in drei Registerstufen: Am Zeilenanfang wird festgehalten, welche Glieder die nächste Zeile schneiden. Im Bild werden dann Glieder, Kanone und Fledermaus verglichen, die Bildpunkte kommen aus kleinen Bildern (16 × 16, drei Farben).
 - `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
 
-Belegung: 8.705 Logikelemente (11 %), 2 M9K-Blöcke für das Kristallfeld; Timing in allen Ecken erfüllt (Reserve +0,155 ns).
+Belegung: 8.881 Logikelemente (11 %), 2 M9K-Blöcke für das Kristallfeld; Timing in allen Ecken erfüllt (Reserve +0,149 ns).
 
 ## Simulation
 

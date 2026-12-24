@@ -11,7 +11,7 @@ Die fertige Konfiguration `ZIEGELEI_IV_B.sof` (für die IV-BH) liegt in diesem O
 Unten ein Schläger, oben eine Mauer aus 6 × 12 Steinen. Drei Bälle.
 
 **Ablauf**
-- Nach dem Einschalten erscheint das Titelbild mit „ZIEGELEI“ und blinkendem „PRESS BUTTON TO PLAY“. Feuer oder Leertaste startet ein Spiel.
+- Nach dem Einschalten erscheint das Titelbild mit „ZIEGELEI“ und blinkendem „PRESS BUTTON TO PLAY“. Feuer oder Leertaste startet ein Spiel. Darunter steht „(c) by suska.info“.
 - Kommt 15 Sekunden lang keine Eingabe, spielt der Computer selbst (Demo, mit Ton). Im laufenden Spiel geschieht das erst nach 60 Sekunden ohne Eingabe.
   - Die Demo macht absichtlich Fehler, damit sie irgendwann endet. Danach kommt wieder das Titelbild.
   - Feuer startet aus der Demo ein Spiel, jede andere Eingabe führt zum Titelbild.
@@ -42,10 +42,10 @@ LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 
 - `rtl/ziegel_sound.vhd`: Ton-Modul aus Pong, jetzt mit Tontabelle (`snd_id` 0–15), die Halbperioden rechnet Quartus beim Übersetzen aus.
 - `rtl/ziegel_pkg.vhd`: Typ für die BCD-Punkte (auch für die Testbench).
 - `rtl/ziegelei_iv_b.vhd`: Bild und Spiel. Die Spielrechnung läuft in drei Takten nach dem Bildende: Schläger, Wände und betroffene Zellen; Steine prüfen und abräumen; Punkte, Tempo, Schläger-Abprall, Ballverlust und Mauerwechsel. In einem einzigen Takt wäre der Pfad für 25 MHz zu lang.
-- `rtl/text_overlay.vhd`: Textzeilen (Schrift 5 × 7, A–Z) für Titel, „PRESS BUTTON TO PLAY“ und „GAME OVER“. Gemeinsam mit Pong und Himmelswacht.
+- `rtl/text_overlay.vhd`: Textzeilen (Schrift 5 × 7) für Titel, „PRESS BUTTON TO PLAY“, „GAME OVER“ und die Copyright-Zeile. In allen sechs Spielen gleich.
 - `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
 
-Belegung: 2.914 Logikelemente (4 %). Timing in allen Ecken erfüllt.
+Belegung: 3.055 Logikelemente (4 %). Timing in allen Ecken erfüllt.
 
 ## Simulation
 
