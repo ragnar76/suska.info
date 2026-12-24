@@ -39,8 +39,8 @@ begin
 
     P_MAIN: process
         alias hold      is << signal .tb_screenshot.DUT.sim_hold  : std_logic >>;
-        alias msg_big   is << signal .tb_screenshot.DUT.msg_big   : integer range 0 to 7 >>;
-        alias msg_small is << signal .tb_screenshot.DUT.msg_small : integer range 0 to 7 >>;
+        alias msg_big   is << signal .tb_screenshot.DUT.msg_big   : integer range 0 to 15 >>;
+        alias msg_small is << signal .tb_screenshot.DUT.msg_small : integer range 0 to 15 >>;
         alias bricks is << signal .tb_screenshot.DUT.bricks : std_logic_vector(0 to 71) >>;
         alias by     is << signal .tb_screenshot.DUT.by     : integer range 0 to 511 >>;
         -- ein ganzes Bild ab dem naechsten Bildanfang aufzeichnen

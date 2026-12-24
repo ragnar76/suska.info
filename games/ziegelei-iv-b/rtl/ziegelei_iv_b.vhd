@@ -161,7 +161,7 @@ architecture rtl of ZIEGELEI_IV_B is
     signal j_up, j_down : std_logic;
 
     -- Texte
-    signal msg_big, msg_small : integer range 0 to 7 := 0;
+    signal msg_big, msg_small : integer range 0 to 15 := 0;
     signal txt_pix, txt_box : std_logic;
 
     -- Spielrechnung in zwei Takten (sonst zu lang fuer 25 MHz):

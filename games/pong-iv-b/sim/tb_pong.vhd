@@ -59,8 +59,8 @@ begin
         alias score_l is << signal .tb_pong.DUT.score_l : integer range 0 to 9 >>;
         alias score_r is << signal .tb_pong.DUT.score_r : integer range 0 to 9 >>;
         alias vx      is << signal .tb_pong.DUT.vx      : integer range -9 to 9 >>;
-        alias msg_big is << signal .tb_pong.DUT.msg_big : integer range 0 to 7 >>;
-        alias msg_small is << signal .tb_pong.DUT.msg_small : integer range 0 to 7 >>;
+        alias msg_big is << signal .tb_pong.DUT.msg_big : integer range 0 to 15 >>;
+        alias msg_small is << signal .tb_pong.DUT.msg_small : integer range 0 to 15 >>;
         alias demo    is << signal .tb_pong.DUT.demo    : std_logic >>;
         impure function is_title return boolean is begin return msg_big = 5; end function;
         impure function is_over  return boolean is begin return msg_big = 1; end function;

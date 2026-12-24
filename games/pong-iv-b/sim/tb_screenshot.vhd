@@ -39,8 +39,8 @@ begin
 
     P_MAIN: process
         alias hold      is << signal .tb_screenshot.DUT.sim_hold  : std_logic >>;
-        alias msg_big   is << signal .tb_screenshot.DUT.msg_big   : integer range 0 to 7 >>;
-        alias msg_small is << signal .tb_screenshot.DUT.msg_small : integer range 0 to 7 >>;
+        alias msg_big   is << signal .tb_screenshot.DUT.msg_big   : integer range 0 to 15 >>;
+        alias msg_small is << signal .tb_screenshot.DUT.msg_small : integer range 0 to 15 >>;
         alias bx      is << signal .tb_screenshot.DUT.bx      : integer range -32 to 703 >>;
         alias score_l is << signal .tb_screenshot.DUT.score_l : integer range 0 to 9 >>;
         alias score_r is << signal .tb_screenshot.DUT.score_r : integer range 0 to 9 >>;

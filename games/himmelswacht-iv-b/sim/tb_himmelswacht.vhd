@@ -57,7 +57,7 @@ begin
         alias over is << signal .tb_himmelswacht.DUT.over : std_logic >>;
         alias city is << signal .tb_himmelswacht.DUT.city : std_logic_vector(0 to 5) >>;
         alias wave is << signal .tb_himmelswacht.DUT.wave : integer range 1 to 99 >>;
-        alias msg_big is << signal .tb_himmelswacht.DUT.msg_big : integer range 0 to 7 >>;
+        alias msg_big is << signal .tb_himmelswacht.DUT.msg_big : integer range 0 to 15 >>;
         alias score is << signal .tb_himmelswacht.DUT.score : integer range 0 to 999999 >>;
     begin
         wait for 1 us;

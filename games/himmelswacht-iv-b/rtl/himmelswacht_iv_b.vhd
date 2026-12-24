@@ -197,7 +197,7 @@ architecture rtl of HIMMELSWACHT_IV_B is
     constant IDLE_FR : integer := IDLE_SEC * 60;
     signal idle_cnt  : integer range 0 to 4 * 60 * 60 := 0;
     signal over_tmr  : integer range 0 to 255 := 0;
-    signal msg_big, msg_small : integer range 0 to 7 := 0;
+    signal msg_big, msg_small : integer range 0 to 15 := 0;
     signal txt_pix, txt_box : std_logic;
     signal pause_tmr : integer range 0 to 255 := 0; -- Pause nach einer Welle
     signal lfsr      : std_logic_vector(15 downto 0) := x"ACE1";

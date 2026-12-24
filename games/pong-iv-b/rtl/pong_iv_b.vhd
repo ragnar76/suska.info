@@ -156,7 +156,7 @@ architecture rtl of PONG_IV_B is
     signal ai_miss_r : integer range -64 to 63 := 0; -- Zielfehler des Computers rechts (Demo)
     signal demo      : std_logic; -- Demo laeuft (fuer die Testbench)
     signal txt_pix, txt_box : std_logic;
-    signal msg_big, msg_small : integer range 0 to 7 := 0;
+    signal msg_big, msg_small : integer range 0 to 15 := 0;
     signal game      : game_t := G_WAIT;
     signal ly, ry    : integer range PY_MIN to PY_MAX := (V_VIS - PH) / 2;
     signal bx        : integer range -32 to 703 := (H_VIS - BS) / 2;
