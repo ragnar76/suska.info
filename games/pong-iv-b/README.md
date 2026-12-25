@@ -33,6 +33,8 @@ Der Computer ist absichtlich nicht perfekt: Bei jedem Ballwechsel zielt er zufä
 
 LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 PLL nicht eingerastet.
 
+- **Geheimnisse:** Ein paar Dinge stehen hier absichtlich nicht. Wer herumprobiert, findet sie.
+
 ## Aufbau
 
 - `rtl/ikbd.vhd`: UART zum AVR (7812,5 Baud). Sendet nach dem Start `0x80 0x01` (Reset), danach `0x12` (Maus aus, Joystick 0 frei) und `0x14` (Joystick-Ereignisse). Wertet Scancodes und Joystick-Pakete (`0xFE`/`0xFF`/`0xFD`) aus und überspringt Maus-, Status- und Uhrzeit-Pakete.
@@ -41,12 +43,12 @@ LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 
 - `rtl/pong_sound.vhd`: Rechteck-Töne über den Audio-DAC AD5302. Das Protokoll stammt aus dem Suska-Core (`WF_AUDIO_DAC`, Configware 2K25A, `AUDIO_DAC/wf_audio_dac.vhd`, LGPL): 16-Bit-Wort, MSB zuerst, Kanal in Bit 15, Daten in Bit 11..4, danach ein `LDACn`-Puls. Etwa 24,6 kHz Abtastrate, beide Kanäle gleich.
 - `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
 
-Belegung: 1.860 Logikelemente (2 %), eine PLL. Timing in allen Ecken erfüllt.
+Belegung: 2.327 Logikelemente (3 %), eine PLL. Timing in allen Ecken erfüllt.
 
 ## Simulation
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/pong_sound.vhd rtl/pong_iv_b.vhd sim/tb_pong.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/font_pkg.vhd rtl/secrets.vhd rtl/credits.vhd rtl/ikbd.vhd rtl/pong_sound.vhd rtl/pong_iv_b.vhd sim/tb_pong.vhd
 ghdl -e --std=08 tb_pong
 ghdl -r --std=08 tb_pong --assert-level=error --stop-time=3200ms
 ```
@@ -58,7 +60,7 @@ Die Testbench setzt `SIM_FAST_TICK => true`: Das Spiel rechnet dann einmal pro Z
 `sim/tb_screenshot.vhd` zeichnet zwei Bilder als PPM auf: das Titelbild und eine Szene aus der Vorführung. Das interne Signal `sim_hold` hält dafür `SIM_FAST_TICK` an, damit ein ganzes Bild mit festem Spielstand entsteht. In der Synthese ist es immer `'0'` und fällt weg.
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/pong_sound.vhd rtl/pong_iv_b.vhd sim/tb_screenshot.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/font_pkg.vhd rtl/secrets.vhd rtl/credits.vhd rtl/ikbd.vhd rtl/pong_sound.vhd rtl/pong_iv_b.vhd sim/tb_screenshot.vhd
 ghdl -e --std=08 tb_screenshot
 ghdl -r --std=08 tb_screenshot --stop-time=4000ms
 convert titel.ppm titel.png; convert spiel.ppm spiel.png

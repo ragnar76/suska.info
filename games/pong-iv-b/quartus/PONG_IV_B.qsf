@@ -21,6 +21,9 @@ set_global_assignment -name RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-ST
 
 set_global_assignment -name VHDL_FILE ../rtl/pll_25m.vhd
 set_global_assignment -name VHDL_FILE ../rtl/text_overlay.vhd
+set_global_assignment -name VHDL_FILE ../rtl/font_pkg.vhd
+set_global_assignment -name VHDL_FILE ../rtl/secrets.vhd
+set_global_assignment -name VHDL_FILE ../rtl/credits.vhd
 set_global_assignment -name VHDL_FILE ../rtl/ikbd.vhd
 set_global_assignment -name VHDL_FILE ../rtl/pong_sound.vhd
 set_global_assignment -name VHDL_FILE ../rtl/pong_iv_b.vhd

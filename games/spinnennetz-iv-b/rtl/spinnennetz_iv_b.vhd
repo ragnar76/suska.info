@@ -432,6 +432,16 @@ architecture rtl of SPINNENNETZ_IV_B is
     signal hs_pix, hs_hl, hs_box : std_logic;
     signal hs_score  : std_logic_vector(23 downto 0);
     signal hs_inv_old : std_logic := '0'; -- im letzten Bild lief die Eingabe
+    signal hs_col    : std_logic_vector(23 downto 0);
+
+    -- Cheats und Danksagung
+    signal sec_armed, sec_skip, sec_cred, hs_egg : std_logic;
+    signal en_code, en_skip, en_cred : std_logic;
+    signal armed_old, skip_req : std_logic := '0';
+    signal cheated   : std_logic := '0';  -- Punkte zaehlen nicht fuer die Bestenliste
+    signal cr_pix, cr_hl, cr_box : std_logic;
+    signal s1_col    : std_logic_vector(23 downto 0) := (others => '1');
+    constant LIVES_C : integer := 7;      -- mit Cheat
     signal over_tab  : std_logic := '0';  -- nach GAME OVER: Bestenliste zeigen
     signal auto_tl   : integer range 0 to 15 := 0;
     signal auto_tmr  : integer range 0 to 15 := 0;
@@ -514,7 +524,7 @@ architecture rtl of SPINNENNETZ_IV_B is
 
     -- Bildaufbau
     signal s1_fb     : integer range 0 to 3 := 0;
-    signal s1_hud, s1_dig, s1_life, s1_qk, s1_txt, s1_hl, s1_tbox, s1_de : boolean := false;
+    signal s1_hud, s1_dig, s1_life, s1_qk, s1_txt, s1_tbox, s1_de : boolean := false;
     signal s1_bg_b   : unsigned(7 downto 0) := (others => '0');
     signal s1_hs, s1_vs : std_logic := '1';
 
@@ -636,6 +646,15 @@ begin
             if ov = '0' then ready_tmr <= MSG_FR; else ready_tmr <= 0; end if;
             over <= ov;
             setup_wave(1);
+            cheated <= '0'; skip_req <= '0';
+        end procedure;
+
+        -- nach new_game: Spiel mit Cheat, wenn der Code eingegeben wurde
+        procedure cheat_start is
+        begin
+            if sec_armed = '1' then
+                lives <= LIVES_C; cheated <= '1';
+            end if;
         end procedure;
 
         function e_points(t : integer range 0 to 2) return integer is
@@ -660,6 +679,11 @@ begin
             snd_start <= '0';
             hs_check <= '0'; hs_inv <= '0';
             snd_on := false; s_id := 0;
+
+            armed_old <= sec_armed;
+            if sec_armed = '1' and armed_old = '0' then sound(14); end if;
+            if hs_egg = '1' then sound(11); end if;
+            if sec_skip = '1' then skip_req <= '1'; end if;
             active := over = '0' and die_tmr = 0 and ready_tmr = 0 and clear_tmr = 0;
 
             -- Mausbewegung sammeln
@@ -756,7 +780,7 @@ begin
                         case mode is
                             when M_TITLE =>
                                 if fire_edge = '1' then
-                                    new_game('0'); mode <= M_PLAY;
+                                    new_game('0'); mode <= M_PLAY; cheat_start;
                                 elsif idle_cnt >= IDLE_FR then
                                     new_game('0'); mode <= M_DEMO;
                                 end if;
@@ -767,7 +791,7 @@ begin
                                 end if;
                             when M_DEMO =>
                                 if fire_edge = '1' then
-                                    new_game('0'); mode <= M_PLAY;
+                                    new_game('0'); mode <= M_PLAY; cheat_start;
                                 elsif user = '1' then
                                     new_game('1'); mode <= M_TITLE;
                                 else
@@ -775,7 +799,7 @@ begin
                                 end if;
                             when M_OVER =>
                                 -- Punkte pruefen, solange noch GAME OVER steht
-                                if over_tmr = 5 and over_tab = '0' then hs_check <= '1'; end if;
+                                if over_tmr = 5 and over_tab = '0' and cheated = '0' then hs_check <= '1'; end if;
                                 if over_tmr = 1 then over_tab <= '1'; end if;
                                 if over_tmr /= 0 then
                                     over_tmr <= over_tmr - 1;
@@ -787,7 +811,7 @@ begin
                                     -- Eingabe gerade beendet: Feuer kurz sperren
                                     over_tmr <= 45;
                                 elsif fire_edge = '1' then
-                                    new_game('0'); mode <= M_PLAY;
+                                    new_game('0'); mode <= M_PLAY; cheat_start;
                                 elsif idle_cnt >= IDLE_FR then
                                     new_game('0'); mode <= M_DEMO;
                                 end if;
@@ -1087,6 +1111,11 @@ begin
                                     ready_tmr <= MSG_FR;
                                 end if;
                             end if;
+                        elsif skip_req = '1' and over = '0' and mode = M_PLAY then
+                            -- Cheat: naechste Welle
+                            skip_req <= '0'; cheated <= '1';
+                            clear_objects;
+                            clear_tmr <= 1; sound(6);
                         elsif over = '0' and clear_tmr /= 0 then
                             clear_tmr <= clear_tmr - 1;
                             if clear_tmr = 1 then
@@ -1147,14 +1176,15 @@ begin
     -- Texte
     ------------------------------------------------------------------
     -- Titelbild und Bestenliste wechseln sich ab, bis die Vorfuehrung beginnt
-    hs_show <= '1' when (mode = M_TITLE and idle_cnt >= IDLE_FR / 2) or (mode = M_OVER and over_tab = '1') else '0';
+    hs_show <= '1' when (mode = M_TITLE and idle_cnt >= IDLE_FR / 2 and sec_cred = '0') or (mode = M_OVER and over_tab = '1') else '0';
 
-    msg_big   <= 0 when hs_show = '1' else
+    msg_big   <= 0 when hs_show = '1' or sec_cred = '1' else
                  12 when mode = M_TITLE else
                  1 when mode = M_OVER else
                  10 when clear_tmr /= 0 else
                  11 when ready_tmr /= 0 and over = '0' and mode = M_PLAY else 0;
-    msg_small <= 2 when hb = '1' and (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_tmr = 0 and hs_entry = '0')) else 0;
+    msg_small <= 0 when sec_cred = '1' else
+                 2 when hb = '1' and (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_tmr = 0 and hs_entry = '0')) else 0;
 
     I_TEXT: entity work.TEXT_OVERLAY
         port map(clk => clk, hcnt => hcnt, vcnt => vcnt, msg_big => msg_big, msg_small => msg_small,
@@ -1168,9 +1198,26 @@ begin
         generic map(FILE_NAME => "SPINNENNHIG", TITLE => "SPINNENNETZ", ENTRY_SEC => 2 * IDLE_SEC, PWR_WAIT => SD_PWR_WAIT)
         port map(clk => clk, rst => rst, hcnt => hcnt, vcnt => vcnt, score => hs_score, check => hs_check,
                  entry => hs_entry, in_v => hs_inv, step => hs_step, fire => hs_fire, show => hs_show,
-                 pix => hs_pix, hl => hs_hl, box => hs_box,
+                 pix => hs_pix, hl => hs_hl, box => hs_box, col => hs_col, egg => hs_egg,
                  SD_CDn => SDC1_CDn, SD_WP => SDC1_WP, SD_PWRn => SDC1_PWRn, SD_CSn => SDC1_CSn,
                  SD_CLK => SDC1_CLK, SD_MOSI => SDC1_MOSI, SD_MISO => SDC1_MISO);
+
+    ------------------------------------------------------------------
+    -- Cheats und Danksagung
+    ------------------------------------------------------------------
+    en_code <= '1' when mode = M_TITLE or mode = M_DEMO else '0';
+    en_skip <= '1' when mode = M_PLAY else '0';
+    en_cred <= '1' when mode = M_TITLE else '0';
+
+    I_SECRETS: entity work.SECRETS
+        port map(clk => clk, rst => rst, tick => frame_tick, keys => keys,
+                 up => j_up, down => j_down, left => j_left, right => j_right,
+                 en_code => en_code, en_skip => en_skip, en_credits => en_cred,
+                 armed => sec_armed, skip => sec_skip, credits => sec_cred);
+
+    I_CREDITS: entity work.CREDITS
+        port map(clk => clk, hcnt => hcnt, vcnt => vcnt, show => sec_cred,
+                 pix => cr_pix, hl => cr_hl, box => cr_box);
 
     ------------------------------------------------------------------
     -- Zeichnen: Ablauf je Bild
@@ -1535,9 +1582,11 @@ begin
             end loop;
 
             s1_bg_b <= to_unsigned(6 + y / 32, 8);
-            s1_txt  <= txt_pix = '1' or hs_pix = '1';
-            s1_hl   <= hs_pix = '1' and hs_hl = '1';
-            s1_tbox <= txt_box = '1' or hs_box = '1';
+            s1_txt  <= txt_pix = '1' or hs_pix = '1' or cr_pix = '1';
+            if hs_pix = '1' then s1_col <= hs_col;
+            elsif cr_pix = '1' and cr_hl = '1' then s1_col <= x"FFD040";
+            else s1_col <= x"FFFFFF"; end if;
+            s1_tbox <= txt_box = '1' or hs_box = '1' or cr_box = '1';
             s1_de   <= hcnt < H_VIS and vcnt < V_VIS;
             if hcnt >= H_VIS + H_FP and hcnt < H_VIS + H_FP + H_SYNC then s1_hs <= '0'; else s1_hs <= '1'; end if;
             if vcnt >= V_VIS + V_FP and vcnt < V_VIS + V_FP + V_SYNC then s1_vs <= '0'; else s1_vs <= '1'; end if;
@@ -1552,13 +1601,15 @@ begin
             end case;
             rr := c(23 downto 16); gg := c(15 downto 8); bb := c(7 downto 0);
             if s1_hud then rr := x"00"; gg := x"00"; bb := x"00"; end if;
-            if s1_dig then rr := x"E0"; gg := x"E0"; bb := x"F0"; end if;
+            if s1_dig then
+                rr := x"E0"; gg := x"E0"; bb := x"F0";
+                if cheated = '1' then gg := x"90"; bb := x"30"; end if; -- zaehlt nicht
+            end if;
             if s1_life or s1_qk then rr := SPI_C(23 downto 16); gg := SPI_C(15 downto 8); bb := SPI_C(7 downto 0); end if;
             if s1_tbox then
                 rr := "00" & rr(7 downto 2); gg := "00" & gg(7 downto 2); bb := "00" & bb(7 downto 2);
             end if;
-            if s1_txt then rr := x"FF"; gg := x"FF"; bb := x"FF"; end if;
-            if s1_hl then rr := SPI_C(23 downto 16); gg := SPI_C(15 downto 8); bb := SPI_C(7 downto 0); end if;
+            if s1_txt then rr := s1_col(23 downto 16); gg := s1_col(15 downto 8); bb := s1_col(7 downto 0); end if;
             if not s1_de then rr := x"00"; gg := x"00"; bb := x"00"; end if;
 
             if HDMI_FORMAT then

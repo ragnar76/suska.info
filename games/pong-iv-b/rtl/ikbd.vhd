@@ -8,8 +8,9 @@
 --   * schickt nach dem Start: 0x80 0x01 (Reset), dann 0x12 (Maus aus,
 --     damit Joystick 0 frei ist) und 0x14 (Joystick-Ereignisse melden).
 --
--- Tasten (Atari-Scancodes): W 0x11, S 0x1F, Cursor hoch 0x48,
--- Cursor runter 0x50, Leertaste 0x39. Loslassen = Scancode + 0x80.
+-- Tasten: keys(n) ist '1', solange die Taste mit dem Atari-Scancode n
+-- gedrueckt ist (z. B. 0x39 Leertaste, 0x48/0x50/0x4B/0x4D Cursor
+-- hoch/runter/links/rechts, 0x1E A, 0x20 D). Loslassen = Scancode + 0x80.
 -- Joystick-Byte: Bit 0 hoch, 1 runter, 2 links, 3 rechts, 7 Feuer.
 ------------------------------------------------------------------------
 
@@ -29,11 +30,7 @@ entity IKBD is
         rxd        : in  std_logic;
         txd        : out std_logic;
 
-        key_w      : out std_logic;
-        key_s      : out std_logic;
-        key_up     : out std_logic;
-        key_down   : out std_logic;
-        key_space  : out std_logic;
+        keys       : out std_logic_vector(0 to 127);
         joy0       : out std_logic_vector(7 downto 0);
         joy1       : out std_logic_vector(7 downto 0);
 
@@ -57,7 +54,7 @@ architecture rtl of IKBD is
     type pend_t is (P_NONE, P_SKIP, P_JOY0, P_JOY1, P_FD0, P_FD1);
     signal pend      : pend_t := P_NONE;
     signal skip_cnt  : integer range 0 to 7 := 0;
-    signal k_w, k_s, k_up, k_down, k_space : std_logic := '0';
+    signal k         : std_logic_vector(0 to 127) := (others => '0');
     signal j0, j1    : std_logic_vector(7 downto 0) := (others => '0');
 
     -- Sender
@@ -139,7 +136,7 @@ begin
         if rising_edge(clk) then
             if rst = '1' then
                 pend <= P_NONE; skip_cnt <= 0;
-                k_w <= '0'; k_s <= '0'; k_up <= '0'; k_down <= '0'; k_space <= '0';
+                k <= (others => '0');
                 j0 <= (others => '0'); j1 <= (others => '0');
             elsif rx_valid = '1' then
                 b := rx_last;
@@ -163,21 +160,14 @@ begin
                             when x"F0" | x"F1" | x"F2" | x"F3" | x"F4" | x"F5" => null;       -- z. B. 0xF1 nach Reset
                             when others =>
                                 make := not b(7);
-                                case b(6 downto 0) is
-                                    when "0010001" => k_w     <= make; -- 0x11
-                                    when "0011111" => k_s     <= make; -- 0x1F
-                                    when "1001000" => k_up    <= make; -- 0x48
-                                    when "1010000" => k_down  <= make; -- 0x50
-                                    when "0111001" => k_space <= make; -- 0x39
-                                    when others    => null;
-                                end case;
+                                k(to_integer(unsigned(b(6 downto 0)))) <= make;
                         end case;
                 end case;
             end if;
         end if;
     end process P_PARSE;
 
-    key_w <= k_w; key_s <= k_s; key_up <= k_up; key_down <= k_down; key_space <= k_space;
+    keys <= k;
     joy0 <= j0; joy1 <= j1;
 
     ------------------------------------------------------------------

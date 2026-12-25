@@ -135,6 +135,7 @@ architecture rtl of PONG_IV_B is
     signal frame_tick: std_logic := '0';
 
     -- Eingaben
+    signal keys      : std_logic_vector(0 to 127);
     signal k_w, k_s, k_up, k_down, k_space : std_logic;
     signal joy0, joy1 : std_logic_vector(7 downto 0);
     signal rx_strobe : std_logic;
@@ -169,6 +170,15 @@ architecture rtl of PONG_IV_B is
     signal lfsr      : std_logic_vector(15 downto 0) := x"ACE1";
     signal start_old : std_logic := '0';
     signal ai_miss    : integer range -64 to 63 := 0; -- Zielfehler des Computers fuer diesen Ballwechsel
+
+    -- Danksagung und Cheat (langer Schlaeger)
+    constant PH_C    : integer := 112;
+    signal rph       : integer range PH to PH_C := PH; -- Hoehe des rechten Schlaegers
+    signal sec_armed, sec_cred, armed_old : std_logic := '0';
+    signal en_code, en_cred : std_logic;
+    signal j_up, j_down, j_left, j_right : std_logic;
+    signal cr_pix, cr_hl, cr_box : std_logic;
+    signal snd_win, snd_code : std_logic := '0';
 
     -- Ton-Ereignisse (je ein Takt)
     signal snd_paddle, snd_wall, snd_score : std_logic := '0';
@@ -230,9 +240,11 @@ begin
         port map(
             clk => clk, rst => rst, frame_tick => frame_tick,
             rxd => KEYB_RxD, txd => KEYB_TxD,
-            key_w => k_w, key_s => k_s, key_up => k_up, key_down => k_down, key_space => k_space,
+            keys => keys,
             joy0 => joy0, joy1 => joy1,
             rx_strobe => rx_strobe, rx_byte => open);
+
+    k_w <= keys(16#11#); k_s <= keys(16#1F#); k_up <= keys(16#48#); k_down <= keys(16#50#); k_space <= keys(16#39#);
 
     demo <= '1' when mode = M_DEMO else '0';
 
@@ -244,6 +256,7 @@ begin
         port map(
             clk => clk, rst => rst, enable => cfg_s2(10), frame_tick => frame_tick,
             snd_paddle => snd_paddle, snd_wall => snd_wall, snd_score => snd_score,
+            snd_win => snd_win, snd_code => snd_code,
             DAC_SCLK => DAC_SCLK, DAC_SDATA => DAC_SDATA, DAC_SYNCn => DAC_SYNCn, DAC_LDACn => DAC_LDACn);
 
     ------------------------------------------------------------------
@@ -287,7 +300,8 @@ begin
             vx <= 4;
             serve_cnt <= 0;
             game <= G_SERVE;
-            mode <= m;
+            mode <= m; rph <= PH;
+            if m = M_PLAY and sec_armed = '1' then rph <= PH_C; end if;
         end procedure;
 
         -- zurueck zum Titelbild
@@ -297,7 +311,7 @@ begin
             bx <= (H_VIS - BS) / 2; by <= (V_VIS - BS) / 2;
             vx <= 4;
             game <= G_WAIT;
-            mode <= M_TITLE;
+            mode <= M_TITLE; rph <= PH;
             idle <= 0; -- Titelbild bleibt wieder IDLE_SEC stehen
         end procedure;
     begin
@@ -306,6 +320,9 @@ begin
 
             if rx_strobe = '1' then act_cnt <= 7; end if;
             snd_paddle <= '0'; snd_wall <= '0'; snd_score <= '0';
+            snd_win <= '0'; snd_code <= '0';
+            armed_old <= sec_armed;
+            if sec_armed = '1' and armed_old = '0' then snd_code <= '1'; end if;
 
             -- Driving Controller: jede Aenderung der Bits hoch/runter auswerten.
             -- Gray-Folge 00 -> 01 -> 11 -> 10 -> 00 ist eine Drehrichtung.
@@ -329,7 +346,7 @@ begin
 
             if rst = '1' then
                 drv_det <= "00"; drv_acc <= 0;
-                game <= G_WAIT; mode <= M_TITLE; idle <= 0; over_cnt <= 0;
+                game <= G_WAIT; mode <= M_TITLE; idle <= 0; over_cnt <= 0; rph <= PH;
                 ly <= (V_VIS - PH) / 2; ry <= (V_VIS - PH) / 2;
                 bx <= (H_VIS - BS) / 2; by <= (V_VIS - BS) / 2;
                 vx <= 4; vy <= 2;
@@ -393,7 +410,7 @@ begin
                     elsif r_dn = '1' and r_up = '0' then
                         ny := ny + P_SPEED;
                     end if;
-                    ry <= clamp(ny, PY_MIN, PY_MAX);
+                    ry <= clamp(ny, PY_MIN, V_VIS - WALL - rph);
                 end if;
                 drv_acc <= 0;
 
@@ -443,13 +460,13 @@ begin
 
                         -- rechter Schlaeger
                         if vx > 0 and nbx + BS >= RPX and nbx <= RPX + PW
-                           and nby + BS > ry and nby < ry + PH then
+                           and nby + BS > ry and nby < ry + rph then
                             nbx := RPX - BS;
                             nvx := -vx;
                             snd_paddle <= '1';
                             ai_miss <= (to_integer(unsigned(lfsr(11 downto 6))) - 32) * AI_ERR_MAX / 32;
                             if nvx > -MAX_VX then nvx := nvx - 1; end if;
-                            d := (nby + BS / 2) - (ry + PH / 2);
+                            d := (nby + BS / 2) - (ry + rph / 2);
                             nvy := d / 8;
                         end if;
 
@@ -459,6 +476,8 @@ begin
                             bx <= (H_VIS - BS) / 2; by <= (V_VIS - BS) / 2; vx <= -4;
                             if score_r = WIN - 1 then
                                 score_r <= WIN; game <= G_WAIT;
+                                -- 9:0 ohne Hilfe: Siegesmelodie
+                                if mode = M_PLAY and score_l = 0 and rph = PH then snd_win <= '1'; end if;
                                 if mode = M_DEMO then to_title; else mode <= M_OVER; over_cnt <= 0; end if;
                             else
                                 score_r <= score_r + 1; game <= G_SERVE;
@@ -522,8 +541,29 @@ begin
                 when others =>
                     null;
             end case;
+            if sec_cred = '1' then msg_big <= 0; msg_small <= 0; end if;
         end if;
     end process;
+
+    ------------------------------------------------------------------
+    -- Cheat und Danksagung
+    ------------------------------------------------------------------
+    j_up    <= (joy0(0) and not drv_det(0)) or (joy1(0) and not drv_det(1));
+    j_down  <= (joy0(1) and not drv_det(0)) or (joy1(1) and not drv_det(1));
+    j_left  <= joy0(2) or joy1(2);
+    j_right <= joy0(3) or joy1(3);
+    en_code <= '1' when mode = M_TITLE or mode = M_DEMO else '0';
+    en_cred <= '1' when mode = M_TITLE else '0';
+
+    I_SECRETS: entity work.SECRETS
+        port map(clk => clk, rst => rst, tick => frame_tick, keys => keys,
+                 up => j_up, down => j_down, left => j_left, right => j_right,
+                 en_code => en_code, en_skip => '0', en_credits => en_cred,
+                 armed => sec_armed, skip => open, credits => sec_cred);
+
+    I_CREDITS: entity work.CREDITS
+        port map(clk => clk, hcnt => hcnt, vcnt => vcnt, show => sec_cred,
+                 pix => cr_pix, hl => cr_hl, box => cr_box);
 
     LED1 <= hb;
     LED2 <= '1' when act_cnt /= 0 else '0';
@@ -565,7 +605,7 @@ begin
 
             -- Schlaeger
             if (x >= LPX and x < LPX + PW and y >= ly and y < ly + PH) or
-               (x >= RPX and x < RPX + PW and y >= ry and y < ry + PH) then
+               (x >= RPX and x < RPX + PW and y >= ry and y < ry + rph) then
                 rr := x"FF"; gg := x"FF"; bb := x"FF";
             end if;
 
@@ -576,11 +616,12 @@ begin
             end if;
 
             -- Text: Hintergrund abdunkeln, Schrift weiss
-            if txt_box = '1' then
+            if txt_box = '1' or cr_box = '1' then
                 rr := '0' & rr(7 downto 1); gg := '0' & gg(7 downto 1); bb := '0' & bb(7 downto 1);
             end if;
-            if txt_pix = '1' then
+            if txt_pix = '1' or cr_pix = '1' then
                 rr := x"FF"; gg := x"FF"; bb := x"FF";
+                if cr_pix = '1' and cr_hl = '1' then gg := x"D0"; bb := x"40"; end if;
             end if;
 
             if hcnt < H_VIS and vcnt < V_VIS then

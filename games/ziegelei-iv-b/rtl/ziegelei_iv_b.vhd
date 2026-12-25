@@ -33,6 +33,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use work.ziegel_pkg.all;
+use work.font_pkg.all;
 
 entity ZIEGELEI_IV_B is
     generic(
@@ -114,6 +115,9 @@ architecture rtl of ZIEGELEI_IV_B is
     constant BS      : integer := 8;    -- Ball
     constant P_SPEED : integer := 8;    -- Schlaeger, Tasten/Joystick, Pixel pro Bild
     constant LIVES0  : integer := 3;
+    constant LIVES_C : integer := 9;    -- mit Cheat
+    constant LET_LEV : integer := 5;    -- Mauer mit Buchstaben auf den Steinen
+    constant LET_ROW : integer := 2;
 
     -- Anzeige oben: Punkte (4 Ziffern 18x30) links, Mauer-Nummer Mitte, Baelle rechts
     constant SC_X    : integer := 24;
@@ -152,7 +156,7 @@ architecture rtl of ZIEGELEI_IV_B is
     signal vy        : integer range -8 to 8 := -4;
     signal speed     : integer range 1 to 8 := 4;
     signal hit_cnt   : integer range 0 to 11 := 0;
-    signal lives     : integer range 0 to LIVES0 := LIVES0;
+    signal lives     : integer range 0 to LIVES_C := LIVES0;
     signal level     : integer range 1 to 9 := 1;
     signal score     : bcd4_t := (others => 0);
     signal fire_old  : std_logic := '0';
@@ -183,6 +187,19 @@ architecture rtl of ZIEGELEI_IV_B is
     signal hs_inv_old : std_logic := '0'; -- im letzten Bild lief die Eingabe
     signal over_tab  : std_logic := '0';  -- nach GAME OVER: Bestenliste zeigen
     signal txt_v     : integer range 0 to 524;
+    signal hs_col    : std_logic_vector(23 downto 0);
+
+    -- Cheats, Danksagung, Buchstabensteine
+    signal sec_armed, sec_skip, sec_cred, hs_egg : std_logic;
+    signal en_code, en_skip, en_cred : std_logic;
+    signal armed_old, skip_req, egg_req : std_logic := '0';
+    signal cheated   : std_logic := '0';  -- Punkte zaehlen nicht fuer die Bestenliste
+    signal cr_pix, cr_hl, cr_box : std_logic;
+    constant LET_TXT : string(1 to 12) := " SUSKA.INFO ";
+    signal l1_c      : integer range 0 to 63 := 0;
+    signal l1_on, let_pix : std_logic := '0';
+    signal l1_fx     : integer range 0 to 4 := 0;
+    signal l1_fy     : integer range 0 to 6 := 0;
 
     -- Spielrechnung in zwei Takten (sonst zu lang fuer 25 MHz):
     -- Takt A (frame_tick): Schlaeger, Waende, Steine; Takt B: Punkte, Tempo,
@@ -369,6 +386,17 @@ begin
             speed <= base_speed(1); hit_cnt <= 0;
             put_on_paddle(p);
             game <= G_READY;
+            cheated <= '0'; skip_req <= '0';
+        end procedure;
+
+        -- neue Mauer, naechste Stufe
+        procedure next_wall(p : integer) is
+        begin
+            bricks <= (others => '1'); left_cnt <= NBRICKS;
+            if level < 9 then level <= level + 1; end if;
+            speed <= base_speed(level + 1); hit_cnt <= 0;
+            put_on_paddle(p);
+            game <= G_READY;
         end procedure;
     begin
         if rising_edge(clk) then
@@ -377,6 +405,8 @@ begin
             snd_start <= '0';
             hs_check <= '0'; hs_inv <= '0';
             phase <= 0;
+            if sec_skip = '1' then skip_req <= '1'; end if;
+            if hs_egg = '1' then egg_req <= '1'; end if;
 
             if rst = '1' then
                 game <= G_READY;
@@ -387,10 +417,14 @@ begin
                 lives <= LIVES0; level <= 1; score <= (others => 0);
                 fire_old <= '0'; hb_cnt <= 0; hb <= '0';
                 mode <= M_TITLE; idle_cnt <= 0; over_cnt <= 0; over_tab <= '0'; hs_inv_old <= '0';
+                cheated <= '0'; skip_req <= '0'; egg_req <= '0'; armed_old <= '0';
             elsif frame_tick = '1' then
                 if hb_cnt = 29 then hb_cnt <= 0; hb <= not hb; else hb_cnt <= hb_cnt + 1; end if;
                 if act_cnt /= 0 and rx_strobe = '0' then act_cnt <= act_cnt - 1; end if;
                 s_on := false; s_id := 0;
+                armed_old <= sec_armed;
+                if sec_armed = '1' and armed_old = '0' then sound(14); end if;
+                if egg_req = '1' then egg_req <= '0'; sound(10); end if;
 
                 -- Eingaben
                 go_l := keys(16#4B#) or keys(16#1E#) or j_left;
@@ -438,7 +472,7 @@ begin
                         end if;
                     when M_OVER =>
                         -- Punkte pruefen, solange noch GAME OVER steht
-                        if over_cnt = 175 and over_tab = '0' then hs_check <= '1'; end if;
+                        if over_cnt = 175 and over_tab = '0' and cheated = '0' then hs_check <= '1'; end if;
                         if over_cnt = 179 then over_tab <= '1'; end if;
                         if hs_entry = '1' and over_cnt = 180 then
                             hs_inv <= '1'; hs_fire <= fire_edge;
@@ -454,6 +488,13 @@ begin
                 if restart then
                     new_game(npx);
                     idle_cnt <= 0;
+                    if mnew = M_PLAY and sec_armed = '1' then
+                        lives <= LIVES_C; cheated <= '1';
+                    end if;
+                elsif skip_req = '1' and mode = M_PLAY then
+                    skip_req <= '0'; cheated <= '1';
+                    next_wall(npx); sound(9);
+                    restart := true; -- in diesem Bild nichts weiter rechnen
                 end if;
 
                 if not restart then
@@ -573,12 +614,7 @@ begin
                 left_cnt <= nleft;
 
                 if nleft = 0 then
-                    -- Mauer geraeumt: neue Mauer, naechste Stufe
-                    bricks <= (others => '1'); left_cnt <= NBRICKS;
-                    if level < 9 then level <= level + 1; end if;
-                    speed <= base_speed(level + 1); hit_cnt <= 0;
-                    put_on_paddle(px);
-                    game <= G_READY;
+                    next_wall(px); -- Mauer geraeumt
                     sound(9);
                 elsif nby > V_VIS then
                     -- Ball verloren
@@ -609,16 +645,17 @@ begin
     end process;
 
     -- Texte: Titel, Demo, Spielende
-    msg_big <= 0 when hs_show = '1' else
+    msg_big <= 0 when hs_show = '1' or sec_cred = '1' else
                6 when mode = M_TITLE else
                1 when mode = M_OVER else 0;
-    msg_small <= 2 when (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_cnt = 180 and hs_entry = '0')) and hb = '0' else 0;
+    msg_small <= 0 when sec_cred = '1' else
+                 2 when (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_cnt = 180 and hs_entry = '0')) and hb = '0' else 0;
 
     ------------------------------------------------------------------
     -- Bestenliste: im Titelbild nach der halben Leerlaufzeit und nach
     -- GAME OVER; Datei ZIEGELEI.HIG auf der SD-Karte
     ------------------------------------------------------------------
-    hs_show <= '1' when (mode = M_TITLE and idle_cnt >= IDLE_FR / 2) or (mode = M_OVER and over_tab = '1') else '0';
+    hs_show <= '1' when (mode = M_TITLE and idle_cnt >= IDLE_FR / 2 and sec_cred = '0') or (mode = M_OVER and over_tab = '1') else '0';
     -- Ziegelei zaehlt nur vier Stellen
     hs_score(23 downto 16) <= x"00";
     G_HS_SCORE: for i in 0 to 3 generate
@@ -639,9 +676,49 @@ begin
         generic map(FILE_NAME => "ZIEGELEIHIG", TITLE => "ZIEGELEI", ENTRY_SEC => 2 * IDLE_SEC, PWR_WAIT => SD_PWR_WAIT)
         port map(clk => clk, rst => rst, hcnt => hcnt, vcnt => vcnt, score => hs_score, check => hs_check,
                  entry => hs_entry, in_v => hs_inv, step => hs_step, fire => hs_fire, show => hs_show,
-                 pix => hs_pix, hl => hs_hl, box => hs_box,
+                 pix => hs_pix, hl => hs_hl, box => hs_box, col => hs_col, egg => hs_egg,
                  SD_CDn => SDC1_CDn, SD_WP => SDC1_WP, SD_PWRn => SDC1_PWRn, SD_CSn => SDC1_CSn,
                  SD_CLK => SDC1_CLK, SD_MOSI => SDC1_MOSI, SD_MISO => SDC1_MISO);
+
+    ------------------------------------------------------------------
+    -- Cheats und Danksagung
+    ------------------------------------------------------------------
+    en_code <= '1' when mode = M_TITLE or mode = M_DEMO else '0';
+    en_skip <= '1' when mode = M_PLAY else '0';
+    en_cred <= '1' when mode = M_TITLE else '0';
+
+    I_SECRETS: entity work.SECRETS
+        port map(clk => clk, rst => rst, tick => frame_tick, keys => keys,
+                 up => j_up, down => j_down, left => j_left, right => j_right,
+                 en_code => en_code, en_skip => en_skip, en_credits => en_cred,
+                 armed => sec_armed, skip => sec_skip, credits => sec_cred);
+
+    I_CREDITS: entity work.CREDITS
+        port map(clk => clk, hcnt => hcnt, vcnt => vcnt, show => sec_cred,
+                 pix => cr_pix, hl => cr_hl, box => cr_box);
+
+    ------------------------------------------------------------------
+    -- Buchstaben auf den Steinen der Mauer LET_LEV, zwei Takte im Voraus,
+    -- Schrift 10 x 14 in der Mitte des Steins
+    ------------------------------------------------------------------
+    P_LETTER: process(clk)
+        variable x, col, ix, iy : integer range -1024 to 1023;
+    begin
+        if rising_edge(clk) then
+            x := hcnt + 2;
+            l1_on <= '0'; l1_c <= 0; l1_fx <= 0; l1_fy <= 0;
+            iy := vcnt - (BRY0 + LET_ROW * CH);
+            if level = LET_LEV and x >= LEFT_X and x < RIGHT_X and iy >= 0 and iy < 14 then
+                col := col_of(x);
+                ix  := x - LEFT_X - col * CW - 20;
+                if ix >= 0 and ix < 10 then
+                    l1_on <= '1'; l1_fx <= ix / 2; l1_fy <= iy / 2;
+                    l1_c <= fcode(LET_TXT(col + 1));
+                end if;
+            end if;
+            let_pix <= l1_on and FONT(l1_c)(l1_fy)(4 - l1_fx);
+        end if;
+    end process;
 
     I_TEXT: entity work.TEXT_OVERLAY
         generic map(Y_BIG => 240, Y_SMALL => 320)
@@ -688,6 +765,7 @@ begin
                     elsif iy = CH - 3 then -- dunkler Rand unten
                         rr := '0' & rr(7 downto 1); gg := '0' & gg(7 downto 1); bb := '0' & bb(7 downto 1);
                     end if;
+                    if let_pix = '1' then rr := x"FF"; gg := x"FF"; bb := x"FF"; end if;
                 end if;
             end if;
 
@@ -697,6 +775,7 @@ begin
                 for i in 0 to 3 loop
                     if digit_on(score(3 - i), x - (SC_X + i * 24), y - D_Y, 18, 30, 4) then
                         rr := x"E0"; gg := x"E0"; bb := x"E0";
+                        if cheated = '1' then gg := x"90"; bb := x"30"; end if; -- zaehlt nicht
                     end if;
                 end loop;
             end if;
@@ -707,7 +786,7 @@ begin
             end if;
 
             -- verbleibende Baelle rechts oben als kleine Quadrate
-            for i in 0 to LIVES0 - 1 loop
+            for i in 0 to LIVES_C - 1 loop
                 if i < lives and x >= 600 - i * 20 and x < 608 - i * 20 and y >= 17 and y < 25 then
                     rr := x"FF"; gg := x"FF"; bb := x"FF";
                 end if;
@@ -725,12 +804,14 @@ begin
             end if;
 
             -- Text: Hintergrund abdunkeln, Schrift weiss
-            if txt_box = '1' or hs_box = '1' then
+            if txt_box = '1' or hs_box = '1' or cr_box = '1' then
                 rr := "00" & rr(7 downto 2); gg := "00" & gg(7 downto 2); bb := "00" & bb(7 downto 2);
             end if;
-            if txt_pix = '1' or hs_pix = '1' then
+            if hs_pix = '1' then
+                rr := hs_col(23 downto 16); gg := hs_col(15 downto 8); bb := hs_col(7 downto 0);
+            elsif txt_pix = '1' or cr_pix = '1' then
                 rr := x"FF"; gg := x"FF"; bb := x"FF";
-                if hs_pix = '1' and hs_hl = '1' then gg := x"D0"; bb := x"40"; end if;
+                if cr_pix = '1' and cr_hl = '1' then gg := x"D0"; bb := x"40"; end if;
             end if;
 
             if hcnt < H_VIS and vcnt < V_VIS then

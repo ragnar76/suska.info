@@ -33,6 +33,8 @@ Der Driving Controller wird automatisch erkannt, sobald man ihn dreht. Dann leuc
 * **Vorführung:** Kommt 15 Sekunden lang keine Eingabe (im laufenden Spiel 60 Sekunden), spielt der Computer selbst. Feuer startet ein eigenes Spiel, jede andere Eingabe führt zum Titelbild.
 * **Schalter 10** auf dem Board: oben Ton an, unten stumm.
 
+Und noch etwas: In diesem Spiel stecken ein paar Geheimnisse. Welche das sind und wie man sie findet, wird hier nicht verraten.
+
 ## Highscores auf SD-Karte
 
 Die fünf besten Ergebnisse speichert das Spiel mit Namenskürzel auf einer SD-Karte, und zwar im großen Slot „SD-Card“ (siehe [zwei SD-Slots](?p=Suska_IV-B/anschluesse#zwei-sd-slots)).
@@ -57,4 +59,4 @@ Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten st
 
 ## Technik
 
-Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Bild 640 × 480 bei 60 Hz ohne Bildspeicher: Jeder Pixel wird in dem Moment berechnet, in dem er ausgegeben wird. Die Spielrechnung läuft nach jedem Bild in drei Schritten, weil sie in einem einzigen Takt bei 25 MHz nicht fertig würde. Eingaben kommen über den System-Controller (AVR) im Atari-IKBD-Protokoll, der Ton über den Audio-DAC. Der Core belegt etwa 7.800 Logikelemente, rund 10 % des FPGA.
+Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Bild 640 × 480 bei 60 Hz ohne Bildspeicher: Jeder Pixel wird in dem Moment berechnet, in dem er ausgegeben wird. Die Spielrechnung läuft nach jedem Bild in drei Schritten, weil sie in einem einzigen Takt bei 25 MHz nicht fertig würde. Eingaben kommen über den System-Controller (AVR) im Atari-IKBD-Protokoll, der Ton über den Audio-DAC. Der Core belegt etwa 8.700 Logikelemente, rund 11 % des FPGA.

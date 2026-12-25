@@ -24,7 +24,7 @@ d = open(img, "rb").read()
 with open(f"{W}/k.txt", "w") as o:
     for i in range(0, len(d), 512):
         if any(d[i:i + 512]): o.write(f"{i // 512} " + " ".join(map(str, d[i:i + 512])) + "\n")
-src = ["sim/pll_25m_sim.vhd", "rtl/gf_pkg.vhd", "rtl/text_overlay.vhd", "rtl/ikbd.vhd", "rtl/drive_input.vhd", "rtl/gf_sound.vhd", 
+src = ["sim/pll_25m_sim.vhd", "rtl/gf_pkg.vhd", "rtl/text_overlay.vhd", "rtl/font_pkg.vhd", "rtl/secrets.vhd", "rtl/credits.vhd", "rtl/ikbd.vhd", "rtl/drive_input.vhd", "rtl/gf_sound.vhd", 
        "rtl/sd_file.vhd", "rtl/hiscore.vhd", "rtl/hs_step.vhd", "rtl/grenzflug_iv_b.vhd",
        "sim/sd_card_sim.vhd", "sim/tb_hiscore.vhd"]
 r = subprocess.run(["ghdl", "-a", "--std=08", f"--workdir={W}"] + [f"{R}/{s}" for s in src], capture_output=True, text=True)

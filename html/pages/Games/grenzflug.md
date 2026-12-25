@@ -35,6 +35,8 @@ Der Atari-Joystick hat nur einen Knopf, die Druckwelle gibt es deshalb nur auf d
 * **Vorführung:** Kommt 15 Sekunden lang keine Eingabe (im laufenden Spiel 60 Sekunden), spielt der Computer selbst. Feuer startet ein eigenes Spiel, jede andere Eingabe führt zum Titelbild.
 * **Schalter 10** auf dem Board: oben Ton an, unten stumm.
 
+Und noch etwas: In diesem Spiel stecken ein paar Geheimnisse. Welche das sind und wie man sie findet, wird hier nicht verraten.
+
 ## Highscores auf SD-Karte
 
 Die fünf besten Ergebnisse speichert das Spiel mit Namenskürzel auf einer SD-Karte, und zwar im großen Slot „SD-Card“ (siehe [zwei SD-Slots](?p=Suska_IV-B/anschluesse#zwei-sd-slots)).
@@ -59,4 +61,4 @@ Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten st
 
 ## Technik
 
-Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Es gibt keinen Bildspeicher: Während eine Bildzeile ausgegeben wird, holt der Core für die nächste Zeile die passenden Zeilen aus den Bitmaps aller sichtbaren Objekte. Die Berge werden aus 64 Stützpunkten interpoliert, die Sterne ziehen langsamer vorbei als die Landschaft. Die Spielrechnung läuft nach jedem Bild als Ablauf in mehreren Schritten. Der Core belegt etwa 14.500 Logikelemente, rund 18 % des FPGA.
+Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Es gibt keinen Bildspeicher: Während eine Bildzeile ausgegeben wird, holt der Core für die nächste Zeile die passenden Zeilen aus den Bitmaps aller sichtbaren Objekte. Die Berge werden aus 64 Stützpunkten interpoliert, die Sterne ziehen langsamer vorbei als die Landschaft. Die Spielrechnung läuft nach jedem Bild als Ablauf in mehreren Schritten. Der Core belegt etwa 15.100 Logikelemente, rund 19 % des FPGA.

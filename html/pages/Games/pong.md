@@ -31,6 +31,8 @@ Der Driving Controller wird automatisch erkannt, sobald man ihn dreht. Dann leuc
 * **Vorführung:** Kommt 15 Sekunden lang keine Eingabe (im laufenden Spiel 60 Sekunden), spielt der Computer auf beiden Seiten. Feuer startet ein eigenes Spiel, jede andere Eingabe führt zum Titelbild.
 * **Schalter 10** auf dem Board: oben Ton an, unten stumm.
 
+Und noch etwas: In diesem Spiel stecken ein paar Geheimnisse. Welche das sind und wie man sie findet, wird hier nicht verraten.
+
 ## Download und Laden
 
 Alles steckt in **[pong-iv-b.zip](https://github.com/ragnar76/suska.info/releases/download/{RELEASE}/pong-iv-b.zip)** aus dem aktuellen Release dieser Seite: fertige Konfiguration `PONG_IV_B.sof`, VHDL-Quellen, Quartus-Projekt und Testbench. Den aktuellen Stand gibt es auch im GitHub-Repository unter [games/pong-iv-b](https://github.com/ragnar76/suska.info/tree/main/games/pong-iv-b).
@@ -43,4 +45,4 @@ Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten st
 
 ## Technik
 
-Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Bild 640 × 480 bei 60 Hz, gerechnet wird einmal pro Bild in der Austastlücke. Tastatur, Joystick und Driving Controller kommen über den System-Controller (AVR) im Atari-IKBD-Protokoll, der Ton über den Audio-DAC des Boards. Der Core belegt etwa 1.900 Logikelemente, das sind rund 2 % des FPGA.
+Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Bild 640 × 480 bei 60 Hz, gerechnet wird einmal pro Bild in der Austastlücke. Tastatur, Joystick und Driving Controller kommen über den System-Controller (AVR) im Atari-IKBD-Protokoll, der Ton über den Audio-DAC des Boards. Der Core belegt etwa 2.300 Logikelemente, das sind rund 3 % des FPGA.

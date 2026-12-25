@@ -190,7 +190,7 @@ architecture rtl of HIMMELSWACHT_IV_B is
 
     -- Staedte, Rampen, Welle, Punkte
     signal city      : std_logic_vector(0 to 5) := (others => '1');
-    type ammo_t is array (0 to 2) of integer range 0 to AMMO0;
+    type ammo_t is array (0 to 2) of integer range 0 to 20; -- 20 nur mit Cheat
     signal ammo      : ammo_t := (others => AMMO0);
     signal wave      : integer range 1 to 99 := 1;
     signal w_total   : integer range 0 to 63 := 10;
@@ -217,6 +217,30 @@ architecture rtl of HIMMELSWACHT_IV_B is
     signal hs_pix, hs_hl, hs_box : std_logic;
     signal hs_score  : std_logic_vector(23 downto 0);
     signal hs_inv_old : std_logic := '0'; -- im letzten Bild lief die Eingabe
+    signal hs_col    : std_logic_vector(23 downto 0);
+
+    -- Gast aus dem Spiel Lindwurm: kriecht selten unten durch den Boden,
+    -- ohne Wirkung auf das Spiel. gw_x ist das linke Ende (96 Pixel lang).
+    constant GW_Y    : integer := 469;    -- Mitte
+    signal gw_on, gw_left : std_logic := '0';
+    signal gw_x      : integer range -128 to 767 := 0;
+    signal gw_tmr    : integer range 0 to 8191 := 0; -- Bilder bis zum Auftritt
+    signal gw1_in, gw_hit, gw_head, gw_eye, gw_alt : std_logic := '0';
+    signal gw1_seg   : integer range 0 to 7 := 0;
+    signal gw1_dx    : integer range 0 to 11 := 0;
+    signal gw1_y     : integer range -512 to 511 := 0;
+
+    -- Cheats und Danksagung
+    signal sec_armed, sec_skip, sec_cred, hs_egg : std_logic;
+    signal en_code, en_skip, en_cred : std_logic;
+    signal armed_old, skip_req : std_logic := '0';
+    signal cheated   : std_logic := '0';  -- Punkte zaehlen nicht fuer die Bestenliste
+    signal cr_pix, cr_hl, cr_box : std_logic;
+    signal s1_gw     : std_logic := '0';
+    signal s1_gwc    : std_logic_vector(2 downto 0) := "000";
+    signal s1_col    : std_logic_vector(23 downto 0) := (others => '1');
+    constant AMMO_C  : integer := 20;     -- Munition je Rampe mit Cheat
+    signal ammo_full : integer range 0 to AMMO_C := AMMO0;
     signal over_tab  : std_logic := '0';  -- nach GAME OVER: Bestenliste zeigen
     signal pause_tmr : integer range 0 to 255 := 0; -- Pause nach einer Welle
     signal lfsr      : std_logic_vector(15 downto 0) := x"ACE1";
@@ -279,7 +303,7 @@ architecture rtl of HIMMELSWACHT_IV_B is
     signal s1_sky_r, s1_sky_b : std_logic_vector(7 downto 0) := (others => '0');
     signal s1_star, s1_star2, s1_gnd, s1_gline, s1_bld, s1_win, s1_rub : boolean := false;
     signal s1_silo, s1_ammo, s1_in_e, s1_in_i, s1_in_x, s1_head, s1_mark : boolean := false;
-    signal s1_cross, s1_score, s1_wave, s1_de, s1_txt, s1_hl, s1_tbox : boolean := false;
+    signal s1_cross, s1_score, s1_wave, s1_de, s1_txt, s1_tbox : boolean := false;
     signal s1_xk     : integer range 0 to NX - 1 := 0;
     signal s1_hs, s1_vs : std_logic := '1';
 
@@ -420,6 +444,17 @@ begin
             city <= (others => '1'); ammo <= (others => AMMO0);
             wave <= 1; w_total <= 10; w_spawned <= 0; spawn_tmr <= 120; e_speed <= 25;
             score <= 0; over <= ov; pause_tmr <= 0;
+            gw_on <= '0'; gw_tmr <= 2700 + to_integer(unsigned(lfsr(10 downto 0)));
+            cheated <= '0'; skip_req <= '0';
+            ammo_full <= AMMO0;
+        end procedure;
+
+        -- nach clear_field: Spiel mit Cheat, wenn der Code eingegeben wurde
+        procedure cheat_start is
+        begin
+            if sec_armed = '1' then
+                ammo <= (others => AMMO_C); ammo_full <= AMMO_C; cheated <= '1';
+            end if;
         end procedure;
     begin
         if rising_edge(clk) then
@@ -429,6 +464,11 @@ begin
             hs_check <= '0'; hs_inv <= '0';
             div_start <= '0';
             s_on := false; s_id := 0;
+
+            armed_old <= sec_armed;
+            if sec_armed = '1' and armed_old = '0' then sound(14); end if;
+            if hs_egg = '1' then sound(10); end if;
+            if sec_skip = '1' then skip_req <= '1'; end if;
 
             -- Mausbewegung sammeln
             if m_strobe = '1' then
@@ -507,7 +547,7 @@ begin
                         case mode is
                             when M_TITLE =>
                                 if fire_edge = '1' then
-                                    clear_field('0'); mode <= M_PLAY;
+                                    clear_field('0'); mode <= M_PLAY; cheat_start;
                                 elsif idle_cnt >= IDLE_FR then
                                     clear_field('0'); mode <= M_DEMO;
                                 end if;
@@ -518,7 +558,7 @@ begin
                                 end if;
                             when M_DEMO =>
                                 if fire_edge = '1' then
-                                    clear_field('0'); mode <= M_PLAY;
+                                    clear_field('0'); mode <= M_PLAY; cheat_start;
                                 elsif user = '1' then
                                     clear_field('1'); mode <= M_TITLE;
                                 elsif auto_fire = '1' and pause_tmr = 0 then
@@ -526,7 +566,7 @@ begin
                                 end if;
                             when M_OVER =>
                                 -- Punkte pruefen, solange noch GAME OVER steht
-                                if over_tmr = 5 and over_tab = '0' then hs_check <= '1'; end if;
+                                if over_tmr = 5 and over_tab = '0' and cheated = '0' then hs_check <= '1'; end if;
                                 if over_tmr = 1 then over_tab <= '1'; end if;
                                 if over_tmr /= 0 then
                                     over_tmr <= over_tmr - 1;
@@ -535,7 +575,7 @@ begin
                                 elsif hs_inv_old = '1' then
                                     over_tmr <= 45; -- Eingabe gerade beendet: Feuer kurz sperren
                                 elsif fire_edge = '1' then
-                                    clear_field('0'); mode <= M_PLAY;
+                                    clear_field('0'); mode <= M_PLAY; cheat_start;
                                 elsif idle_cnt >= IDLE_FR then
                                     clear_field('0'); mode <= M_DEMO;
                                 end if;
@@ -725,6 +765,20 @@ begin
 
                     when E_WAVE =>
                         eng <= E_BCD;
+                        -- Gast am Boden
+                        if over = '0' then
+                            if gw_on = '1' then
+                                if (gw_left = '1' and gw_x <= -110) or (gw_left = '0' and gw_x >= 650) then
+                                    gw_on <= '0'; gw_tmr <= 4096 + to_integer(unsigned(lfsr(11 downto 0)));
+                                elsif gw_left = '1' then gw_x <= gw_x - 1;
+                                else gw_x <= gw_x + 1; end if;
+                            elsif gw_tmr /= 0 then
+                                gw_tmr <= gw_tmr - 1;
+                            else
+                                gw_on <= '1'; gw_left <= lfsr(3);
+                                if lfsr(3) = '1' then gw_x <= 645; else gw_x <= -105; end if;
+                            end if;
+                        end if;
                         if over = '0' then
                             if city = "000000" then
                                 over <= '1'; sound(5);
@@ -734,6 +788,11 @@ begin
                                 else
                                     mode <= M_OVER; over_tmr <= 180; over_tab <= '0';
                                 end if;
+                            elsif skip_req = '1' and mode = M_PLAY then
+                                -- Cheat: Himmel leeren, naechste Welle
+                                skip_req <= '0'; cheated <= '1';
+                                e_on <= (others => '0'); i_on <= (others => '0'); x_on <= (others => '0');
+                                w_spawned <= w_total; pause_tmr <= 1; sound(4);
                             elsif pause_tmr /= 0 then
                                 pause_tmr <= pause_tmr - 1;
                                 if pause_tmr = 1 then
@@ -742,7 +801,7 @@ begin
                                     if w_total < 40 then w_total <= w_total + 2; end if;
                                     w_spawned <= 0; spawn_tmr <= 60;
                                     if e_speed < 120 then e_speed <= e_speed + 6; end if;
-                                    ammo <= (others => AMMO0);
+                                    ammo <= (others => ammo_full);
                                 end if;
                             elsif w_spawned = w_total and e_on = "00000000" and i_on = "0000" and x_on = "00000000" then
                                 -- Welle geschafft: Bonus
@@ -793,15 +852,16 @@ begin
     ------------------------------------------------------------------
     -- Texte: Titel, "PRESS BUTTON TO PLAY", "GAME OVER"
     ------------------------------------------------------------------
-    msg_big   <= 0 when hs_show = '1' else
+    msg_big   <= 0 when hs_show = '1' or sec_cred = '1' else
                  7 when mode = M_TITLE else 1 when mode = M_OVER else 0;
-    msg_small <= 2 when hb = '1' and (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_tmr = 0 and hs_entry = '0')) else 0;
+    msg_small <= 0 when sec_cred = '1' else
+                 2 when hb = '1' and (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_tmr = 0 and hs_entry = '0')) else 0;
 
     ------------------------------------------------------------------
     -- Bestenliste: im Titelbild nach der halben Leerlaufzeit und nach
     -- GAME OVER; Datei HIMMELSW.HIG auf der SD-Karte
     ------------------------------------------------------------------
-    hs_show <= '1' when (mode = M_TITLE and idle_cnt >= IDLE_FR / 2) or (mode = M_OVER and over_tab = '1') else '0';
+    hs_show <= '1' when (mode = M_TITLE and idle_cnt >= IDLE_FR / 2 and sec_cred = '0') or (mode = M_OVER and over_tab = '1') else '0';
     G_HS_SCORE: for i in 0 to 5 generate
         hs_score(4 * i + 3 downto 4 * i) <= std_logic_vector(to_unsigned(score_bcd(i), 4));
     end generate;
@@ -818,9 +878,65 @@ begin
         generic map(FILE_NAME => "HIMMELSWHIG", TITLE => "HIMMELSWACHT", ENTRY_SEC => 2 * IDLE_SEC, PWR_WAIT => SD_PWR_WAIT)
         port map(clk => clk, rst => rst, hcnt => hcnt, vcnt => vcnt, score => hs_score, check => hs_check,
                  entry => hs_entry, in_v => hs_inv, step => hs_step, fire => hs_fire, show => hs_show,
-                 pix => hs_pix, hl => hs_hl, box => hs_box,
+                 pix => hs_pix, hl => hs_hl, box => hs_box, col => hs_col, egg => hs_egg,
                  SD_CDn => SDC1_CDn, SD_WP => SDC1_WP, SD_PWRn => SDC1_PWRn, SD_CSn => SDC1_CSn,
                  SD_CLK => SDC1_CLK, SD_MOSI => SDC1_MOSI, SD_MISO => SDC1_MISO);
+
+    ------------------------------------------------------------------
+    -- Gast am Boden zeichnen: acht runde Glieder, die sich schlaengeln,
+    -- zwei Takte im Voraus
+    ------------------------------------------------------------------
+    P_GUEST: process(clk)
+        type wig_t is array (0 to 7) of integer range -2 to 2;
+        constant WIG : wig_t := (0, 1, 2, 1, 0, -1, -2, -1);
+        type half_t is array (0 to 5) of integer range 0 to 5;
+        constant HALF : half_t := (5, 5, 5, 4, 3, 2);
+        variable d, dy, ax : integer range -1023 to 1023;
+        variable hseg : integer range 0 to 7;
+        variable ph : unsigned(9 downto 0);
+    begin
+        if rising_edge(clk) then
+            -- Stufe 1: welches Glied
+            d := hcnt + 2 - gw_x;
+            gw1_in <= '0'; gw1_seg <= 0; gw1_dx <= 0;
+            if gw_on = '1' and d >= 0 and d < 96 then
+                gw1_in <= '1'; gw1_seg <= d / 12; gw1_dx <= d mod 12;
+            end if;
+            ph := to_unsigned(gw_x + 128, 10);
+            gw1_y <= clamp(vcnt - GW_Y, -512, 511);
+            -- Stufe 2: im Kreis?
+            if gw_left = '1' then hseg := 0; else hseg := 7; end if;
+            dy := gw1_y - WIG((gw1_seg + to_integer(ph(4 downto 2))) mod 8);
+            ax := abs (gw1_dx - 6);
+            gw_hit <= '0'; gw_head <= '0'; gw_eye <= '0'; gw_alt <= '0';
+            if gw1_in = '1' and abs dy <= 5 then
+                if ax <= HALF(abs dy) then gw_hit <= '1'; end if;
+            end if;
+            if gw1_seg = hseg then gw_head <= '1'; end if;
+            if gw1_seg = hseg and dy >= -2 and dy <= -1 and
+               ((gw_left = '1' and gw1_dx >= 3 and gw1_dx <= 4) or (gw_left = '0' and gw1_dx >= 8 and gw1_dx <= 9)) then
+                gw_eye <= '1';
+            end if;
+            if gw1_seg mod 2 = 1 then gw_alt <= '1'; end if;
+        end if;
+    end process;
+
+    ------------------------------------------------------------------
+    -- Cheats und Danksagung
+    ------------------------------------------------------------------
+    en_code <= '1' when mode = M_TITLE or mode = M_DEMO else '0';
+    en_skip <= '1' when mode = M_PLAY else '0';
+    en_cred <= '1' when mode = M_TITLE else '0';
+
+    I_SECRETS: entity work.SECRETS
+        port map(clk => clk, rst => rst, tick => frame_tick, keys => keys,
+                 up => j_up, down => j_down, left => j_left, right => j_right,
+                 en_code => en_code, en_skip => en_skip, en_credits => en_cred,
+                 armed => sec_armed, skip => sec_skip, credits => sec_cred);
+
+    I_CREDITS: entity work.CREDITS
+        port map(clk => clk, hcnt => hcnt, vcnt => vcnt, show => sec_cred,
+                 pix => cr_pix, hl => cr_hl, box => cr_box);
 
     I_TEXT: entity work.TEXT_OVERLAY
         port map(clk => clk, hcnt => hcnt, vcnt => vcnt, msg_big => msg_big, msg_small => msg_small,
@@ -923,6 +1039,7 @@ begin
             s1_star2 <= yu(8) = '1';
             s1_gnd   <= y >= GROUND_Y;
             s1_gline <= y = GROUND_Y;
+            s1_gw <= gw_hit; s1_gwc <= gw_eye & gw_head & gw_alt;
 
             s1_bld <= false; s1_win <= false; s1_rub <= false;
             for c in 0 to 5 loop
@@ -956,6 +1073,13 @@ begin
                         s1_ammo <= true;
                     end if;
                 end if;
+                -- zweite Reihe, nur mit Cheat
+                if y >= 454 and y < 459 and x >= SILO_X(s) - 20 and x < SILO_X(s) + 20 then
+                    au := to_unsigned(x - (SILO_X(s) - 20), 6);
+                    if au(1) = '0' and to_integer(au(5 downto 2)) + AMMO0 < ammo(s) then
+                        s1_ammo <= true;
+                    end if;
+                end if;
             end loop;
 
             in_e := false; in_i := false; in_x := false; xk := 0;
@@ -984,9 +1108,11 @@ begin
                 end if;
             end loop;
 
-            s1_txt  <= txt_pix = '1' or hs_pix = '1';
-            s1_hl   <= hs_pix = '1' and hs_hl = '1';
-            s1_tbox <= txt_box = '1' or hs_box = '1';
+            s1_txt  <= txt_pix = '1' or hs_pix = '1' or cr_pix = '1';
+            if hs_pix = '1' then s1_col <= hs_col;
+            elsif cr_pix = '1' and cr_hl = '1' then s1_col <= x"FFD040";
+            else s1_col <= x"FFFFFF"; end if;
+            s1_tbox <= txt_box = '1' or hs_box = '1' or cr_box = '1';
             s1_cross <= (mode = M_PLAY or mode = M_DEMO) and ((x = chx and abs (y - chy) <= 6 and abs (y - chy) >= 2) or
                                         (y = chy and abs (x - chx) <= 6 and abs (x - chx) >= 2));
 
@@ -1015,6 +1141,12 @@ begin
             end if;
             if s1_gnd then rr := x"1C"; gg := x"48"; bb := x"3C"; end if;
             if s1_gline then rr := x"40"; gg := x"80"; bb := x"60"; end if;
+            if s1_gw = '1' then
+                if s1_gwc(2) = '1' then rr := x"00"; gg := x"00"; bb := x"00";
+                elsif s1_gwc(1) = '1' then rr := x"FF"; gg := x"70"; bb := x"50";
+                elsif s1_gwc(0) = '1' then rr := x"50"; gg := x"C0"; bb := x"50";
+                else rr := x"90"; gg := x"E8"; bb := x"60"; end if;
+            end if;
             if s1_bld then rr := x"88"; gg := x"A0"; bb := x"C8"; end if;
             if s1_win then rr := x"FF"; gg := x"E0"; bb := x"70"; end if;
             if s1_rub then rr := x"50"; gg := x"48"; bb := x"48"; end if;
@@ -1029,13 +1161,15 @@ begin
                 rr := pc(23 downto 16); gg := pc(15 downto 8); bb := pc(7 downto 0);
             end if;
             if s1_cross then rr := x"80"; gg := x"FF"; bb := x"80"; end if;
-            if s1_score then rr := x"E0"; gg := x"E0"; bb := x"F0"; end if;
+            if s1_score then
+                rr := x"E0"; gg := x"E0"; bb := x"F0";
+                if cheated = '1' then gg := x"90"; bb := x"30"; end if; -- zaehlt nicht
+            end if;
             if s1_wave then rr := x"F0"; gg := x"C0"; bb := x"40"; end if;
             if s1_tbox then
                 rr := "00" & rr(7 downto 2); gg := "00" & gg(7 downto 2); bb := "00" & bb(7 downto 2);
             end if;
-            if s1_txt then rr := x"FF"; gg := x"FF"; bb := x"FF"; end if;
-            if s1_hl then gg := x"D0"; bb := x"40"; end if;
+            if s1_txt then rr := s1_col(23 downto 16); gg := s1_col(15 downto 8); bb := s1_col(7 downto 0); end if;
             if not s1_de then rr := x"00"; gg := x"00"; bb := x"00"; end if;
 
             if HDMI_FORMAT then

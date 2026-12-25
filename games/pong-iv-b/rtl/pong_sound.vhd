@@ -37,6 +37,8 @@ entity PONG_SOUND is
         snd_paddle : in  std_logic;
         snd_wall   : in  std_logic;
         snd_score  : in  std_logic;
+        snd_win    : in  std_logic; -- Siegesmelodie
+        snd_code   : in  std_logic; -- zwei Toene, Code angenommen
 
         DAC_SCLK   : out std_logic;
         DAC_SDATA  : out std_logic;
@@ -49,6 +51,21 @@ architecture rtl of PONG_SOUND is
     constant HP_PADDLE : integer := CLK_HZ / (2 * 480);
     constant HP_WALL   : integer := CLK_HZ / (2 * 240);
     constant HP_SCORE  : integer := CLK_HZ / (2 * 160);
+
+    -- Tonfolgen: 1..8 Siegesmelodie, 9..10 Code angenommen; eine Folge
+    -- endet, wo STAY '0' ist
+    type int_t is array (1 to 10) of integer;
+    constant FREQ : int_t := (523, 659, 587, 784, 698, 880, 784, 1047, 880, 1320);
+    constant DURS : int_t := (9,   9,   5,   14,  9,   9,   5,   31,   6,   14);
+    constant STAY : std_logic_vector(1 to 10) := "1111111010";
+    function hp_table return int_t is
+        variable t : int_t;
+    begin
+        for i in t'range loop t(i) := CLK_HZ / (2 * FREQ(i)); end loop;
+        return t;
+    end function;
+    constant HP : int_t := hp_table;
+    signal seq       : integer range 0 to 10 := 0; -- laufender Ton der Folge, 0 = keine
 
     -- Tongenerator
     signal half_per  : integer range 0 to HP_SCORE := HP_PADDLE;
@@ -75,18 +92,29 @@ begin
     begin
         if rising_edge(clk) then
             if rst = '1' then
-                dur <= 0; sq <= '0'; tone_cnt <= 0;
+                dur <= 0; sq <= '0'; tone_cnt <= 0; seq <= 0;
             else
                 -- neues Ereignis; Punkt hat Vorrang
-                if snd_score = '1' then
-                    half_per <= HP_SCORE; dur <= 20; tone_cnt <= 0;
+                if snd_win = '1' then
+                    half_per <= HP(1); dur <= DURS(1); tone_cnt <= 0; seq <= 1;
+                elsif snd_code = '1' then
+                    half_per <= HP(9); dur <= DURS(9); tone_cnt <= 0; seq <= 9;
+                elsif snd_score = '1' then
+                    half_per <= HP_SCORE; dur <= 20; tone_cnt <= 0; seq <= 0;
                 elsif snd_paddle = '1' then
-                    half_per <= HP_PADDLE; dur <= 5; tone_cnt <= 0;
+                    half_per <= HP_PADDLE; dur <= 5; tone_cnt <= 0; seq <= 0;
                 elsif snd_wall = '1' then
-                    half_per <= HP_WALL; dur <= 5; tone_cnt <= 0;
+                    half_per <= HP_WALL; dur <= 5; tone_cnt <= 0; seq <= 0;
                 else
                     if frame_tick = '1' and dur /= 0 then
                         dur <= dur - 1;
+                        if dur = 1 and seq /= 0 then
+                            if STAY(seq) = '1' then
+                                half_per <= HP(seq + 1); dur <= DURS(seq + 1); seq <= seq + 1;
+                            else
+                                seq <= 0;
+                            end if;
+                        end if;
                     end if;
                     if tone_cnt >= half_per - 1 then
                         tone_cnt <= 0;

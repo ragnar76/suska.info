@@ -36,6 +36,8 @@ In einer Höhle voller Kristalle windet sich ein Lindwurm von oben nach unten. S
 
 LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 PLL nicht eingerastet.
 
+- **Geheimnisse:** Ein paar Dinge stehen hier absichtlich nicht. Wer herumprobiert, findet sie.
+
 ## Bestenliste auf SD-Karte
 
 1. SD-Karte mit FAT12, FAT16 oder FAT32 formatieren (nicht exFAT, keine GPT-Partitionstabelle).
@@ -79,12 +81,12 @@ Die Tests des Kartenteils liegen bei Spinnennetz (`sim/test_sd.py`), die Module 
   - **Bildaufbau** ohne Bildspeicher in drei Registerstufen: Am Zeilenanfang wird festgehalten, welche Glieder die nächste Zeile schneiden. Im Bild werden dann Glieder, Kanone und Fledermaus verglichen, die Bildpunkte kommen aus kleinen Bildern (16 × 16, drei Farben).
 - `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
 
-Belegung: 13.751 Logikelemente (17 %), 2 M9K-Blöcke für das Kristallfeld; Timing in allen Ecken erfüllt.
+Belegung: 14.377 Logikelemente (18 %), 2 M9K-Blöcke für das Kristallfeld; Timing in allen Ecken erfüllt.
 
 ## Simulation
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/worm_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/lindwurm_iv_b.vhd sim/tb_lindwurm.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/font_pkg.vhd rtl/secrets.vhd rtl/credits.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/worm_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/lindwurm_iv_b.vhd sim/tb_lindwurm.vhd
 ghdl -e --std=08 tb_lindwurm
 ghdl -r --std=08 tb_lindwurm --assert-level=error --stop-time=6000ms
 ```
@@ -96,7 +98,7 @@ Zwei Instanzen mit `SIM_FAST_TICK`. Die erste (`START_LIVES` = 2) prüft Titelbi
 `sim/tb_screenshot.vhd` zeichnet zwei Bilder als PPM auf: das Titelbild und eine Szene aus der Vorführung (Wurm angeschossen, möglichst mit Fledermaus). Das interne Signal `sim_hold` hält dafür `SIM_FAST_TICK` an. In der Synthese ist es immer `'0'` und fällt weg. Fertige Bilder liegen in `screenshots/`.
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/worm_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/lindwurm_iv_b.vhd sim/tb_screenshot.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/font_pkg.vhd rtl/secrets.vhd rtl/credits.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/worm_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/lindwurm_iv_b.vhd sim/tb_screenshot.vhd
 ghdl -e --std=08 tb_screenshot
 ghdl -r --std=08 tb_screenshot --stop-time=4000ms
 convert titel.ppm titel.png; convert spiel.ppm spiel.png

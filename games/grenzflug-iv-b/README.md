@@ -30,6 +30,8 @@ Ein Gleiter verteidigt eine Siedlung am Rand eines 2048 Pixel breiten Tals, das 
 
 LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 PLL nicht eingerastet.
 
+- **Geheimnisse:** Ein paar Dinge stehen hier absichtlich nicht. Wer herumprobiert, findet sie.
+
 ## Bestenliste auf SD-Karte
 
 1. SD-Karte mit FAT12, FAT16 oder FAT32 formatieren (nicht exFAT, keine GPT-Partitionstabelle).
@@ -71,12 +73,12 @@ Die Tests des Kartenteils liegen bei Spinnennetz (`sim/test_sd.py`), die Module 
   - **Darstellung ohne Bildspeicher:** Während jeder Zeile holt `P_PREP` für die nächste Zeile die Bitmap-Zeilen aller sichtbaren Objekte (doppelt groß gezeichnet). Die Berge werden zwei Takte im Voraus aus 64 Stützpunkten interpoliert, die Sterne ziehen mit einem Viertel des Tempos vorbei.
   - **Bildaufbau** in zwei Registerstufen, sonst reicht die Zeit bei 25 MHz nicht.
 
-Belegung: 14.511 Logikelemente (18 %). Timing in allen Ecken erfüllt.
+Belegung: 15.090 Logikelemente (19 %). Timing in allen Ecken erfüllt.
 
 ## Simulation
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/gf_pkg.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/gf_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/grenzflug_iv_b.vhd sim/tb_grenzflug.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/gf_pkg.vhd rtl/text_overlay.vhd rtl/font_pkg.vhd rtl/secrets.vhd rtl/credits.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/gf_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/grenzflug_iv_b.vhd sim/tb_grenzflug.vhd
 ghdl -e --std=08 tb_grenzflug
 ghdl -r --std=08 tb_grenzflug --assert-level=error
 ```
@@ -88,7 +90,7 @@ Zwei Instanzen mit `SIM_FAST_TICK`. Die erste prüft Titelbild und Start, Steuer
 `sim/tb_screenshot.vhd` zeichnet zwei Bilder als PPM auf: das Titelbild und eine Szene aus der Vorführung mit Gegnern, Siedler und Strahl. Das interne Signal `sim_hold` hält dafür `SIM_FAST_TICK` an, damit ein ganzes Bild mit festem Spielstand entsteht. In der Synthese ist es immer `'0'` und fällt weg. Die fertigen Bilder liegen in `screenshots/`.
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/gf_pkg.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/gf_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/grenzflug_iv_b.vhd sim/tb_screenshot.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/gf_pkg.vhd rtl/text_overlay.vhd rtl/font_pkg.vhd rtl/secrets.vhd rtl/credits.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/gf_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/grenzflug_iv_b.vhd sim/tb_screenshot.vhd
 ghdl -e --std=08 tb_screenshot
 ghdl -r --std=08 tb_screenshot --stop-time=4000ms
 convert titel.ppm titel.png; convert spiel.ppm spiel.png

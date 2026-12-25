@@ -19,7 +19,9 @@
 -- weder uebernommen noch beschrieben.
 --
 -- Anzeige: wie TEXT_OVERLAY, pix/box/hl gelten fuer hcnt/vcnt im selben
--- Takt. hl kennzeichnet den neuen Eintrag und die Hinweise.
+-- Takt. hl kennzeichnet den neuen Eintrag und die Hinweise. col ist die
+-- fertige Schriftfarbe; der Eintrag ATA schillert darin. egg meldet mit
+-- einem Takt, dass gerade ATA eingetragen wurde.
 ------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -47,6 +49,8 @@ entity HISCORE is
         pix      : out std_logic;
         hl       : out std_logic;
         box      : out std_logic;
+        col      : out std_logic_vector(23 downto 0);
+        egg      : out std_logic;
         SD_CDn   : in  std_logic;
         SD_WP    : in  std_logic;
         SD_PWRn  : out std_logic;
@@ -210,6 +214,14 @@ architecture rtl of HISCORE is
     signal s1_col : integer range 0 to 19 := 0;
     signal s1_fx, s1_fy, s2_fx, s2_fy : integer range 0 to 7 := 0;
     signal s2_code : code_t := 0;
+
+    -- schillernder Eintrag
+    type pal_t is array (0 to 7) of std_logic_vector(23 downto 0);
+    constant PAL : pal_t := (x"FF6060", x"FFA040", x"FFE040", x"80F060", x"40E0D0", x"60A0FF", x"A080FF", x"FF70D0");
+    constant ATA : name_t := (1, 20, 1);
+    signal fcnt   : unsigned(4 downto 0) := (others => '0');
+    signal s1_pal, s2_pal : integer range 0 to 7 := 0;
+    signal s2_ata : std_logic := '0';
 begin
     I_FILE: entity work.SD_FILE
         generic map(FILE_NAME => FILE_NAME, PWR_WAIT => PWR_WAIT)
@@ -280,7 +292,7 @@ begin
         variable fin : boolean;
     begin
         if rising_edge(clk) then
-            save <= '0'; ld_v <= '0';
+            save <= '0'; ld_v <= '0'; egg <= '0';
             if rst = '1' then
                 ent <= '0'; hl_on <= '0'; ld_pend <= '0'; ld_run <= '0'; lock <= 0;
             else
@@ -334,6 +346,7 @@ begin
                     else etmr <= etmr + 1; end if;
                     if fin then
                         ent <= '0';
+                        if tn(epos) = ATA then egg <= '1'; end if;
                         -- kam waehrend der Eingabe eine Karte dazu, gilt deren Liste
                         if ld_pend = '0' then save <= '1'; end if;
                     end if;
@@ -355,12 +368,14 @@ begin
         if rising_edge(clk) then
             x := hcnt + LAT; y := vcnt;
             rel := x - X0;
+            if hcnt = 0 and vcnt = 0 then fcnt <= fcnt + 1; end if;
             s1_act <= '0'; s1_cur <= '0'; s1_box <= '0'; s1_row <= 0; s1_col <= 0; s1_fx <= 0; s1_fy <= 0;
             if show = '1' and x >= 152 and x < 488 and y >= 116 and y < 354 then s1_box <= '1'; end if;
             if show = '1' and rel >= 0 and rel < 320 then
                 ru := to_unsigned(rel, 9);
                 s1_col <= to_integer(ru(8 downto 4));
                 s1_fx <= to_integer(ru(3 downto 1));
+                s1_pal <= to_integer(ru(6 downto 4) - fcnt(4 downto 2));
                 for i in 0 to 7 loop
                     if y >= RY(i) and y < RY(i) + 16 then
                         s1_act <= '1'; s1_row <= i;
@@ -375,13 +390,14 @@ begin
             end if;
 
             s2_act <= s1_act; s2_box <= s1_box; s2_cur <= s1_cur; s2_fx <= s1_fx; s2_fy <= s1_fy;
-            s2_code <= 0; s2_hl <= '0';
+            s2_code <= 0; s2_hl <= '0'; s2_ata <= '0'; s2_pal <= s1_pal;
             case s1_row is
                 when 0 => s2_code <= MSG(9, s1_col); s2_hl <= '1';
                 when 6 => if ent = '1' then s2_code <= MSG(10, s1_col); end if; s2_hl <= '1';
                 when 7 => s2_code <= MSG(status, s1_col);
                 when others =>
                     if hl_on = '1' and s1_row = epos + 1 then s2_hl <= '1'; end if;
+                    if tn(s1_row - 1) = ATA then s2_ata <= '1'; end if;
                     case s1_col is
                         when 3 => s2_code <= 28 + s1_row;
                         when 6 to 8 => s2_code <= tn(s1_row - 1)(s1_col - 6);
@@ -399,6 +415,9 @@ begin
                 end if;
             end if;
             hl <= s2_hl; box <= s2_box;
+            if s2_ata = '1' then col <= PAL(s2_pal);
+            elsif s2_hl = '1' then col <= x"FFD040";
+            else col <= x"FFFFFF"; end if;
         end if;
     end process;
 end architecture;

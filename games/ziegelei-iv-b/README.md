@@ -36,6 +36,8 @@ Unten ein Schläger, oben eine Mauer aus 6 × 12 Steinen. Drei Bälle.
 
 LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 PLL nicht eingerastet.
 
+- **Geheimnisse:** Ein paar Dinge stehen hier absichtlich nicht. Wer herumprobiert, findet sie.
+
 ## Bestenliste auf SD-Karte
 
 1. SD-Karte mit FAT12, FAT16 oder FAT32 formatieren (nicht exFAT, keine GPT-Partitionstabelle).
@@ -77,12 +79,12 @@ Die Tests des Kartenteils liegen bei Spinnennetz (`sim/test_sd.py`), die Module 
 - `rtl/text_overlay.vhd`: Textzeilen (Schrift 5 × 7) für Titel, „PRESS BUTTON TO PLAY“, „GAME OVER“ und die Copyright-Zeile. In allen sechs Spielen gleich.
 - `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
 
-Belegung: 7.818 Logikelemente (10 %). Timing in allen Ecken erfüllt.
+Belegung: 8.673 Logikelemente (11 %). Timing in allen Ecken erfüllt.
 
 ## Simulation
 
 ```bash
-ghdl -a --std=08 rtl/ziegel_pkg.vhd sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/ziegel_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/ziegelei_iv_b.vhd sim/tb_ziegelei.vhd
+ghdl -a --std=08 rtl/ziegel_pkg.vhd sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/ziegel_sound.vhd rtl/font_pkg.vhd rtl/secrets.vhd rtl/credits.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/ziegelei_iv_b.vhd sim/tb_ziegelei.vhd
 ghdl -e --std=08 tb_ziegelei
 ghdl -r --std=08 tb_ziegelei --assert-level=error --stop-time=6000ms
 ```
@@ -99,7 +101,7 @@ Die zweite spielt mit `AUTOPLAY` fehlerfrei (Schläger folgt dem Ball) und muss 
 `sim/tb_screenshot.vhd` zeichnet zwei Bilder als PPM auf: das Titelbild und eine Szene aus der Vorführung. Das interne Signal `sim_hold` hält dafür `SIM_FAST_TICK` an, damit ein ganzes Bild mit festem Spielstand entsteht. In der Synthese ist es immer `'0'` und fällt weg.
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/ziegel_pkg.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/ziegel_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/ziegelei_iv_b.vhd sim/tb_screenshot.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/ziegel_pkg.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/ziegel_sound.vhd rtl/font_pkg.vhd rtl/secrets.vhd rtl/credits.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/ziegelei_iv_b.vhd sim/tb_screenshot.vhd
 ghdl -e --std=08 tb_screenshot
 ghdl -r --std=08 tb_screenshot --stop-time=4000ms
 convert titel.ppm titel.png; convert spiel.ppm spiel.png

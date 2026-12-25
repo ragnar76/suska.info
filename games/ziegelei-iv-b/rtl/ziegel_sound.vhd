@@ -21,6 +21,8 @@
 --   2..7   : Stein Reihe 0..5 (oben nach unten) 880 .. 440 Hz, 4 Bilder
 --   8      : Ball verloren  110 Hz, 30 Bilder
 --   9      : Mauer geraeumt 1320 Hz, 24 Bilder
+--   10..13 : kleine Tonfolge aufwaerts (10 anstossen, der Rest folgt)
+--   14, 15 : zwei Toene, Code angenommen (14 anstossen)
 ------------------------------------------------------------------------
 
 library ieee;
@@ -49,8 +51,10 @@ end entity ZIEGEL_SOUND;
 
 architecture rtl of ZIEGEL_SOUND is
     type int_rom_t is array (0 to 15) of integer;
-    constant FREQ : int_rom_t := (360, 220, 880, 792, 704, 616, 528, 440, 110, 1320, others => 440);
-    constant DURS : int_rom_t := (4,   3,   4,   4,   4,   4,   4,   4,   30,  24,   others => 0);
+    constant FREQ : int_rom_t := (360, 220, 880, 792, 704, 616, 528, 440, 110, 1320, 523, 659, 784, 1047, 880, 1320);
+    constant DURS : int_rom_t := (4,   3,   4,   4,   4,   4,   4,   4,   30,  24,   7, 7, 7, 20, 6, 14);
+    -- Nummer, die nach dem Ende eines Tons folgt (0 = keine)
+    constant NEXTS : int_rom_t := (10 => 11, 11 => 12, 12 => 13, 14 => 15, others => 0);
     constant HP_MAX : integer := CLK_HZ / (2 * 110);
     -- Halbperioden schon beim Uebersetzen ausrechnen (keine Division in Hardware)
     function hp_table return int_rom_t is
@@ -65,6 +69,7 @@ architecture rtl of ZIEGEL_SOUND is
     signal half_per  : integer range 0 to HP_MAX := HP_MAX;
     signal tone_cnt  : integer range 0 to HP_MAX := 0;
     signal sq        : std_logic := '0';
+    signal cur       : integer range 0 to 15 := 0;
     signal dur       : integer range 0 to 31 := 0;
     signal sample    : unsigned(7 downto 0) := x"80";
 
@@ -89,10 +94,13 @@ begin
                 dur <= 0; sq <= '0'; tone_cnt <= 0;
             else
                 if snd_start = '1' then
-                    half_per <= HP(snd_id); dur <= DURS(snd_id); tone_cnt <= 0;
+                    half_per <= HP(snd_id); dur <= DURS(snd_id); tone_cnt <= 0; cur <= snd_id;
                 else
                     if frame_tick = '1' and dur /= 0 then
                         dur <= dur - 1;
+                        if dur = 1 and NEXTS(cur) /= 0 then
+                            half_per <= HP(NEXTS(cur)); dur <= DURS(NEXTS(cur)); cur <= NEXTS(cur);
+                        end if;
                     end if;
                     if tone_cnt >= half_per - 1 then
                         tone_cnt <= 0;

@@ -38,6 +38,8 @@ Du bist eine Spinne am Rand deines Netzes. Das Netz hat 16 Bahnen und wird von v
 
 LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 PLL nicht eingerastet.
 
+- **Geheimnisse:** Ein paar Dinge stehen hier absichtlich nicht. Wer herumprobiert, findet sie.
+
 ## Bestenliste auf SD-Karte
 
 1. SD-Karte mit FAT12, FAT16 oder FAT32 formatieren (nicht exFAT, keine GPT-Partitionstabelle).
@@ -80,12 +82,12 @@ python3 sim/test_hiscore.py /tmp/hstest neu  # dasselbe mit einer Karte ohne die
   - **Spiel-Engine:** Zustandsautomat nach jedem Bild: Eingabe, Schüsse, Gegner (einer pro Takt), Giftblasen, Treffer (ein Schuss pro Takt gegen alle Gegner), freie Plätze für neue Gegner und geplatzte Kokons, Ziel für die Vorführung, Wellenende, Punkte in BCD.
 - `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
 
-Belegung: 13.198 Logikelemente (16 %), 164 M9K-Blöcke (160 für den Bildspeicher), 4 Multiplizierer (9 Bit); Timing in allen Ecken erfüllt.
+Belegung: 13.722 Logikelemente (17 %), 164 M9K-Blöcke (160 für den Bildspeicher), 4 Multiplizierer (9 Bit); Timing in allen Ecken erfüllt.
 
 ## Simulation
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sn_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/spinnennetz_iv_b.vhd sim/tb_spinnennetz.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/font_pkg.vhd rtl/secrets.vhd rtl/credits.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sn_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/spinnennetz_iv_b.vhd sim/tb_spinnennetz.vhd
 ghdl -e --std=08 tb_spinnennetz
 ghdl -r --std=08 tb_spinnennetz --assert-level=error --stop-time=4000ms
 ```
@@ -95,7 +97,7 @@ Zwei Instanzen mit `SIM_FAST_TICK`. Die erste (`START_LIVES` = 2) prüft Titelbi
 Diese Testbench läuft lange, weil der Bildspeicher Takt für Takt mitsimuliert wird. Die Regeln am Rand prüft die kürzere `sim/tb_regeln.vhd` (eine Instanz, Spinne bleibt stehen): zweistufiges Netzbeben (erst alle, dann genau einer, bevorzugt am Rand), sofortiger Biss, wenn ein Gegner in der Bahn der Spinne landet, Wellenende trotz Gegnern am Rand und ein Treffer im Sprung.
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sn_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/spinnennetz_iv_b.vhd sim/tb_regeln.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/font_pkg.vhd rtl/secrets.vhd rtl/credits.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sn_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/spinnennetz_iv_b.vhd sim/tb_regeln.vhd
 ghdl -e --std=08 tb_regeln
 ghdl -r --std=08 tb_regeln --stop-time=1500ms
 ```
@@ -105,7 +107,7 @@ ghdl -r --std=08 tb_regeln --stop-time=1500ms
 `sim/tb_screenshot.vhd` zeichnet zwei Bilder als PPM auf: das Titelbild und eine Szene aus der Vorführung. Das interne Signal `sim_hold` schaltet dafür `SIM_FAST_TICK` ab, dann wird zwei Bilder gewartet (zeichnen, anzeigen) und das dritte aufgezeichnet. In der Synthese ist `sim_hold` immer `'0'` und fällt weg. Die fertigen Bilder stehen auf [suska.info](https://suska.info/) unter „Games“.
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sn_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/spinnennetz_iv_b.vhd sim/tb_screenshot.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/font_pkg.vhd rtl/secrets.vhd rtl/credits.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sn_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/spinnennetz_iv_b.vhd sim/tb_screenshot.vhd
 ghdl -e --std=08 tb_screenshot
 ghdl -r --std=08 tb_screenshot --stop-time=4000ms
 convert titel.ppm titel.png; convert spiel.ppm spiel.png

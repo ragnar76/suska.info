@@ -29,6 +29,8 @@ Von oben fallen Raketen auf sechs Städte und drei Abschussrampen. Mit dem Faden
 
 LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 PLL nicht eingerastet.
 
+- **Geheimnisse:** Ein paar Dinge stehen hier absichtlich nicht. Wer herumprobiert, findet sie.
+
 ## Bestenliste auf SD-Karte
 
 1. SD-Karte mit FAT12, FAT16 oder FAT32 formatieren (nicht exFAT, keine GPT-Partitionstabelle).
@@ -73,12 +75,12 @@ Die Tests des Kartenteils liegen bei Spinnennetz (`sim/test_sd.py`), die Module 
   - **Bildaufbau** in zwei Registerstufen, sonst reicht die Zeit bei 25 MHz nicht.
 - `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
 
-Belegung: 13.164 Logikelemente (16 %). Timing in allen Ecken erfüllt.
+Belegung: 14.183 Logikelemente (17 %). Timing in allen Ecken erfüllt.
 
 ## Simulation
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/serial_div.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sky_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/himmelswacht_iv_b.vhd sim/tb_himmelswacht.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/font_pkg.vhd rtl/secrets.vhd rtl/credits.vhd rtl/serial_div.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sky_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/himmelswacht_iv_b.vhd sim/tb_himmelswacht.vhd
 ghdl -e --std=08 tb_himmelswacht
 ghdl -r --std=08 tb_himmelswacht --assert-level=error --stop-time=8000ms
 ```
@@ -90,7 +92,7 @@ Zwei Instanzen mit `SIM_FAST_TICK`. Die erste prüft Titelbild und Start, Cursor
 `sim/tb_screenshot.vhd` zeichnet zwei Bilder als PPM auf: das Titelbild und eine Szene aus der Vorführung. Das interne Signal `sim_hold` hält dafür `SIM_FAST_TICK` an, damit ein ganzes Bild mit festem Spielstand entsteht. In der Synthese ist es immer `'0'` und fällt weg.
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/serial_div.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sky_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/himmelswacht_iv_b.vhd sim/tb_screenshot.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/font_pkg.vhd rtl/secrets.vhd rtl/credits.vhd rtl/serial_div.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sky_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/himmelswacht_iv_b.vhd sim/tb_screenshot.vhd
 ghdl -e --std=08 tb_screenshot
 ghdl -r --std=08 tb_screenshot --stop-time=4000ms
 convert titel.ppm titel.png; convert spiel.ppm spiel.png

@@ -57,7 +57,7 @@ begin
         constant GSEQ : gseq_t := (x"00", x"01", x"03", x"02");
         variable p0 : integer;
         alias px    is << signal .tb_ziegelei.DUT.px    : integer range 8 to 568 >>;
-        alias game_lives is << signal .tb_ziegelei.DUT.lives : integer range 0 to 3 >>;
+        alias game_lives is << signal .tb_ziegelei.DUT.lives : integer range 0 to 9 >>;
         alias by    is << signal .tb_ziegelei.DUT.by    : integer range 0 to 511 >>;
         alias mode  is << signal .tb_ziegelei.DUT.mode  : integer range 0 to 3 >>;
         alias game_level is << signal .tb_ziegelei.DUT.level : integer range 1 to 9 >>;
@@ -138,7 +138,7 @@ begin
     P_AUTO: process
         alias level is << signal .tb_ziegelei.AUTO.level : integer range 1 to 9 >>;
         alias score is << signal .tb_ziegelei.AUTO.score : work.ziegel_pkg.bcd4_t >>;
-        alias lives is << signal .tb_ziegelei.AUTO.lives : integer range 0 to 3 >>;
+        alias lives is << signal .tb_ziegelei.AUTO.lives : integer range 0 to 9 >>;
         variable s : integer;
     begin
         wait until level = 2 for 3 sec;

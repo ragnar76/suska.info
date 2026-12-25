@@ -28,6 +28,8 @@
 --   8 : Extraleben                 1760 Hz, 40 Bilder
 --   9 : Gegner am Rand              180 Hz,  4 Bilder
 --  10 : Schuss prallt am Panzer ab   90 Hz,  4 Bilder
+--  11..13 : kleine Tonfolge aufwaerts (11 anstossen, der Rest folgt)
+--  14, 15 : zwei Toene, Code angenommen (14 anstossen)
 ------------------------------------------------------------------------
 
 library ieee;
@@ -56,10 +58,12 @@ end entity SN_SOUND;
 
 architecture rtl of SN_SOUND is
     type int_rom_t is array (0 to 15) of integer;
-    constant FREQ : int_rom_t := (1200, 440, 260, 900, 120, 55, 600, 50, 1760, 180, 90, others => 440);
-    constant DURS : int_rom_t := (3,    6,   10,  3,   50,  40, 30,  63, 40,   4,   4,  others => 0);
+    constant FREQ : int_rom_t := (1200, 440, 260, 900, 120, 55, 600, 50, 1760, 180, 90, 659, 784, 1047, 880, 1320);
+    constant DURS : int_rom_t := (3, 6, 10, 3, 50, 40, 30, 63, 40, 4, 4, 7, 7, 20, 6, 14);
     -- Gleiten: 1 = tiefer werden, 2 = hoeher werden
     constant GLIDE : int_rom_t := (1,   1,   0,   0,   1,   0,  2,   0,  0,    0,   others => 0);
+    -- Nummer, die nach dem Ende eines Tons folgt (0 = keine)
+    constant NEXTS : int_rom_t := (11 => 12, 12 => 13, 14 => 15, others => 0);
     constant HP_MAX : integer := CLK_HZ / (2 * 40);
     -- Halbperioden schon beim Uebersetzen ausrechnen (keine Division in Hardware)
     function hp_table return int_rom_t is
@@ -76,6 +80,7 @@ architecture rtl of SN_SOUND is
     signal sq        : std_logic := '0';
     signal dur       : integer range 0 to 63 := 0;
     signal glide_m   : integer range 0 to 2 := 0;
+    signal cur       : integer range 0 to 15 := 0;
     signal sample    : unsigned(7 downto 0) := x"80";
 
     -- DAC-Schnittstelle
@@ -99,12 +104,17 @@ begin
                 dur <= 0; sq <= '0'; tone_cnt <= 0;
             else
                 if snd_start = '1' then
-                    half_per <= HP(snd_id); dur <= DURS(snd_id); tone_cnt <= 0;
+                    half_per <= HP(snd_id); dur <= DURS(snd_id); tone_cnt <= 0; cur <= snd_id;
                     glide_m <= GLIDE(snd_id);
                 else
                     if frame_tick = '1' and dur /= 0 then
                         dur <= dur - 1;
-                        if glide_m = 1 and half_per < HP_MAX - HP_MAX / 16 then
+                        if dur = 1 and NEXTS(cur) /= 0 then
+                            half_per <= HP(NEXTS(cur)); dur <= DURS(NEXTS(cur)); cur <= NEXTS(cur);
+                        end if;
+                        if NEXTS(cur) /= 0 then
+                            null;
+                        elsif glide_m = 1 and half_per < HP_MAX - HP_MAX / 16 then
                             half_per <= half_per + half_per / 16;
                         elsif glide_m = 2 then
                             half_per <= half_per - half_per / 16;

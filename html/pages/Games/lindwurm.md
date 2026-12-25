@@ -37,6 +37,8 @@ Weil die Maus eingeschaltet ist, meldet der System-Controller Joystick 0 nicht. 
 * **Vorführung:** Kommt 15 Sekunden lang keine Eingabe (im laufenden Spiel 60 Sekunden), spielt der Computer selbst. Feuer startet ein eigenes Spiel, jede andere Eingabe führt zum Titelbild.
 * **Schalter 10** auf dem Board: oben Ton an, unten stumm.
 
+Und noch etwas: In diesem Spiel stecken ein paar Geheimnisse. Welche das sind und wie man sie findet, wird hier nicht verraten.
+
 ## Highscores auf SD-Karte
 
 Die fünf besten Ergebnisse speichert das Spiel mit Namenskürzel auf einer SD-Karte, und zwar im großen Slot „SD-Card“ (siehe [zwei SD-Slots](?p=Suska_IV-B/anschluesse#zwei-sd-slots)).
@@ -61,4 +63,4 @@ Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten st
 
 ## Technik
 
-Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Das Kristallfeld (40 × 30 Zellen) liegt im internen Speicher des FPGA, der Bildaufbau liest es immer einen Pixel im Voraus. Jedes Glied des Wurms folgt denselben Regeln wie ein Kopf, deshalb lenkt ein neuer Kristall mitten im Wurm den hinteren Teil ab. Die Maus kommt über den System-Controller (AVR) als Atari-IKBD-Mauspakete an. Der Core belegt etwa 13.800 Logikelemente, rund 17 % des FPGA.
+Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Das Kristallfeld (40 × 30 Zellen) liegt im internen Speicher des FPGA, der Bildaufbau liest es immer einen Pixel im Voraus. Jedes Glied des Wurms folgt denselben Regeln wie ein Kopf, deshalb lenkt ein neuer Kristall mitten im Wurm den hinteren Teil ab. Die Maus kommt über den System-Controller (AVR) als Atari-IKBD-Mauspakete an. Der Core belegt etwa 14.400 Logikelemente, rund 18 % des FPGA.

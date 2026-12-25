@@ -333,6 +333,16 @@ architecture rtl of LINDWURM_IV_B is
     signal hs_pix, hs_hl, hs_box : std_logic;
     signal hs_score  : std_logic_vector(23 downto 0);
     signal hs_inv_old : std_logic := '0'; -- im letzten Bild lief die Eingabe
+    signal hs_col    : std_logic_vector(23 downto 0);
+
+    -- Cheats und Danksagung
+    signal sec_armed, sec_skip, sec_cred, hs_egg : std_logic;
+    signal en_code, en_skip, en_cred : std_logic;
+    signal armed_old, skip_req : std_logic := '0';
+    signal cheated   : std_logic := '0';  -- Punkte zaehlen nicht fuer die Bestenliste
+    signal cr_pix, cr_hl, cr_box : std_logic;
+    signal s1_col, s2_col : std_logic_vector(23 downto 0) := (others => '1');
+    constant LIVES_C : integer := 7;      -- mit Cheat
     signal over_tab  : std_logic := '0';  -- nach GAME OVER: Bestenliste zeigen
     signal auto_tx   : integer range 0 to PX_MAX := 312;
     signal auto_tmr  : integer range 0 to 15 := 0;
@@ -373,7 +383,7 @@ architecture rtl of LINDWURM_IV_B is
     signal s1_lx     : lx_t := (others => (others => '0'));
     signal s1_cry    : std_logic_vector(1 downto 0) := "00";
     signal s1_cx, s1_cy : unsigned(3 downto 0) := (others => '0');
-    signal s1_pl, s1_bat, s1_blt, s1_exp, s1_hud, s1_dig, s1_life, s1_txt, s1_hl, s1_tbox, s1_de, s1_star : boolean := false;
+    signal s1_pl, s1_bat, s1_blt, s1_exp, s1_hud, s1_dig, s1_life, s1_txt, s1_tbox, s1_de, s1_star : boolean := false;
     signal s1_plx, s1_ply, s1_btx, s1_bty : unsigned(3 downto 0) := (others => '0');
     signal s1_bg_r, s1_bg_b : unsigned(7 downto 0) := (others => '0');
     signal s1_hs, s1_vs : std_logic := '1';
@@ -382,7 +392,7 @@ architecture rtl of LINDWURM_IV_B is
     signal s2_shead  : boolean := false;
     signal s2_cry    : integer range 0 to 3 := 0;
     signal s2_pl, s2_bat : integer range 0 to 3 := 0;
-    signal s2_blt, s2_exp, s2_hud, s2_dig, s2_life, s2_txt, s2_hl, s2_tbox, s2_de, s2_star : boolean := false;
+    signal s2_blt, s2_exp, s2_hud, s2_dig, s2_life, s2_txt, s2_tbox, s2_de, s2_star : boolean := false;
     signal s2_bg_r, s2_bg_b : unsigned(7 downto 0) := (others => '0');
     signal s2_hs, s2_vs : std_logic := '1';
 
@@ -551,6 +561,15 @@ begin
             bat_tmr <= 400; head_tmr <= 180; spd <= 2;
             over <= ov; init_req <= '1'; worm_req <= not ov; worm_len <= 10;
             px <= 312; py <= PY_MAX;
+            cheated <= '0'; skip_req <= '0';
+        end procedure;
+
+        -- nach new_game: Spiel mit Cheat, wenn der Code eingegeben wurde
+        procedure cheat_start is
+        begin
+            if sec_armed = '1' then
+                lives <= LIVES_C; cheated <= '1';
+            end if;
         end procedure;
     begin
         if rising_edge(clk) then
@@ -568,6 +587,11 @@ begin
             hs_check <= '0'; hs_inv <= '0';
             g_we <= '0';
             snd_on := false; s_id := 0;
+
+            armed_old <= sec_armed;
+            if sec_armed = '1' and armed_old = '0' then sound(14); end if;
+            if hs_egg = '1' then sound(10); end if;
+            if sec_skip = '1' then skip_req <= '1'; end if;
             active := over = '0' and die_tmr = 0 and ready_tmr = 0 and clear_tmr = 0;
 
             -- Mausbewegung sammeln
@@ -637,7 +661,7 @@ begin
                         case mode is
                             when M_TITLE =>
                                 if fire_edge = '1' then
-                                    new_game('0'); mode <= M_PLAY;
+                                    new_game('0'); mode <= M_PLAY; cheat_start;
                                 elsif idle_cnt >= IDLE_FR then
                                     new_game('0'); mode <= M_DEMO;
                                 end if;
@@ -648,7 +672,7 @@ begin
                                 end if;
                             when M_DEMO =>
                                 if fire_edge = '1' then
-                                    new_game('0'); mode <= M_PLAY;
+                                    new_game('0'); mode <= M_PLAY; cheat_start;
                                 elsif user = '1' then
                                     new_game('1'); mode <= M_TITLE;
                                 else
@@ -656,7 +680,7 @@ begin
                                 end if;
                             when M_OVER =>
                                 -- Punkte pruefen, solange noch GAME OVER steht
-                                if over_tmr = 5 and over_tab = '0' then hs_check <= '1'; end if;
+                                if over_tmr = 5 and over_tab = '0' and cheated = '0' then hs_check <= '1'; end if;
                                 if over_tmr = 1 then over_tab <= '1'; end if;
                                 if over_tmr /= 0 then
                                     over_tmr <= over_tmr - 1;
@@ -665,7 +689,7 @@ begin
                                 elsif hs_inv_old = '1' then
                                     over_tmr <= 45; -- Eingabe gerade beendet: Feuer kurz sperren
                                 elsif fire_edge = '1' then
-                                    new_game('0'); mode <= M_PLAY;
+                                    new_game('0'); mode <= M_PLAY; cheat_start;
                                 elsif idle_cnt >= IDLE_FR then
                                     new_game('0'); mode <= M_DEMO;
                                 end if;
@@ -909,6 +933,11 @@ begin
                                     eng <= E_REPAIR; g_addr <= 0; sub <= 0;
                                 end if;
                             end if;
+                        elsif skip_req = '1' and over = '0' and mode = M_PLAY and ready_tmr = 0 and init_req = '0' and worm_req = '0' then
+                            -- Cheat: naechste Welle
+                            skip_req <= '0'; cheated <= '1';
+                            s_on <= (others => '0'); bat_on <= '0'; blt_on <= '0';
+                            clear_tmr <= 1; sound(6);
                         elsif over = '0' and clear_tmr /= 0 then
                             clear_tmr <= clear_tmr - 1;
                             if clear_tmr = 1 then
@@ -1013,18 +1042,19 @@ begin
     ------------------------------------------------------------------
     -- Texte
     ------------------------------------------------------------------
-    msg_big   <= 0 when hs_show = '1' else
+    msg_big   <= 0 when hs_show = '1' or sec_cred = '1' else
                  9 when mode = M_TITLE else
                  1 when mode = M_OVER else
                  10 when clear_tmr /= 0 else
                  11 when ready_tmr /= 0 and over = '0' and mode = M_PLAY else 0;
-    msg_small <= 2 when hb = '1' and (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_tmr = 0 and hs_entry = '0')) else 0;
+    msg_small <= 0 when sec_cred = '1' else
+                 2 when hb = '1' and (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_tmr = 0 and hs_entry = '0')) else 0;
 
     ------------------------------------------------------------------
     -- Bestenliste: im Titelbild nach der halben Leerlaufzeit und nach
     -- GAME OVER; Datei LINDWURM.HIG auf der SD-Karte
     ------------------------------------------------------------------
-    hs_show <= '1' when (mode = M_TITLE and idle_cnt >= IDLE_FR / 2) or (mode = M_OVER and over_tab = '1') else '0';
+    hs_show <= '1' when (mode = M_TITLE and idle_cnt >= IDLE_FR / 2 and sec_cred = '0') or (mode = M_OVER and over_tab = '1') else '0';
     G_HS_SCORE: for i in 0 to 5 generate
         hs_score(4 * i + 3 downto 4 * i) <= std_logic_vector(to_unsigned(score_bcd(i), 4));
     end generate;
@@ -1041,9 +1071,26 @@ begin
         generic map(FILE_NAME => "LINDWURMHIG", TITLE => "LINDWURM", ENTRY_SEC => 2 * IDLE_SEC, PWR_WAIT => SD_PWR_WAIT)
         port map(clk => clk, rst => rst, hcnt => hcnt, vcnt => vcnt, score => hs_score, check => hs_check,
                  entry => hs_entry, in_v => hs_inv, step => hs_step, fire => hs_fire, show => hs_show,
-                 pix => hs_pix, hl => hs_hl, box => hs_box,
+                 pix => hs_pix, hl => hs_hl, box => hs_box, col => hs_col, egg => hs_egg,
                  SD_CDn => SDC1_CDn, SD_WP => SDC1_WP, SD_PWRn => SDC1_PWRn, SD_CSn => SDC1_CSn,
                  SD_CLK => SDC1_CLK, SD_MOSI => SDC1_MOSI, SD_MISO => SDC1_MISO);
+
+    ------------------------------------------------------------------
+    -- Cheats und Danksagung
+    ------------------------------------------------------------------
+    en_code <= '1' when mode = M_TITLE or mode = M_DEMO else '0';
+    en_skip <= '1' when mode = M_PLAY else '0';
+    en_cred <= '1' when mode = M_TITLE else '0';
+
+    I_SECRETS: entity work.SECRETS
+        port map(clk => clk, rst => rst, tick => frame_tick, keys => keys,
+                 up => j_up, down => j_down, left => j_left, right => j_right,
+                 en_code => en_code, en_skip => en_skip, en_credits => en_cred,
+                 armed => sec_armed, skip => sec_skip, credits => sec_cred);
+
+    I_CREDITS: entity work.CREDITS
+        port map(clk => clk, hcnt => hcnt, vcnt => vcnt, show => sec_cred,
+                 pix => cr_pix, hl => cr_hl, box => cr_box);
 
     I_TEXT: entity work.TEXT_OVERLAY
         port map(clk => clk, hcnt => hcnt, vcnt => vcnt, msg_big => msg_big, msg_small => msg_small,
@@ -1144,9 +1191,11 @@ begin
             s1_bg_b <= to_unsigned(20 + y / 24, 8);
             s1_star <= y >= 16 and (xu(9 downto 3) xor yu(8 downto 2)) = "0110101" and xu(2 downto 0) = "011" and yu(1 downto 0) = "01";
 
-            s1_txt  <= txt_pix = '1' or hs_pix = '1';
-            s1_hl   <= hs_pix = '1' and hs_hl = '1';
-            s1_tbox <= txt_box = '1' or hs_box = '1';
+            s1_txt  <= txt_pix = '1' or hs_pix = '1' or cr_pix = '1';
+            if hs_pix = '1' then s1_col <= hs_col;
+            elsif cr_pix = '1' and cr_hl = '1' then s1_col <= x"FFD040";
+            else s1_col <= x"FFFFFF"; end if;
+            s1_tbox <= txt_box = '1' or hs_box = '1' or cr_box = '1';
             s1_de   <= hcnt < H_VIS and vcnt < V_VIS;
             if hcnt >= H_VIS + H_FP and hcnt < H_VIS + H_FP + H_SYNC then s1_hs <= '0'; else s1_hs <= '1'; end if;
             if vcnt >= V_VIS + V_FP and vcnt < V_VIS + V_FP + V_SYNC then s1_vs <= '0'; else s1_vs <= '1'; end if;
@@ -1193,7 +1242,7 @@ begin
                 s2_bat <= 0;
             end if;
             s2_blt <= s1_blt; s2_exp <= s1_exp; s2_hud <= s1_hud; s2_dig <= s1_dig; s2_life <= s1_life;
-            s2_txt <= s1_txt; s2_hl <= s1_hl; s2_tbox <= s1_tbox; s2_de <= s1_de; s2_star <= s1_star;
+            s2_txt <= s1_txt; s2_col <= s1_col; s2_tbox <= s1_tbox; s2_de <= s1_de; s2_star <= s1_star;
             s2_bg_r <= s1_bg_r; s2_bg_b <= s1_bg_b;
             s2_hs <= s1_hs; s2_vs <= s1_vs;
 
@@ -1245,13 +1294,15 @@ begin
                 end case;
             end if;
             if s2_hud then rr := x"00"; gg := x"00"; bb := x"00"; end if;
-            if s2_dig then rr := x"E0"; gg := x"E0"; bb := x"F0"; end if;
+            if s2_dig then
+                rr := x"E0"; gg := x"E0"; bb := x"F0";
+                if cheated = '1' then gg := x"90"; bb := x"30"; end if; -- zaehlt nicht
+            end if;
             if s2_life then rr := x"D8"; gg := x"D8"; bb := x"E8"; end if;
             if s2_tbox then
                 rr := "00" & rr(7 downto 2); gg := "00" & gg(7 downto 2); bb := "00" & bb(7 downto 2);
             end if;
-            if s2_txt then rr := x"FF"; gg := x"FF"; bb := x"FF"; end if;
-            if s2_hl then gg := x"D0"; bb := x"40"; end if;
+            if s2_txt then rr := s2_col(23 downto 16); gg := s2_col(15 downto 8); bb := s2_col(7 downto 0); end if;
             if not s2_de then rr := x"00"; gg := x"00"; bb := x"00"; end if;
 
             if HDMI_FORMAT then
