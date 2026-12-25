@@ -34,6 +34,18 @@ Weil die Maus eingeschaltet ist, meldet der System-Controller Joystick 0 nicht. 
 * **Vorführung:** Kommt 15 Sekunden lang keine Eingabe (im laufenden Spiel 60 Sekunden), spielt der Computer selbst. Feuer startet ein eigenes Spiel, jede andere Eingabe führt zum Titelbild.
 * **Schalter 10** auf dem Board: oben Ton an, unten stumm.
 
+## Highscores auf SD-Karte
+
+Die fünf besten Ergebnisse speichert das Spiel mit Namenskürzel auf einer SD-Karte, und zwar im großen Slot „SD-Card“ (siehe [zwei SD-Slots](?p=Suska_IV-B/anschluesse#zwei-sd-slots)).
+
+* Die Karte muss mit FAT12, FAT16 oder FAT32 formatiert sein. exFAT geht nicht.
+* Das Titelbild wechselt nach einigen Sekunden zur Bestenliste. Darunter steht, ob die Karte erkannt wurde, zum Beispiel „SD CARD OK“.
+* Reichen die Punkte nach „GAME OVER“ für die Liste, wählst du drei Zeichen mit Driving Controller, Joystick, Maus oder Cursortasten und bestätigst jedes mit Feuer.
+* Die Datei `HIMMELSW.HIG` legt das Spiel beim ersten Eintrag selbst an. Am Computer lässt sie sich als Text öffnen. Zum Zurücksetzen einfach löschen.
+* Ohne Karte gilt die Liste bis zum Ausschalten.
+
+**Achtung:** Das Spiel schreibt auf jede FAT-formatierte Karte, die in diesem Slot steckt. Am besten nimmst du statt der Atari-Festplattenkarte eine eigene Karte oder schiebst den Schreibschutz vor.
+
 ## Download und Laden
 
 Alles steckt in **[himmelswacht-iv-b.zip](https://github.com/ragnar76/suska.info/releases/download/{RELEASE}/himmelswacht-iv-b.zip)** aus dem aktuellen Release dieser Seite: fertige Konfiguration `HIMMELSWACHT_IV_B.sof`, VHDL-Quellen, Quartus-Projekt und Testbench. Den aktuellen Stand gibt es auch im GitHub-Repository unter [games/himmelswacht-iv-b](https://github.com/ragnar76/suska.info/tree/main/games/himmelswacht-iv-b).
@@ -46,4 +58,4 @@ Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten st
 
 ## Technik
 
-Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Es gibt keinen Bildspeicher: Während eine Bildzeile ausgegeben wird, rechnet der Core für die nächste Zeile aus, wo jede Raketenspur und jede Explosion sie schneidet. Beim Ausgeben werden dann nur noch diese Abschnitte verglichen. Die Spielrechnung läuft nach jedem Bild als Ablauf in mehreren Schritten, die Steigungen der Flugbahnen berechnet ein serieller Dividierer. Der Core belegt etwa 8.300 Logikelemente, rund 10 % des FPGA.
+Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Es gibt keinen Bildspeicher: Während eine Bildzeile ausgegeben wird, rechnet der Core für die nächste Zeile aus, wo jede Raketenspur und jede Explosion sie schneidet. Beim Ausgeben werden dann nur noch diese Abschnitte verglichen. Die Spielrechnung läuft nach jedem Bild als Ablauf in mehreren Schritten, die Steigungen der Flugbahnen berechnet ein serieller Dividierer. Der Core belegt etwa 13.200 Logikelemente, rund 16 % des FPGA.

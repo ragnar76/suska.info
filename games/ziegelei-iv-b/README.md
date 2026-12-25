@@ -16,6 +16,7 @@ Unten ein Schläger, oben eine Mauer aus 6 × 12 Steinen. Drei Bälle.
   - Die Demo macht absichtlich Fehler, damit sie irgendwann endet. Danach kommt wieder das Titelbild.
   - Feuer startet aus der Demo ein Spiel, jede andere Eingabe führt zum Titelbild.
 - Nach dem letzten Ball erscheint „GAME OVER“. Feuer wirkt erst nach 3 Sekunden wieder, dann blinkt „PRESS BUTTON TO PLAY“.
+- **Bestenliste:** Fünf Plätze mit drei Zeichen. Das Titelbild wechselt nach 7,5 s dorthin. Wer es nach „GAME OVER“ in die Liste schafft, wählt die Zeichen mit Driving Controller, Joystick oder Cursortasten und bestätigt jedes mit Feuer. Nach 30 s ohne Eingabe gilt der Name, wie er dasteht.
 - Die Wartezeit lässt sich über das Generic `IDLE_SEC` ändern.
 
 | Eingabe | Wirkung |
@@ -35,6 +36,37 @@ Unten ein Schläger, oben eine Mauer aus 6 × 12 Steinen. Drei Bälle.
 
 LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 PLL nicht eingerastet.
 
+## Bestenliste auf SD-Karte
+
+1. SD-Karte mit FAT12, FAT16 oder FAT32 formatieren (nicht exFAT, keine GPT-Partitionstabelle).
+2. Karte in den großen Slot „SD-Card“ stecken. Unter der Bestenliste steht dann „SD CARD OK NEW FILE“.
+3. Beim ersten Eintrag in die Bestenliste legt das Spiel `ZIEGELEI.HIG` im Hauptverzeichnis an, danach steht dort „SD CARD OK“. Am Computer ist das eine Textdatei.
+
+| Meldung | Bedeutung |
+|---|---|
+| NO SD CARD | keine Karte im Slot |
+| SD CARD OK NEW FILE | die Datei fehlt noch und wird beim ersten Eintrag angelegt |
+| SD CARD OK | Datei geladen, neue Einträge werden gespeichert |
+| FILE NOT USABLE | `ZIEGELEI.HIG` ist da, aber nicht genau 512 Byte groß, schreibgeschützt oder im Aufbau verändert |
+| WRITE PROTECTED | Schieber an der Karte steht auf Schreibschutz |
+| SD CARD FULL | kein Platz mehr auf der Karte oder im Hauptverzeichnis |
+| NO FAT FORMAT | kein lesbares FAT-Dateisystem |
+| SD CARD ERROR | Karte antwortet nicht richtig |
+
+- **Es wird auf jede FAT-Karte im Slot geschrieben**, auch auf eine Atari-Festplattenkarte, wenn ihre erste Partition ein für den PC lesbares FAT hat. Wer das nicht will, nimmt für die Spiele eine eigene Karte oder schiebt den Schreibschutz vor.
+- Beim Anlegen kommen erst die Daten, dann die Dateitabelle, zuletzt der Verzeichniseintrag. Danach überschreibt das Spiel nur noch den einen Datensektor der Datei. Eine unbrauchbare Datei gleichen Namens bleibt unangetastet.
+- Ohne Karte gilt die Liste bis zum Ausschalten. Kommt eine Karte mit Datei erst später dazu, gilt deren Liste.
+- Zum Zurücksetzen die Datei auf der Karte löschen oder die mitgelieferte leere `ZIEGELEI.HIG` darüberkopieren.
+
+Module: `rtl/sd_file.vhd` (Karte, FAT, eine Datei laden, anlegen und überschreiben), `rtl/hiscore.vhd` (Liste, Eingabe, Anzeige), `rtl/hs_step.vhd` (macht aus allen Eingaben die Buchstabenschritte).
+
+```bash
+python3 sim/test_hiscore.py /tmp/hstest      # ganzes Spiel: Name eingeben, speichern, wieder laden
+python3 sim/test_hiscore.py /tmp/hstest neu  # dasselbe mit einer Karte ohne die Datei
+```
+
+Die Tests des Kartenteils liegen bei Spinnennetz (`sim/test_sd.py`), die Module sind in allen Spielen gleich.
+
 ## Aufbau
 
 - `rtl/ikbd.vhd`: wie in Pong, liefert aber alle Tasten als Vektor `keys(0 to 127)` nach Atari-Scancode. Damit lässt sich jede Taste ohne Änderung am Modul abfragen.
@@ -45,12 +77,12 @@ LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 
 - `rtl/text_overlay.vhd`: Textzeilen (Schrift 5 × 7) für Titel, „PRESS BUTTON TO PLAY“, „GAME OVER“ und die Copyright-Zeile. In allen sechs Spielen gleich.
 - `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
 
-Belegung: 3.055 Logikelemente (4 %). Timing in allen Ecken erfüllt.
+Belegung: 7.818 Logikelemente (10 %). Timing in allen Ecken erfüllt.
 
 ## Simulation
 
 ```bash
-ghdl -a --std=08 rtl/ziegel_pkg.vhd sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/ziegel_sound.vhd rtl/ziegelei_iv_b.vhd sim/tb_ziegelei.vhd
+ghdl -a --std=08 rtl/ziegel_pkg.vhd sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/ziegel_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/ziegelei_iv_b.vhd sim/tb_ziegelei.vhd
 ghdl -e --std=08 tb_ziegelei
 ghdl -r --std=08 tb_ziegelei --assert-level=error --stop-time=6000ms
 ```
@@ -67,7 +99,7 @@ Die zweite spielt mit `AUTOPLAY` fehlerfrei (Schläger folgt dem Ball) und muss 
 `sim/tb_screenshot.vhd` zeichnet zwei Bilder als PPM auf: das Titelbild und eine Szene aus der Vorführung. Das interne Signal `sim_hold` hält dafür `SIM_FAST_TICK` an, damit ein ganzes Bild mit festem Spielstand entsteht. In der Synthese ist es immer `'0'` und fällt weg.
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/ziegel_pkg.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/ziegel_sound.vhd rtl/ziegelei_iv_b.vhd sim/tb_screenshot.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/ziegel_pkg.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/ziegel_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/ziegelei_iv_b.vhd sim/tb_screenshot.vhd
 ghdl -e --std=08 tb_screenshot
 ghdl -r --std=08 tb_screenshot --stop-time=4000ms
 convert titel.ppm titel.png; convert spiel.ppm spiel.png

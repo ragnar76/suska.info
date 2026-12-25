@@ -41,6 +41,7 @@ entity ZIEGELEI_IV_B is
         DRIVE_STEP       : integer range 1 to 32 := 16; -- Pixel je Raststufe des Driving Controllers
         IDLE_SEC         : integer range 1 to 60 := 15; -- ohne Eingabe so lange, dann Demo
         AUTOPLAY         : boolean := false; -- nur Simulation: fehlerfreier Spieler, startet selbst
+        SD_PWR_WAIT      : integer := 6300000; -- Karte aus- und einschalten, je 0,25 s
         SIM_FAST_TICK    : boolean := false  -- nur Simulation: Spieltakt pro Zeile statt pro Bild
     );
     port(
@@ -63,6 +64,15 @@ entity ZIEGELEI_IV_B is
         DAC_SDATA   : out std_logic;
         DAC_SYNCn   : out std_logic;
         DAC_LDACn   : out std_logic;
+
+        -- SD-Karte (grosser Steckplatz) fuer die Bestenliste
+        SDC1_CDn    : in  std_logic := '1';
+        SDC1_WP     : in  std_logic := '1';
+        SDC1_MISO   : in  std_logic := '1';
+        SDC1_PWRn   : out std_logic;
+        SDC1_CSn    : out std_logic;
+        SDC1_CLK    : out std_logic;
+        SDC1_MOSI   : out std_logic;
 
         LED1        : out std_logic;
         LED2        : out std_logic;
@@ -163,6 +173,16 @@ architecture rtl of ZIEGELEI_IV_B is
     -- Texte
     signal msg_big, msg_small : integer range 0 to 15 := 0;
     signal txt_pix, txt_box : std_logic;
+
+    -- Bestenliste
+    signal hs_check, hs_entry, hs_inv, hs_fire, hs_show : std_logic := '0';
+    signal hs_left, hs_right : std_logic;
+    signal hs_step   : integer range -3 to 3 := 0;
+    signal hs_pix, hs_hl, hs_box : std_logic;
+    signal hs_score  : std_logic_vector(23 downto 0);
+    signal hs_inv_old : std_logic := '0'; -- im letzten Bild lief die Eingabe
+    signal over_tab  : std_logic := '0';  -- nach GAME OVER: Bestenliste zeigen
+    signal txt_v     : integer range 0 to 524;
 
     -- Spielrechnung in zwei Takten (sonst zu lang fuer 25 MHz):
     -- Takt A (frame_tick): Schlaeger, Waende, Steine; Takt B: Punkte, Tempo,
@@ -355,6 +375,7 @@ begin
             lfsr <= lfsr(14 downto 0) & (lfsr(15) xor lfsr(13) xor lfsr(12) xor lfsr(10));
             if rx_strobe = '1' then act_cnt <= 7; end if;
             snd_start <= '0';
+            hs_check <= '0'; hs_inv <= '0';
             phase <= 0;
 
             if rst = '1' then
@@ -365,7 +386,7 @@ begin
                 vx <= 2; vy <= -4; speed <= base_speed(1); hit_cnt <= 0;
                 lives <= LIVES0; level <= 1; score <= (others => 0);
                 fire_old <= '0'; hb_cnt <= 0; hb <= '0';
-                mode <= M_TITLE; idle_cnt <= 0; over_cnt <= 0;
+                mode <= M_TITLE; idle_cnt <= 0; over_cnt <= 0; over_tab <= '0'; hs_inv_old <= '0';
             elsif frame_tick = '1' then
                 if hb_cnt = 29 then hb_cnt <= 0; hb <= not hb; else hb_cnt <= hb_cnt + 1; end if;
                 if act_cnt /= 0 and rx_strobe = '0' then act_cnt <= act_cnt - 1; end if;
@@ -405,6 +426,7 @@ begin
                 end if;
                 if over_cnt < 180 then over_cnt <= over_cnt + 1; end if;
                 restart := false; mnew := mode;
+                hs_inv_old <= hs_entry;
                 case mode is
                     when M_TITLE =>
                         if fire_edge = '1' or AUTOPLAY then restart := true; mnew := M_PLAY;
@@ -415,7 +437,14 @@ begin
                         elsif any_in then restart := true; mnew := M_TITLE;
                         end if;
                     when M_OVER =>
-                        if fire_edge = '1' and over_cnt = 180 then restart := true; mnew := M_PLAY;
+                        -- Punkte pruefen, solange noch GAME OVER steht
+                        if over_cnt = 175 and over_tab = '0' then hs_check <= '1'; end if;
+                        if over_cnt = 179 then over_tab <= '1'; end if;
+                        if hs_entry = '1' and over_cnt = 180 then
+                            hs_inv <= '1'; hs_fire <= fire_edge;
+                        elsif hs_inv_old = '1' and over_cnt = 180 then
+                            over_cnt <= 135; -- Eingabe gerade beendet: Feuer kurz sperren
+                        elsif fire_edge = '1' and over_cnt = 180 then restart := true; mnew := M_PLAY;
                         elsif idle_cnt >= IDLE_FR and over_cnt = 180 then restart := true; mnew := M_DEMO;
                         end if;
                     when others => -- M_PLAY
@@ -561,7 +590,7 @@ begin
                             mode <= M_TITLE; idle_cnt <= 0;
                             new_game(px);
                         else
-                            game <= G_OVER; mode <= M_OVER; over_cnt <= 0;
+                            game <= G_OVER; mode <= M_OVER; over_cnt <= 0; over_tab <= '0';
                         end if;
                     else
                         lives <= lives - 1; game <= G_READY;
@@ -580,13 +609,43 @@ begin
     end process;
 
     -- Texte: Titel, Demo, Spielende
-    msg_big <= 6 when mode = M_TITLE else
+    msg_big <= 0 when hs_show = '1' else
+               6 when mode = M_TITLE else
                1 when mode = M_OVER else 0;
-    msg_small <= 2 when (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_cnt = 180)) and hb = '0' else 0;
+    msg_small <= 2 when (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_cnt = 180 and hs_entry = '0')) and hb = '0' else 0;
+
+    ------------------------------------------------------------------
+    -- Bestenliste: im Titelbild nach der halben Leerlaufzeit und nach
+    -- GAME OVER; Datei ZIEGELEI.HIG auf der SD-Karte
+    ------------------------------------------------------------------
+    hs_show <= '1' when (mode = M_TITLE and idle_cnt >= IDLE_FR / 2) or (mode = M_OVER and over_tab = '1') else '0';
+    -- Ziegelei zaehlt nur vier Stellen
+    hs_score(23 downto 16) <= x"00";
+    G_HS_SCORE: for i in 0 to 3 generate
+        hs_score(4 * i + 3 downto 4 * i) <= std_logic_vector(to_unsigned(score(i), 4));
+    end generate;
+
+    -- unter der Bestenliste steht PRESS BUTTON TO PLAY 32 Zeilen hoeher
+    txt_v <= vcnt + 32 when hs_show = '1' and vcnt < 480 else vcnt;
+
+    hs_left  <= keys(16#4B#) or keys(16#1E#) or j_left;
+    hs_right <= keys(16#4D#) or keys(16#20#) or j_right;
+
+    I_HS_STEP: entity work.HS_STEP
+        port map(clk => clk, rst => rst, tick => frame_tick, left => hs_left, right => hs_right, delta => drv_delta,
+                 step => hs_step);
+
+    I_HISCORE: entity work.HISCORE
+        generic map(FILE_NAME => "ZIEGELEIHIG", TITLE => "ZIEGELEI", ENTRY_SEC => 2 * IDLE_SEC, PWR_WAIT => SD_PWR_WAIT)
+        port map(clk => clk, rst => rst, hcnt => hcnt, vcnt => vcnt, score => hs_score, check => hs_check,
+                 entry => hs_entry, in_v => hs_inv, step => hs_step, fire => hs_fire, show => hs_show,
+                 pix => hs_pix, hl => hs_hl, box => hs_box,
+                 SD_CDn => SDC1_CDn, SD_WP => SDC1_WP, SD_PWRn => SDC1_PWRn, SD_CSn => SDC1_CSn,
+                 SD_CLK => SDC1_CLK, SD_MOSI => SDC1_MOSI, SD_MISO => SDC1_MISO);
 
     I_TEXT: entity work.TEXT_OVERLAY
         generic map(Y_BIG => 240, Y_SMALL => 320)
-        port map(clk => clk, hcnt => hcnt, vcnt => vcnt, msg_big => msg_big, msg_small => msg_small,
+        port map(clk => clk, hcnt => hcnt, vcnt => txt_v, msg_big => msg_big, msg_small => msg_small,
                  pix => txt_pix, box => txt_box);
 
     LED1 <= hb;
@@ -666,11 +725,12 @@ begin
             end if;
 
             -- Text: Hintergrund abdunkeln, Schrift weiss
-            if txt_box = '1' then
+            if txt_box = '1' or hs_box = '1' then
                 rr := "00" & rr(7 downto 2); gg := "00" & gg(7 downto 2); bb := "00" & bb(7 downto 2);
             end if;
-            if txt_pix = '1' then
+            if txt_pix = '1' or hs_pix = '1' then
                 rr := x"FF"; gg := x"FF"; bb := x"FF";
+                if hs_pix = '1' and hs_hl = '1' then gg := x"D0"; bb := x"40"; end if;
             end if;
 
             if hcnt < H_VIS and vcnt < V_VIS then

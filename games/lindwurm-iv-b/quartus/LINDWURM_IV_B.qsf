@@ -16,11 +16,14 @@ set_global_assignment -name ENABLE_CONFIGURATION_PINS OFF
 set_global_assignment -name ENABLE_BOOT_SEL_PIN OFF
 set_global_assignment -name CRC_ERROR_OPEN_DRAIN OFF
 set_global_assignment -name CYCLONEII_RESERVE_NCEO_AFTER_CONFIGURATION "USE AS REGULAR IO"
-# Nicht benutzte Pins (SDRAM, Flash, USB, SD, AVR-Handshake ...) bleiben hochohmige Eingaenge mit Pull-up.
+# Nicht benutzte Pins (SDRAM, Flash, USB, zweiter SD-Slot, AVR-Handshake ...) bleiben hochohmige Eingaenge mit Pull-up.
 set_global_assignment -name RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-STATED WITH WEAK PULL-UP"
 
 set_global_assignment -name VHDL_FILE ../rtl/pll_25m.vhd
 set_global_assignment -name VHDL_FILE ../rtl/text_overlay.vhd
+set_global_assignment -name VHDL_FILE ../rtl/sd_file.vhd
+set_global_assignment -name VHDL_FILE ../rtl/hiscore.vhd
+set_global_assignment -name VHDL_FILE ../rtl/hs_step.vhd
 set_global_assignment -name VHDL_FILE ../rtl/ikbd.vhd
 set_global_assignment -name VHDL_FILE ../rtl/worm_sound.vhd
 set_global_assignment -name VHDL_FILE ../rtl/drive_input.vhd
@@ -86,6 +89,16 @@ set_location_assignment PIN_U21 -to DAC_SCLK
 set_location_assignment PIN_U22 -to DAC_SYNCn
 set_location_assignment PIN_T20 -to DAC_SDATA
 set_location_assignment PIN_R22 -to DAC_LDACn
+set_location_assignment PIN_U17 -to SDC1_CLK
+set_location_assignment PIN_R16 -to SDC1_PWRn
+set_location_assignment PIN_T16 -to SDC1_MOSI
+set_location_assignment PIN_U19 -to SDC1_CSn
+set_location_assignment PIN_T17 -to SDC1_CDn
+set_location_assignment PIN_U15 -to SDC1_MISO
+set_location_assignment PIN_T18 -to SDC1_WP
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to SDC1_CDn
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to SDC1_WP
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to SDC1_MISO
 # Pull-ups wie im Suska-Original (CONFIG[2] und [3] liegen auf Pins G22/G21 ohne internen Pull-up)
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to CONFIG[1]
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to CONFIG[4]

@@ -35,6 +35,18 @@ Der Atari-Joystick hat nur einen Knopf, die Druckwelle gibt es deshalb nur auf d
 * **Vorführung:** Kommt 15 Sekunden lang keine Eingabe (im laufenden Spiel 60 Sekunden), spielt der Computer selbst. Feuer startet ein eigenes Spiel, jede andere Eingabe führt zum Titelbild.
 * **Schalter 10** auf dem Board: oben Ton an, unten stumm.
 
+## Highscores auf SD-Karte
+
+Die fünf besten Ergebnisse speichert das Spiel mit Namenskürzel auf einer SD-Karte, und zwar im großen Slot „SD-Card“ (siehe [zwei SD-Slots](?p=Suska_IV-B/anschluesse#zwei-sd-slots)).
+
+* Die Karte muss mit FAT12, FAT16 oder FAT32 formatiert sein. exFAT geht nicht.
+* Das Titelbild wechselt nach einigen Sekunden zur Bestenliste. Darunter steht, ob die Karte erkannt wurde, zum Beispiel „SD CARD OK“.
+* Reichen die Punkte nach „GAME OVER“ für die Liste, wählst du drei Zeichen mit Driving Controller, Joystick oder Cursortasten und bestätigst jedes mit Feuer.
+* Die Datei `GRENZFLU.HIG` legt das Spiel beim ersten Eintrag selbst an. Am Computer lässt sie sich als Text öffnen. Zum Zurücksetzen einfach löschen.
+* Ohne Karte gilt die Liste bis zum Ausschalten.
+
+**Achtung:** Das Spiel schreibt auf jede FAT-formatierte Karte, die in diesem Slot steckt. Am besten nimmst du statt der Atari-Festplattenkarte eine eigene Karte oder schiebst den Schreibschutz vor.
+
 ## Download und Laden
 
 Alles steckt in **[grenzflug-iv-b.zip](https://github.com/ragnar76/suska.info/releases/download/{RELEASE}/grenzflug-iv-b.zip)** aus dem aktuellen Release dieser Seite: fertige Konfiguration `GRENZFLUG_IV_B.sof`, VHDL-Quellen, Quartus-Projekt und Testbench. Den aktuellen Stand gibt es auch im GitHub-Repository unter [games/grenzflug-iv-b](https://github.com/ragnar76/suska.info/tree/main/games/grenzflug-iv-b).
@@ -47,4 +59,4 @@ Eine `.sof` landet nur im FPGA, nicht im Flash. Nach dem Aus- und Einschalten st
 
 ## Technik
 
-Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Es gibt keinen Bildspeicher: Während eine Bildzeile ausgegeben wird, holt der Core für die nächste Zeile die passenden Zeilen aus den Bitmaps aller sichtbaren Objekte. Die Berge werden aus 64 Stützpunkten interpoliert, die Sterne ziehen langsamer vorbei als die Landschaft. Die Spielrechnung läuft nach jedem Bild als Ablauf in mehreren Schritten. Der Core belegt etwa 9.700 Logikelemente, rund 12 % des FPGA.
+Der Core ist komplett eigenständig und braucht nichts vom Suska-Core. Es gibt keinen Bildspeicher: Während eine Bildzeile ausgegeben wird, holt der Core für die nächste Zeile die passenden Zeilen aus den Bitmaps aller sichtbaren Objekte. Die Berge werden aus 64 Stützpunkten interpoliert, die Sterne ziehen langsamer vorbei als die Landschaft. Die Spielrechnung läuft nach jedem Bild als Ablauf in mehreren Schritten. Der Core belegt etwa 14.500 Logikelemente, rund 18 % des FPGA.

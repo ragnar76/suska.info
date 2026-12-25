@@ -53,6 +53,7 @@ entity LINDWURM_IV_B is
         INIT_WAIT_FRAMES : integer range 1 to 63 := 30;
         IDLE_SEC         : integer range 1 to 60 := 15; -- ohne Eingabe so lange bis zur Vorfuehrung
         START_LIVES      : integer range 1 to 7 := 3;
+        SD_PWR_WAIT      : integer := 6300000; -- Karte aus- und einschalten, je 0,25 s
         SIM_FAST_TICK    : boolean := false  -- nur Simulation: Spieltakt pro Zeile statt pro Bild
     );
     port(
@@ -75,6 +76,15 @@ entity LINDWURM_IV_B is
         DAC_SDATA   : out std_logic;
         DAC_SYNCn   : out std_logic;
         DAC_LDACn   : out std_logic;
+
+        -- SD-Karte (grosser Steckplatz) fuer die Bestenliste
+        SDC1_CDn    : in  std_logic := '1';
+        SDC1_WP     : in  std_logic := '1';
+        SDC1_MISO   : in  std_logic := '1';
+        SDC1_PWRn   : out std_logic;
+        SDC1_CSn    : out std_logic;
+        SDC1_CLK    : out std_logic;
+        SDC1_MOSI   : out std_logic;
 
         LED1        : out std_logic;
         LED2        : out std_logic;
@@ -315,6 +325,15 @@ architecture rtl of LINDWURM_IV_B is
     signal over_tmr  : integer range 0 to 255 := 0;
     signal msg_big, msg_small : integer range 0 to 15 := 0;
     signal txt_pix, txt_box : std_logic;
+
+    -- Bestenliste
+    signal hs_check, hs_entry, hs_inv, hs_fire, hs_show : std_logic := '0';
+    signal hs_left, hs_right : std_logic;
+    signal hs_step   : integer range -3 to 3 := 0;
+    signal hs_pix, hs_hl, hs_box : std_logic;
+    signal hs_score  : std_logic_vector(23 downto 0);
+    signal hs_inv_old : std_logic := '0'; -- im letzten Bild lief die Eingabe
+    signal over_tab  : std_logic := '0';  -- nach GAME OVER: Bestenliste zeigen
     signal auto_tx   : integer range 0 to PX_MAX := 312;
     signal auto_tmr  : integer range 0 to 15 := 0;
     signal a_by      : integer range 0 to 511 := 0;
@@ -354,7 +373,7 @@ architecture rtl of LINDWURM_IV_B is
     signal s1_lx     : lx_t := (others => (others => '0'));
     signal s1_cry    : std_logic_vector(1 downto 0) := "00";
     signal s1_cx, s1_cy : unsigned(3 downto 0) := (others => '0');
-    signal s1_pl, s1_bat, s1_blt, s1_exp, s1_hud, s1_dig, s1_life, s1_txt, s1_tbox, s1_de, s1_star : boolean := false;
+    signal s1_pl, s1_bat, s1_blt, s1_exp, s1_hud, s1_dig, s1_life, s1_txt, s1_hl, s1_tbox, s1_de, s1_star : boolean := false;
     signal s1_plx, s1_ply, s1_btx, s1_bty : unsigned(3 downto 0) := (others => '0');
     signal s1_bg_r, s1_bg_b : unsigned(7 downto 0) := (others => '0');
     signal s1_hs, s1_vs : std_logic := '1';
@@ -363,7 +382,7 @@ architecture rtl of LINDWURM_IV_B is
     signal s2_shead  : boolean := false;
     signal s2_cry    : integer range 0 to 3 := 0;
     signal s2_pl, s2_bat : integer range 0 to 3 := 0;
-    signal s2_blt, s2_exp, s2_hud, s2_dig, s2_life, s2_txt, s2_tbox, s2_de, s2_star : boolean := false;
+    signal s2_blt, s2_exp, s2_hud, s2_dig, s2_life, s2_txt, s2_hl, s2_tbox, s2_de, s2_star : boolean := false;
     signal s2_bg_r, s2_bg_b : unsigned(7 downto 0) := (others => '0');
     signal s2_hs, s2_vs : std_logic := '1';
 
@@ -546,6 +565,7 @@ begin
 
             if rx_strobe = '1' then act_cnt <= 7; end if;
             snd_start <= '0';
+            hs_check <= '0'; hs_inv <= '0';
             g_we <= '0';
             snd_on := false; s_id := 0;
             active := over = '0' and die_tmr = 0 and ready_tmr = 0 and clear_tmr = 0;
@@ -558,7 +578,7 @@ begin
 
             if rst = '1' then
                 new_game('1');
-                mode <= M_TITLE; idle_cnt <= 0; over_tmr <= 0;
+                mode <= M_TITLE; idle_cnt <= 0; over_tmr <= 0; over_tab <= '0'; hs_inv_old <= '0';
                 eng <= E_IDLE; fire_old <= '0'; fire_hold <= '0';
                 macc_x <= 0; macc_y <= 0;
             else
@@ -613,6 +633,7 @@ begin
                         end if;
 
                         fire_hold <= '0';
+                        hs_inv_old <= hs_entry;
                         case mode is
                             when M_TITLE =>
                                 if fire_edge = '1' then
@@ -634,8 +655,15 @@ begin
                                     fire_hold <= '1';
                                 end if;
                             when M_OVER =>
+                                -- Punkte pruefen, solange noch GAME OVER steht
+                                if over_tmr = 5 and over_tab = '0' then hs_check <= '1'; end if;
+                                if over_tmr = 1 then over_tab <= '1'; end if;
                                 if over_tmr /= 0 then
                                     over_tmr <= over_tmr - 1;
+                                elsif hs_entry = '1' then
+                                    hs_inv <= '1'; hs_fire <= fire_edge;
+                                elsif hs_inv_old = '1' then
+                                    over_tmr <= 45; -- Eingabe gerade beendet: Feuer kurz sperren
                                 elsif fire_edge = '1' then
                                     new_game('0'); mode <= M_PLAY;
                                 elsif idle_cnt >= IDLE_FR then
@@ -873,7 +901,7 @@ begin
                                     if mode = M_DEMO then
                                         new_game('1'); mode <= M_TITLE; idle_cnt <= 0;
                                     else
-                                        mode <= M_OVER; over_tmr <= 180;
+                                        mode <= M_OVER; over_tmr <= 180; over_tab <= '0';
                                     end if;
                                 else
                                     lives <= lives - 1;
@@ -985,11 +1013,37 @@ begin
     ------------------------------------------------------------------
     -- Texte
     ------------------------------------------------------------------
-    msg_big   <= 9 when mode = M_TITLE else
+    msg_big   <= 0 when hs_show = '1' else
+                 9 when mode = M_TITLE else
                  1 when mode = M_OVER else
                  10 when clear_tmr /= 0 else
                  11 when ready_tmr /= 0 and over = '0' and mode = M_PLAY else 0;
-    msg_small <= 2 when hb = '1' and (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_tmr = 0)) else 0;
+    msg_small <= 2 when hb = '1' and (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_tmr = 0 and hs_entry = '0')) else 0;
+
+    ------------------------------------------------------------------
+    -- Bestenliste: im Titelbild nach der halben Leerlaufzeit und nach
+    -- GAME OVER; Datei LINDWURM.HIG auf der SD-Karte
+    ------------------------------------------------------------------
+    hs_show <= '1' when (mode = M_TITLE and idle_cnt >= IDLE_FR / 2) or (mode = M_OVER and over_tab = '1') else '0';
+    G_HS_SCORE: for i in 0 to 5 generate
+        hs_score(4 * i + 3 downto 4 * i) <= std_logic_vector(to_unsigned(score_bcd(i), 4));
+    end generate;
+
+    hs_left  <= keys(16#4B#) or keys(16#1E#) or j_left;
+    hs_right <= keys(16#4D#) or keys(16#20#) or j_right;
+
+    I_HS_STEP: entity work.HS_STEP
+        port map(clk => clk, rst => rst, tick => frame_tick, left => hs_left, right => hs_right, delta => drv_delta,
+                 m_strobe => m_strobe, m_dx => m_dx,
+                 step => hs_step);
+
+    I_HISCORE: entity work.HISCORE
+        generic map(FILE_NAME => "LINDWURMHIG", TITLE => "LINDWURM", ENTRY_SEC => 2 * IDLE_SEC, PWR_WAIT => SD_PWR_WAIT)
+        port map(clk => clk, rst => rst, hcnt => hcnt, vcnt => vcnt, score => hs_score, check => hs_check,
+                 entry => hs_entry, in_v => hs_inv, step => hs_step, fire => hs_fire, show => hs_show,
+                 pix => hs_pix, hl => hs_hl, box => hs_box,
+                 SD_CDn => SDC1_CDn, SD_WP => SDC1_WP, SD_PWRn => SDC1_PWRn, SD_CSn => SDC1_CSn,
+                 SD_CLK => SDC1_CLK, SD_MOSI => SDC1_MOSI, SD_MISO => SDC1_MISO);
 
     I_TEXT: entity work.TEXT_OVERLAY
         port map(clk => clk, hcnt => hcnt, vcnt => vcnt, msg_big => msg_big, msg_small => msg_small,
@@ -1090,8 +1144,9 @@ begin
             s1_bg_b <= to_unsigned(20 + y / 24, 8);
             s1_star <= y >= 16 and (xu(9 downto 3) xor yu(8 downto 2)) = "0110101" and xu(2 downto 0) = "011" and yu(1 downto 0) = "01";
 
-            s1_txt  <= txt_pix = '1';
-            s1_tbox <= txt_box = '1';
+            s1_txt  <= txt_pix = '1' or hs_pix = '1';
+            s1_hl   <= hs_pix = '1' and hs_hl = '1';
+            s1_tbox <= txt_box = '1' or hs_box = '1';
             s1_de   <= hcnt < H_VIS and vcnt < V_VIS;
             if hcnt >= H_VIS + H_FP and hcnt < H_VIS + H_FP + H_SYNC then s1_hs <= '0'; else s1_hs <= '1'; end if;
             if vcnt >= V_VIS + V_FP and vcnt < V_VIS + V_FP + V_SYNC then s1_vs <= '0'; else s1_vs <= '1'; end if;
@@ -1138,7 +1193,7 @@ begin
                 s2_bat <= 0;
             end if;
             s2_blt <= s1_blt; s2_exp <= s1_exp; s2_hud <= s1_hud; s2_dig <= s1_dig; s2_life <= s1_life;
-            s2_txt <= s1_txt; s2_tbox <= s1_tbox; s2_de <= s1_de; s2_star <= s1_star;
+            s2_txt <= s1_txt; s2_hl <= s1_hl; s2_tbox <= s1_tbox; s2_de <= s1_de; s2_star <= s1_star;
             s2_bg_r <= s1_bg_r; s2_bg_b <= s1_bg_b;
             s2_hs <= s1_hs; s2_vs <= s1_vs;
 
@@ -1196,6 +1251,7 @@ begin
                 rr := "00" & rr(7 downto 2); gg := "00" & gg(7 downto 2); bb := "00" & bb(7 downto 2);
             end if;
             if s2_txt then rr := x"FF"; gg := x"FF"; bb := x"FF"; end if;
+            if s2_hl then gg := x"D0"; bb := x"40"; end if;
             if not s2_de then rr := x"00"; gg := x"00"; bb := x"00"; end if;
 
             if HDMI_FORMAT then

@@ -72,6 +72,7 @@ entity SPINNENNETZ_IV_B is
         INIT_WAIT_FRAMES : integer range 1 to 63 := 30;
         IDLE_SEC         : integer range 1 to 60 := 15; -- ohne Eingabe so lange bis zur Vorfuehrung
         START_LIVES      : integer range 1 to 7 := 3;
+        SD_PWR_WAIT      : integer := 6300000; -- Karte aus- und einschalten, je 0,25 s
         SIM_FAST_TICK    : boolean := false  -- nur Simulation: Spieltakt pro Zeile statt pro Bild
     );
     port(
@@ -94,6 +95,15 @@ entity SPINNENNETZ_IV_B is
         DAC_SDATA   : out std_logic;
         DAC_SYNCn   : out std_logic;
         DAC_LDACn   : out std_logic;
+
+        -- SD-Karte (grosser Slot) fuer die Bestenliste
+        SDC1_CDn    : in  std_logic := '1';
+        SDC1_WP     : in  std_logic := '1';
+        SDC1_MISO   : in  std_logic := '1';
+        SDC1_PWRn   : out std_logic;
+        SDC1_CSn    : out std_logic;
+        SDC1_CLK    : out std_logic;
+        SDC1_MOSI   : out std_logic;
 
         LED1        : out std_logic;
         LED2        : out std_logic;
@@ -416,6 +426,13 @@ architecture rtl of SPINNENNETZ_IV_B is
     signal over_tmr  : integer range 0 to 255 := 0;
     signal msg_big, msg_small : integer range 0 to 15 := 0;
     signal txt_pix, txt_box : std_logic;
+    -- Bestenliste
+    signal hs_check, hs_entry, hs_inv, hs_fire, hs_show : std_logic := '0';
+    signal hs_step   : integer range -3 to 3 := 0;
+    signal hs_pix, hs_hl, hs_box : std_logic;
+    signal hs_score  : std_logic_vector(23 downto 0);
+    signal hs_inv_old : std_logic := '0'; -- im letzten Bild lief die Eingabe
+    signal over_tab  : std_logic := '0';  -- nach GAME OVER: Bestenliste zeigen
     signal auto_tl   : integer range 0 to 15 := 0;
     signal auto_tmr  : integer range 0 to 15 := 0;
     signal a_prio    : integer range -1 to 1023 := -1;
@@ -497,7 +514,7 @@ architecture rtl of SPINNENNETZ_IV_B is
 
     -- Bildaufbau
     signal s1_fb     : integer range 0 to 3 := 0;
-    signal s1_hud, s1_dig, s1_life, s1_qk, s1_txt, s1_tbox, s1_de : boolean := false;
+    signal s1_hud, s1_dig, s1_life, s1_qk, s1_txt, s1_hl, s1_tbox, s1_de : boolean := false;
     signal s1_bg_b   : unsigned(7 downto 0) := (others => '0');
     signal s1_hs, s1_vs : std_logic := '1';
 
@@ -641,6 +658,7 @@ begin
 
             if rx_strobe = '1' then act_cnt <= 7; end if;
             snd_start <= '0';
+            hs_check <= '0'; hs_inv <= '0';
             snd_on := false; s_id := 0;
             active := over = '0' and die_tmr = 0 and ready_tmr = 0 and clear_tmr = 0;
 
@@ -652,7 +670,7 @@ begin
             if rst = '1' then
                 new_game('1');
                 mode <= M_TITLE; idle_cnt <= 0; over_tmr <= 0;
-                eng <= E_IDLE; fire_old <= '0'; fire_hold <= '0'; quake_old <= '0';
+                over_tab <= '0'; eng <= E_IDLE; fire_old <= '0'; fire_hold <= '0'; quake_old <= '0';
                 macc_x <= 0; mpos <= 0; held_l <= '0'; held_r <= '0';
             else
                 case eng is
@@ -734,6 +752,7 @@ begin
                         if quake_tmr /= 0 then quake_tmr <= quake_tmr - 1; end if;
 
                         fire_hold <= '0';
+                        hs_inv_old <= hs_entry;
                         case mode is
                             when M_TITLE =>
                                 if fire_edge = '1' then
@@ -755,8 +774,18 @@ begin
                                     fire_hold <= not fcnt(4) or (a_near and not fcnt(5));
                                 end if;
                             when M_OVER =>
+                                -- Punkte pruefen, solange noch GAME OVER steht
+                                if over_tmr = 5 and over_tab = '0' then hs_check <= '1'; end if;
+                                if over_tmr = 1 then over_tab <= '1'; end if;
                                 if over_tmr /= 0 then
                                     over_tmr <= over_tmr - 1;
+                                elsif hs_entry = '1' then
+                                    hs_inv <= '1'; hs_fire <= fire_edge;
+                                    hs_step <= clamp(st, -3, 3);
+                                    over_tmr <= 0;
+                                elsif hs_inv_old = '1' then
+                                    -- Eingabe gerade beendet: Feuer kurz sperren
+                                    over_tmr <= 45;
                                 elsif fire_edge = '1' then
                                     new_game('0'); mode <= M_PLAY;
                                 elsif idle_cnt >= IDLE_FR then
@@ -1051,7 +1080,7 @@ begin
                                     if mode = M_DEMO then
                                         new_game('1'); mode <= M_TITLE; idle_cnt <= 0;
                                     else
-                                        mode <= M_OVER; over_tmr <= 180;
+                                        mode <= M_OVER; over_tmr <= 180; over_tab <= '0';
                                     end if;
                                 else
                                     lives <= lives - 1;
@@ -1117,15 +1146,31 @@ begin
     ------------------------------------------------------------------
     -- Texte
     ------------------------------------------------------------------
-    msg_big   <= 12 when mode = M_TITLE else
+    -- Titelbild und Bestenliste wechseln sich ab, bis die Vorfuehrung beginnt
+    hs_show <= '1' when (mode = M_TITLE and idle_cnt >= IDLE_FR / 2) or (mode = M_OVER and over_tab = '1') else '0';
+
+    msg_big   <= 0 when hs_show = '1' else
+                 12 when mode = M_TITLE else
                  1 when mode = M_OVER else
                  10 when clear_tmr /= 0 else
                  11 when ready_tmr /= 0 and over = '0' and mode = M_PLAY else 0;
-    msg_small <= 2 when hb = '1' and (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_tmr = 0)) else 0;
+    msg_small <= 2 when hb = '1' and (mode = M_TITLE or mode = M_DEMO or (mode = M_OVER and over_tmr = 0 and hs_entry = '0')) else 0;
 
     I_TEXT: entity work.TEXT_OVERLAY
         port map(clk => clk, hcnt => hcnt, vcnt => vcnt, msg_big => msg_big, msg_small => msg_small,
                  pix => txt_pix, box => txt_box);
+
+    G_HSS: for i in 0 to 5 generate
+        hs_score(4 * i + 3 downto 4 * i) <= std_logic_vector(to_unsigned(score_bcd(i), 4));
+    end generate;
+
+    I_HISCORE: entity work.HISCORE
+        generic map(FILE_NAME => "SPINNENNHIG", TITLE => "SPINNENNETZ", ENTRY_SEC => 2 * IDLE_SEC, PWR_WAIT => SD_PWR_WAIT)
+        port map(clk => clk, rst => rst, hcnt => hcnt, vcnt => vcnt, score => hs_score, check => hs_check,
+                 entry => hs_entry, in_v => hs_inv, step => hs_step, fire => hs_fire, show => hs_show,
+                 pix => hs_pix, hl => hs_hl, box => hs_box,
+                 SD_CDn => SDC1_CDn, SD_WP => SDC1_WP, SD_PWRn => SDC1_PWRn, SD_CSn => SDC1_CSn,
+                 SD_CLK => SDC1_CLK, SD_MOSI => SDC1_MOSI, SD_MISO => SDC1_MISO);
 
     ------------------------------------------------------------------
     -- Zeichnen: Ablauf je Bild
@@ -1490,8 +1535,9 @@ begin
             end loop;
 
             s1_bg_b <= to_unsigned(6 + y / 32, 8);
-            s1_txt  <= txt_pix = '1';
-            s1_tbox <= txt_box = '1';
+            s1_txt  <= txt_pix = '1' or hs_pix = '1';
+            s1_hl   <= hs_pix = '1' and hs_hl = '1';
+            s1_tbox <= txt_box = '1' or hs_box = '1';
             s1_de   <= hcnt < H_VIS and vcnt < V_VIS;
             if hcnt >= H_VIS + H_FP and hcnt < H_VIS + H_FP + H_SYNC then s1_hs <= '0'; else s1_hs <= '1'; end if;
             if vcnt >= V_VIS + V_FP and vcnt < V_VIS + V_FP + V_SYNC then s1_vs <= '0'; else s1_vs <= '1'; end if;
@@ -1512,6 +1558,7 @@ begin
                 rr := "00" & rr(7 downto 2); gg := "00" & gg(7 downto 2); bb := "00" & bb(7 downto 2);
             end if;
             if s1_txt then rr := x"FF"; gg := x"FF"; bb := x"FF"; end if;
+            if s1_hl then rr := SPI_C(23 downto 16); gg := SPI_C(15 downto 8); bb := SPI_C(7 downto 0); end if;
             if not s1_de then rr := x"00"; gg := x"00"; bb := x"00"; end if;
 
             if HDMI_FORMAT then

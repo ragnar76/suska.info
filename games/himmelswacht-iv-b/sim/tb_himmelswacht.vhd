@@ -105,7 +105,7 @@ begin
         send(x"39"); wait for 100 us; send(x"B9");
         assert over = '1' report "Feuer direkt nach GAME OVER startet ein Spiel" severity error;
         -- ohne Eingabe nach IDLE_SEC in die Vorfuehrung
-        wait until over = '0' for 200 ms;
+        wait until over = '0' for 500 ms; -- mit Zeit fuer die Namenseingabe
         wait for 1 us;
         assert over = '0' and msg_big = 0 report "keine Vorfuehrung nach GAME OVER" severity error;
         report "GAME OVER ok, Vorfuehrung ab " & time'image(now);

@@ -83,6 +83,7 @@ begin
         end procedure;
         variable sc0, p0, l0, aj, c0 : integer;
         alias hold      is << signal .tb_spinnennetz.DUT.sim_hold  : std_logic >>;
+        alias hs_entry  is << signal .tb_spinnennetz.DUT.hs_entry  : std_logic >>;
         alias pl        is << signal .tb_spinnennetz.DUT.pl        : integer range 0 to 15 >>;
         alias over      is << signal .tb_spinnennetz.DUT.over      : std_logic >>;
         alias msg_big   is << signal .tb_spinnennetz.DUT.msg_big   : integer range 0 to 15 >>;
@@ -166,6 +167,14 @@ begin
         report "GAME OVER bei " & time'image(now) & ", Punkte " & integer'image(score);
         send(x"39"); wait for 100 us; send(x"B9");
         assert over = '1' report "Feuer direkt nach GAME OVER startet ein Spiel" severity error;
+        -- Bestenliste: drei Buchstaben mit Feuer bestaetigen
+        wait until hs_entry = '1' for 20 ms;
+        assert hs_entry = '1' report "keine Namenseingabe" severity error;
+        wait for 8 ms;
+        for i in 1 to 3 loop
+            send(x"39"); wait for 100 us; send(x"B9"); wait for 2 ms;
+        end loop;
+        assert hs_entry = '0' and over = '1' report "Namenseingabe endet nicht" severity error;
         wait until over = '0' for 200 ms;
         wait for 1 us;
         assert over = '0' and msg_big /= 1 report "keine Vorfuehrung nach GAME OVER" severity error;

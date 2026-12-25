@@ -31,11 +31,42 @@ Du bist eine Spinne am Rand deines Netzes. Das Netz hat 16 Bahnen und wird von v
 - Eine Welle ist geschafft, wenn keiner mehr nachkommt und kein Gegner mehr im Netz ist; die am Rand verschwinden dann einfach. Dann erscheint „WAVE CLEARED“. Jede Welle hat eine neue Netzform und neue Farben: Kreis, Quadrat, Rinne (offen), Stern, Dreieck, Ebene (offen), Blume, Zacken (offen), dann wieder von vorn. Bei offenen Formen geht es am Ende nicht weiter. Mit jeder Welle kommen mehr Gegner, schneller und dichter.
 - Oben links die Punkte, in der Mitte die Welle.
 - Nach dem Einschalten erscheint das Titelbild mit „PRESS BUTTON TO PLAY“, Feuer startet ein Spiel. Nach dem letzten Leben erscheint „GAME OVER“, Feuer ist dann 3 s gesperrt. Darunter steht „(c) by suska.info“.
+- **Bestenliste:** Fünf Plätze mit drei Zeichen. Das Titelbild wechselt nach 7,5 s dorthin. Wer es nach „GAME OVER“ in die Liste schafft, wählt die Zeichen mit Driving Controller, Joystick, Maus oder Cursortasten und bestätigt jedes mit Feuer. Nach 30 s ohne Eingabe gilt der Name, wie er dasteht.
 - **Vorführung:** Kommt 15 s lang keine Eingabe (Titelbild, GAME OVER) oder während eines Spiels 60 s lang keine, spielt der Computer vor, mit Ton. Er zielt auf Gegner im Netz, läuft nie in einen Gegner am Rand, bleibt stehen und feuert, wenn einer daneben kauert, und schießt sonst in Stößen, verliert also irgendwann. Feuer startet ein eigenes Spiel, jede andere Eingabe führt zum Titelbild. Die Zeit stellt das Generic `IDLE_SEC` ein.
 - Die Maus ist eingeschaltet. Joystick 0 teilt sich beim Atari den Anschluss mit der Maus und wird deshalb nicht gemeldet; Joystick und Driving Controller gehören an X6.
 - **Schalter 10 oben:** Ton an, **unten:** stumm.
 
 LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 PLL nicht eingerastet.
+
+## Bestenliste auf SD-Karte
+
+1. SD-Karte mit FAT12, FAT16 oder FAT32 formatieren (nicht exFAT, keine GPT-Partitionstabelle).
+2. Karte in den großen Slot „SD-Card“ stecken. Unter der Bestenliste steht dann „SD CARD OK NEW FILE“.
+3. Beim ersten Eintrag in die Bestenliste legt das Spiel `SPINNENN.HIG` im Hauptverzeichnis an, danach steht dort „SD CARD OK“. Am Computer ist das eine Textdatei.
+
+| Meldung | Bedeutung |
+|---|---|
+| NO SD CARD | keine Karte im Slot |
+| SD CARD OK NEW FILE | die Datei fehlt noch und wird beim ersten Eintrag angelegt |
+| SD CARD OK | Datei geladen, neue Einträge werden gespeichert |
+| FILE NOT USABLE | `SPINNENN.HIG` ist da, aber nicht genau 512 Byte groß, schreibgeschützt oder im Aufbau verändert |
+| WRITE PROTECTED | Schieber an der Karte steht auf Schreibschutz |
+| SD CARD FULL | kein Platz mehr auf der Karte oder im Hauptverzeichnis |
+| NO FAT FORMAT | kein lesbares FAT-Dateisystem |
+| SD CARD ERROR | Karte antwortet nicht richtig |
+
+- **Es wird auf jede FAT-Karte im Slot geschrieben**, auch auf eine Atari-Festplattenkarte, wenn ihre erste Partition ein für den PC lesbares FAT hat. Wer das nicht will, nimmt für die Spiele eine eigene Karte oder schiebt den Schreibschutz vor.
+- Beim Anlegen kommen erst die Daten, dann die Dateitabelle, zuletzt der Verzeichniseintrag. Danach überschreibt das Spiel nur noch den einen Datensektor der Datei. Eine unbrauchbare Datei gleichen Namens bleibt unangetastet.
+- Ohne Karte gilt die Liste bis zum Ausschalten. Kommt eine Karte mit Datei erst später dazu, gilt deren Liste.
+- Zum Zurücksetzen die Datei auf der Karte löschen oder die mitgelieferte leere `SPINNENN.HIG` darüberkopieren.
+
+Module: `rtl/sd_file.vhd` (Karte, FAT, eine Datei laden, anlegen und überschreiben), `rtl/hiscore.vhd` (Liste, Eingabe, Anzeige).
+
+```bash
+python3 sim/test_sd.py /tmp/sdtest           # Kartenteil gegen 26 Abbilder (mkfs.fat, sfdisk, mtools, GHDL)
+python3 sim/test_hiscore.py /tmp/hstest      # ganzes Spiel: Name eingeben, speichern, wieder laden
+python3 sim/test_hiscore.py /tmp/hstest neu  # dasselbe mit einer Karte ohne die Datei
+```
 
 ## Aufbau
 
@@ -49,12 +80,12 @@ LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 
   - **Spiel-Engine:** Zustandsautomat nach jedem Bild: Eingabe, Schüsse, Gegner (einer pro Takt), Giftblasen, Treffer (ein Schuss pro Takt gegen alle Gegner), freie Plätze für neue Gegner und geplatzte Kokons, Ziel für die Vorführung, Wellenende, Punkte in BCD.
 - `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
 
-Belegung: 8.453 Logikelemente (10 %), 161 M9K-Blöcke (160 für den Bildspeicher), 4 Multiplizierer (9 Bit); Timing in allen Ecken erfüllt (Setup-Reserve +11,6 ns, Hold +0,145 ns).
+Belegung: 13.198 Logikelemente (16 %), 164 M9K-Blöcke (160 für den Bildspeicher), 4 Multiplizierer (9 Bit); Timing in allen Ecken erfüllt.
 
 ## Simulation
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sn_sound.vhd rtl/spinnennetz_iv_b.vhd sim/tb_spinnennetz.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sn_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/spinnennetz_iv_b.vhd sim/tb_spinnennetz.vhd
 ghdl -e --std=08 tb_spinnennetz
 ghdl -r --std=08 tb_spinnennetz --assert-level=error --stop-time=4000ms
 ```
@@ -64,7 +95,7 @@ Zwei Instanzen mit `SIM_FAST_TICK`. Die erste (`START_LIVES` = 2) prüft Titelbi
 Diese Testbench läuft lange, weil der Bildspeicher Takt für Takt mitsimuliert wird. Die Regeln am Rand prüft die kürzere `sim/tb_regeln.vhd` (eine Instanz, Spinne bleibt stehen): zweistufiges Netzbeben (erst alle, dann genau einer, bevorzugt am Rand), sofortiger Biss, wenn ein Gegner in der Bahn der Spinne landet, Wellenende trotz Gegnern am Rand und ein Treffer im Sprung.
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sn_sound.vhd rtl/spinnennetz_iv_b.vhd sim/tb_regeln.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sn_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/spinnennetz_iv_b.vhd sim/tb_regeln.vhd
 ghdl -e --std=08 tb_regeln
 ghdl -r --std=08 tb_regeln --stop-time=1500ms
 ```
@@ -74,7 +105,7 @@ ghdl -r --std=08 tb_regeln --stop-time=1500ms
 `sim/tb_screenshot.vhd` zeichnet zwei Bilder als PPM auf: das Titelbild und eine Szene aus der Vorführung. Das interne Signal `sim_hold` schaltet dafür `SIM_FAST_TICK` ab, dann wird zwei Bilder gewartet (zeichnen, anzeigen) und das dritte aufgezeichnet. In der Synthese ist `sim_hold` immer `'0'` und fällt weg. Die fertigen Bilder stehen auf [suska.info](https://suska.info/) unter „Games“.
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sn_sound.vhd rtl/spinnennetz_iv_b.vhd sim/tb_screenshot.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/sn_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/spinnennetz_iv_b.vhd sim/tb_screenshot.vhd
 ghdl -e --std=08 tb_screenshot
 ghdl -r --std=08 tb_screenshot --stop-time=4000ms
 convert titel.ppm titel.png; convert spiel.ppm spiel.png

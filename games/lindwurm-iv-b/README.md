@@ -28,12 +28,44 @@ In einer Höhle voller Kristalle windet sich ein Lindwurm von oben nach unten. S
 - Ist der ganze Wurm weg, erscheint „WAVE CLEARED“. Der nächste Wurm ist länger, ab Welle 4 doppelt so schnell, und die Kristalle wechseln die Farbe.
 - Oben links die Punkte, in der Mitte die Welle.
 - Nach dem Einschalten erscheint das Titelbild mit „PRESS BUTTON TO PLAY“, Feuer startet ein Spiel. Nach dem letzten Leben erscheint „GAME OVER“, Feuer ist dann 3 s gesperrt. Darunter steht „(c) by suska.info“.
+- **Bestenliste:** Fünf Plätze mit drei Zeichen. Das Titelbild wechselt nach 7,5 s dorthin. Wer es nach „GAME OVER“ in die Liste schafft, wählt die Zeichen mit Driving Controller, Joystick, Maus oder Cursortasten und bestätigt jedes mit Feuer. Nach 30 s ohne Eingabe gilt der Name, wie er dasteht.
 - **Vorführung:** Kommt 15 s lang keine Eingabe (Titelbild, GAME OVER) oder während eines Spiels 60 s lang keine, spielt der Computer vor, mit Ton. Feuer startet ein eigenes Spiel, jede andere Eingabe führt zum Titelbild. Die Zeit stellt das Generic `IDLE_SEC` ein.
 - Die Maus ist eingeschaltet. Joystick 0 teilt sich beim Atari den Anschluss mit der Maus und wird deshalb nicht gemeldet; Joystick und Driving Controller gehören an X6.
 - Die Maus läuft über den AVR: Er reicht sie als relative IKBD-Mauspakete weiter (auf dem Board getestet).
 - **Schalter 10 oben:** Ton an, **unten:** stumm.
 
 LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 PLL nicht eingerastet.
+
+## Bestenliste auf SD-Karte
+
+1. SD-Karte mit FAT12, FAT16 oder FAT32 formatieren (nicht exFAT, keine GPT-Partitionstabelle).
+2. Karte in den großen Slot „SD-Card“ stecken. Unter der Bestenliste steht dann „SD CARD OK NEW FILE“.
+3. Beim ersten Eintrag in die Bestenliste legt das Spiel `LINDWURM.HIG` im Hauptverzeichnis an, danach steht dort „SD CARD OK“. Am Computer ist das eine Textdatei.
+
+| Meldung | Bedeutung |
+|---|---|
+| NO SD CARD | keine Karte im Slot |
+| SD CARD OK NEW FILE | die Datei fehlt noch und wird beim ersten Eintrag angelegt |
+| SD CARD OK | Datei geladen, neue Einträge werden gespeichert |
+| FILE NOT USABLE | `LINDWURM.HIG` ist da, aber nicht genau 512 Byte groß, schreibgeschützt oder im Aufbau verändert |
+| WRITE PROTECTED | Schieber an der Karte steht auf Schreibschutz |
+| SD CARD FULL | kein Platz mehr auf der Karte oder im Hauptverzeichnis |
+| NO FAT FORMAT | kein lesbares FAT-Dateisystem |
+| SD CARD ERROR | Karte antwortet nicht richtig |
+
+- **Es wird auf jede FAT-Karte im Slot geschrieben**, auch auf eine Atari-Festplattenkarte, wenn ihre erste Partition ein für den PC lesbares FAT hat. Wer das nicht will, nimmt für die Spiele eine eigene Karte oder schiebt den Schreibschutz vor.
+- Beim Anlegen kommen erst die Daten, dann die Dateitabelle, zuletzt der Verzeichniseintrag. Danach überschreibt das Spiel nur noch den einen Datensektor der Datei. Eine unbrauchbare Datei gleichen Namens bleibt unangetastet.
+- Ohne Karte gilt die Liste bis zum Ausschalten. Kommt eine Karte mit Datei erst später dazu, gilt deren Liste.
+- Zum Zurücksetzen die Datei auf der Karte löschen oder die mitgelieferte leere `LINDWURM.HIG` darüberkopieren.
+
+Module: `rtl/sd_file.vhd` (Karte, FAT, eine Datei laden, anlegen und überschreiben), `rtl/hiscore.vhd` (Liste, Eingabe, Anzeige), `rtl/hs_step.vhd` (macht aus allen Eingaben die Buchstabenschritte).
+
+```bash
+python3 sim/test_hiscore.py /tmp/hstest      # ganzes Spiel: Name eingeben, speichern, wieder laden
+python3 sim/test_hiscore.py /tmp/hstest neu  # dasselbe mit einer Karte ohne die Datei
+```
+
+Die Tests des Kartenteils liegen bei Spinnennetz (`sim/test_sd.py`), die Module sind in allen Spielen gleich.
 
 ## Aufbau
 
@@ -47,12 +79,12 @@ LEDs: LED1 Herzschlag, LED2 Byte vom AVR, LED3 Driving Controller erkannt, LED4 
   - **Bildaufbau** ohne Bildspeicher in drei Registerstufen: Am Zeilenanfang wird festgehalten, welche Glieder die nächste Zeile schneiden. Im Bild werden dann Glieder, Kanone und Fledermaus verglichen, die Bildpunkte kommen aus kleinen Bildern (16 × 16, drei Farben).
 - `rtl/pll_25m.vhd`: 16 MHz → 25,17 MHz.
 
-Belegung: 8.881 Logikelemente (11 %), 2 M9K-Blöcke für das Kristallfeld; Timing in allen Ecken erfüllt (Reserve +0,149 ns).
+Belegung: 13.751 Logikelemente (17 %), 2 M9K-Blöcke für das Kristallfeld; Timing in allen Ecken erfüllt.
 
 ## Simulation
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/worm_sound.vhd rtl/lindwurm_iv_b.vhd sim/tb_lindwurm.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/worm_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/lindwurm_iv_b.vhd sim/tb_lindwurm.vhd
 ghdl -e --std=08 tb_lindwurm
 ghdl -r --std=08 tb_lindwurm --assert-level=error --stop-time=6000ms
 ```
@@ -64,7 +96,7 @@ Zwei Instanzen mit `SIM_FAST_TICK`. Die erste (`START_LIVES` = 2) prüft Titelbi
 `sim/tb_screenshot.vhd` zeichnet zwei Bilder als PPM auf: das Titelbild und eine Szene aus der Vorführung (Wurm angeschossen, möglichst mit Fledermaus). Das interne Signal `sim_hold` hält dafür `SIM_FAST_TICK` an. In der Synthese ist es immer `'0'` und fällt weg. Fertige Bilder liegen in `screenshots/`.
 
 ```bash
-ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/worm_sound.vhd rtl/lindwurm_iv_b.vhd sim/tb_screenshot.vhd
+ghdl -a --std=08 sim/pll_25m_sim.vhd rtl/text_overlay.vhd rtl/ikbd.vhd rtl/drive_input.vhd rtl/worm_sound.vhd rtl/sd_file.vhd rtl/hiscore.vhd rtl/hs_step.vhd rtl/lindwurm_iv_b.vhd sim/tb_screenshot.vhd
 ghdl -e --std=08 tb_screenshot
 ghdl -r --std=08 tb_screenshot --stop-time=4000ms
 convert titel.ppm titel.png; convert spiel.ppm spiel.png
