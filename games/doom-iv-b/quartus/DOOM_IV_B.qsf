@@ -1,0 +1,238 @@
+# Doom-Core fuer die Suska-IV-B - Quartus Prime Lite 24.1
+# Geraet und Pins aus Configware 2K26A (SUSKA_IV_B_FALCON_68K30_TOP.qsf) uebernommen.
+
+set_global_assignment -name DEVICE 10CL080YU484C8G
+set_global_assignment -name FAMILY "Cyclone 10 LP"
+set_global_assignment -name TOP_LEVEL_ENTITY DOOM_IV_B
+set_global_assignment -name LAST_QUARTUS_VERSION "24.1std.0 Lite Edition"
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name NUM_PARALLEL_PROCESSORS ALL
+set_global_assignment -name MIN_CORE_JUNCTION_TEMP 0
+set_global_assignment -name MAX_CORE_JUNCTION_TEMP 85
+set_global_assignment -name NOMINAL_CORE_SUPPLY_VOLTAGE 1.2V
+set_global_assignment -name STRATIX_DEVICE_IO_STANDARD "3.3-V LVTTL"
+set_global_assignment -name ENABLE_OCT_DONE OFF
+set_global_assignment -name ENABLE_CONFIGURATION_PINS OFF
+set_global_assignment -name ENABLE_BOOT_SEL_PIN OFF
+set_global_assignment -name CRC_ERROR_OPEN_DRAIN OFF
+set_global_assignment -name CYCLONEII_RESERVE_NCEO_AFTER_CONFIGURATION "USE AS REGULAR IO"
+# Nicht benutzte Pins (Flash, USB, SD, AVR-Handshake ...) bleiben hochohmige Eingaenge mit Pull-up.
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-STATED WITH WEAK PULL-UP"
+
+set_global_assignment -name VHDL_FILE ../rtl/pll_sys.vhd
+set_global_assignment -name VHDL_FILE ../rtl/font_pkg.vhd
+set_global_assignment -name VHDL_FILE ../rtl/sdram_ctrl.vhd
+set_global_assignment -name VHDL_FILE ../rtl/ikbd.vhd
+set_global_assignment -name VHDL_FILE ../rtl/spi_sd.vhd
+set_global_assignment -name VHDL_FILE ../rtl/video.vhd
+set_global_assignment -name VHDL_FILE ../rtl/fm_pkg.vhd
+set_global_assignment -name VHDL_FILE ../rtl/sound.vhd
+set_global_assignment -name VHDL_FILE ../rtl/soc.vhd
+set_global_assignment -name VHDL_FILE ../rtl/doom_iv_b.vhd
+set_global_assignment -name VERILOG_FILE ../rtl/boot_rom.v
+set_global_assignment -name VERILOG_FILE ../rtl/cpu_wrap.v
+set_global_assignment -name VERILOG_FILE ../rtl/VexRiscv.v
+set_global_assignment -name SEARCH_PATH ../rtl
+set_global_assignment -name OPTIMIZATION_MODE "HIGH PERFORMANCE EFFORT"
+set_global_assignment -name SDC_FILE doom_iv_b.sdc
+set_global_assignment -name VHDL_INPUT_VERSION VHDL_2008
+
+# Pins
+set_location_assignment PIN_T21 -to CLK_IN6
+set_location_assignment PIN_H19 -to LED1
+set_location_assignment PIN_G18 -to LED2
+set_location_assignment PIN_F17 -to LED3
+set_location_assignment PIN_F19 -to LED4
+set_location_assignment PIN_W1 -to RESET_COREn
+set_location_assignment PIN_V1 -to RESETn
+set_location_assignment PIN_AA3 -to VDAC_CLK
+set_location_assignment PIN_V11 -to V_B[0]
+set_location_assignment PIN_Y10 -to V_B[1]
+set_location_assignment PIN_V10 -to V_B[2]
+set_location_assignment PIN_V9 -to V_B[3]
+set_location_assignment PIN_Y8 -to V_B[4]
+set_location_assignment PIN_Y7 -to V_B[5]
+set_location_assignment PIN_Y6 -to V_B[6]
+set_location_assignment PIN_V5 -to V_B[7]
+set_location_assignment PIN_Y4 -to V_B[8]
+set_location_assignment PIN_Y3 -to V_B[9]
+set_location_assignment PIN_AB3 -to V_G[0]
+set_location_assignment PIN_U9 -to V_G[1]
+set_location_assignment PIN_AB4 -to V_G[2]
+set_location_assignment PIN_AA4 -to V_G[3]
+set_location_assignment PIN_AB5 -to V_G[4]
+set_location_assignment PIN_AA5 -to V_G[5]
+set_location_assignment PIN_AB6 -to V_G[6]
+set_location_assignment PIN_AA6 -to V_G[7]
+set_location_assignment PIN_AB7 -to V_G[8]
+set_location_assignment PIN_AA7 -to V_G[9]
+set_location_assignment PIN_Y2 -to V_HSYNC
+set_location_assignment PIN_V8 -to V_R[0]
+set_location_assignment PIN_W8 -to V_R[1]
+set_location_assignment PIN_W6 -to V_R[2]
+set_location_assignment PIN_W7 -to V_R[3]
+set_location_assignment PIN_AA8 -to V_R[4]
+set_location_assignment PIN_AA9 -to V_R[5]
+set_location_assignment PIN_AB8 -to V_R[6]
+set_location_assignment PIN_AA10 -to V_R[7]
+set_location_assignment PIN_AB9 -to V_R[8]
+set_location_assignment PIN_AB10 -to V_R[9]
+set_location_assignment PIN_Y1 -to V_VSYNC
+
+
+# Videoausgaenge direkt aus den I/O-Registern, damit alle Bits gleichzeitig schalten
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to V_R[*]
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to V_G[*]
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to V_B[*]
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to V_HSYNC
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to V_VSYNC
+
+set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
+set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
+set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
+
+# SDRAM AS4C16M32SC
+set_location_assignment PIN_E5 -to RAM_CLK
+set_location_assignment PIN_A15 -to RAM_CKE
+set_location_assignment PIN_C10 -to RAM_CSn
+set_location_assignment PIN_D10 -to RAM_RASn
+set_location_assignment PIN_E11 -to RAM_CASn
+set_location_assignment PIN_C13 -to RAM_WEn
+set_location_assignment PIN_C8 -to RAM_BA[0]
+set_location_assignment PIN_D7 -to RAM_BA[1]
+set_location_assignment PIN_D13 -to RAM_DQMn[0]
+set_location_assignment PIN_B17 -to RAM_DQMn[1]
+set_location_assignment PIN_E3 -to RAM_DQMn[2]
+set_location_assignment PIN_A9 -to RAM_DQMn[3]
+set_location_assignment PIN_C4 -to RAM_ADR[0]
+set_location_assignment PIN_C3 -to RAM_ADR[1]
+set_location_assignment PIN_E4 -to RAM_ADR[2]
+set_location_assignment PIN_B9 -to RAM_ADR[3]
+set_location_assignment PIN_A10 -to RAM_ADR[4]
+set_location_assignment PIN_B10 -to RAM_ADR[5]
+set_location_assignment PIN_B13 -to RAM_ADR[6]
+set_location_assignment PIN_A13 -to RAM_ADR[7]
+set_location_assignment PIN_B14 -to RAM_ADR[8]
+set_location_assignment PIN_A14 -to RAM_ADR[9]
+set_location_assignment PIN_C7 -to RAM_ADR[10]
+set_location_assignment PIN_D8 -to RAM_ADR[11]
+set_location_assignment PIN_A16 -to RAM_ADR[12]
+set_location_assignment PIN_B21 -to RAM_D[0]
+set_location_assignment PIN_C20 -to RAM_D[1]
+set_location_assignment PIN_C19 -to RAM_D[2]
+set_location_assignment PIN_D20 -to RAM_D[3]
+set_location_assignment PIN_D18 -to RAM_D[4]
+set_location_assignment PIN_D17 -to RAM_D[5]
+set_location_assignment PIN_D15 -to RAM_D[6]
+set_location_assignment PIN_C15 -to RAM_D[7]
+set_location_assignment PIN_A17 -to RAM_D[8]
+set_location_assignment PIN_A18 -to RAM_D[9]
+set_location_assignment PIN_B18 -to RAM_D[10]
+set_location_assignment PIN_A19 -to RAM_D[11]
+set_location_assignment PIN_B19 -to RAM_D[12]
+set_location_assignment PIN_A20 -to RAM_D[13]
+set_location_assignment PIN_B20 -to RAM_D[14]
+set_location_assignment PIN_C21 -to RAM_D[15]
+set_location_assignment PIN_D2 -to RAM_D[16]
+set_location_assignment PIN_E8 -to RAM_D[17]
+set_location_assignment PIN_E7 -to RAM_D[18]
+set_location_assignment PIN_E6 -to RAM_D[19]
+set_location_assignment PIN_G3 -to RAM_D[20]
+set_location_assignment PIN_F2 -to RAM_D[21]
+set_location_assignment PIN_F1 -to RAM_D[22]
+set_location_assignment PIN_E1 -to RAM_D[23]
+set_location_assignment PIN_B2 -to RAM_D[24]
+set_location_assignment PIN_B3 -to RAM_D[25]
+set_location_assignment PIN_A3 -to RAM_D[26]
+set_location_assignment PIN_B4 -to RAM_D[27]
+set_location_assignment PIN_A4 -to RAM_D[28]
+set_location_assignment PIN_A7 -to RAM_D[29]
+set_location_assignment PIN_A8 -to RAM_D[30]
+set_location_assignment PIN_B8 -to RAM_D[31]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_CLK
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_CKE
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_CSn
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_RASn
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_CASn
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_WEn
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_BA[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_BA[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_DQMn[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_DQMn[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_DQMn[2]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_DQMn[3]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_ADR[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_ADR[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_ADR[2]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_ADR[3]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_ADR[4]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_ADR[5]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_ADR[6]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_ADR[7]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_ADR[8]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_ADR[9]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_ADR[10]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_ADR[11]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_ADR[12]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[2]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[3]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[4]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[5]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[6]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[7]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[8]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[9]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[10]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[11]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[12]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[13]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[14]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[15]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[16]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[17]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[18]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[19]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[20]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[21]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[22]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[23]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[24]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[25]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[26]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[27]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[28]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[29]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[30]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to RAM_D[31]
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to RAM_CSn
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to RAM_RASn
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to RAM_CASn
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to RAM_WEn
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to RAM_BA[*]
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to RAM_ADR[*]
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to RAM_DQMn[*]
+set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to RAM_D[*]
+set_instance_assignment -name FAST_INPUT_REGISTER ON -to RAM_D[*]
+set_instance_assignment -name FAST_OUTPUT_ENABLE_REGISTER ON -to RAM_D[*]
+
+# Tastatur (AVR) und grosser SD-Slot
+set_location_assignment PIN_M2 -to KEYB_RxD
+set_location_assignment PIN_M1 -to KEYB_TxD
+set_location_assignment PIN_U17 -to SDC1_CLK
+set_location_assignment PIN_R16 -to SDC1_PWRn
+set_location_assignment PIN_T16 -to SDC1_MOSI
+set_location_assignment PIN_U19 -to SDC1_CSn
+set_location_assignment PIN_T17 -to SDC1_CDn
+set_location_assignment PIN_U15 -to SDC1_MISO
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to KEYB_RxD
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to SDC1_CDn
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to SDC1_MISO
+
+# Audio-DAC AD5302
+set_location_assignment PIN_U21 -to DAC_SCLK
+set_location_assignment PIN_U22 -to DAC_SYNCn
+set_location_assignment PIN_T20 -to DAC_SDATA
+set_location_assignment PIN_R22 -to DAC_LDACn

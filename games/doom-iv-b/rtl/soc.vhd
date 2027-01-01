@@ -1,0 +1,257 @@
+------------------------------------------------------------------------
+-- RISC-V-System: VexRiscv, Start-ROM, SDRAM, Textbild, Register.
+--   0x00000000  Start-ROM, 32 KB (nur lesen)
+--   0x40000000  SDRAM, 64 MB (ueber die Caches, Schreiben geht durch)
+--   0x80000000  Textbild 40 x 30: ein Zeichen je Wort, Farbe(7..6) Zeichen(5..0)
+--   0x80010000  CYCLES  Takte seit dem Start (lesen)
+--   0x80010004  MILLIS  Millisekunden seit dem Start (lesen)
+--   0x80010008  INFO    Bit 0: Simulation, Bit 1: Dateien schon im RAM,
+--                       Bit 31..16: Takt in 100 kHz (lesen)
+--   0x8001000C  LED     Bit 0..2 = LED1..LED3
+--   0x80010010  SIMOUT  Zeichen fuer die Simulation, Bit 31 beendet sie
+--   0x80010014  VIDEO   Bit 0: Grafik, Bit 1: Bildseite; lesen: Bit 1 sichtbare Seite
+--   0x80010018  KBD     Byte vom AVR, Bit 8 = gueltig, Lesen holt das naechste
+--   0x80010020  SPI8    schreiben: Byte senden; lesen: Ergebnis
+--   0x80010024  SPI32   schreiben: vier Bytes lesen; lesen: Ergebnis
+--   0x80010028  SPICTL  schreiben: Bit 0 CSn, 1 PWRn, 2 CRC loeschen, 15..8 Teiler
+--                       lesen: Bit 0 beschaeftigt, 1 CDn, 31..16 CRC
+--   0x8001002C  SOUND   schreiben: Bit 0 Ton an, 15..8 Musiklautstaerke; lesen: Position im Ring
+--   0x80010030  IRQACK  schreiben: Zeitgeber-Interrupt (alle 4 ms) quittieren
+--   0x80014000  Ton: Ringspeicher und Synthesizer, siehe sound.vhd
+--   0x80012000  Palette 256 x RGB888
+--   0x80020000  Bildspeicher Seite 0, 0x80030000 Seite 1 (nur ganze Worte)
+------------------------------------------------------------------------
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity SOC is
+    generic(
+        CLK_KHZ     : integer := 64500;
+        HDMI_FORMAT : boolean := true
+    );
+    port(
+        clk, rst, pclk, prst : in std_logic;
+        RAM_CKE, RAM_CSn, RAM_RASn, RAM_CASn, RAM_WEn : out std_logic;
+        RAM_BA   : out std_logic_vector(1 downto 0);
+        RAM_ADR  : out std_logic_vector(12 downto 0);
+        RAM_DQMn : out std_logic_vector(3 downto 0);
+        RAM_DI   : in  std_logic_vector(31 downto 0);
+        RAM_DO, RAM_DOE : out std_logic_vector(31 downto 0);
+        V_R, V_G, V_B : out std_logic_vector(9 downto 0);
+        V_HSYNC, V_VSYNC : out std_logic;
+        KEYB_RxD : in  std_logic;
+        KEYB_TxD : out std_logic;
+        SD_CDn, SD_MISO : in std_logic;
+        SD_PWRn, SD_CSn, SD_CLK, SD_MOSI : out std_logic;
+        sim_mode : in  std_logic_vector(1 downto 0);
+        led      : out std_logic_vector(2 downto 0);
+        DAC_SCLK, DAC_SDATA, DAC_SYNCn, DAC_LDACn : out std_logic;
+        snd_l, snd_r : out std_logic_vector(15 downto 0);
+        snd_stb  : out std_logic;
+        sim_we   : out std_logic;
+        sim_dat  : out std_logic_vector(31 downto 0)
+    );
+end entity;
+
+architecture rtl of SOC is
+    component cpu_wrap is
+        port(clk, reset, irq : in std_logic;
+             i_stb : out std_logic; i_adr : out std_logic_vector(29 downto 0); i_cti : out std_logic_vector(2 downto 0);
+             i_ack : in std_logic; i_dat : in std_logic_vector(31 downto 0);
+             d_stb, d_we : out std_logic; d_adr : out std_logic_vector(29 downto 0); d_cti : out std_logic_vector(2 downto 0);
+             d_sel : out std_logic_vector(3 downto 0); d_wdat : out std_logic_vector(31 downto 0);
+             d_ack : in std_logic; d_dat : in std_logic_vector(31 downto 0));
+    end component;
+    component boot_rom is
+        port(clk : in std_logic; a_adr, b_adr : in std_logic_vector(12 downto 0); a_q, b_q : out std_logic_vector(31 downto 0));
+    end component;
+    subtype w32 is std_logic_vector(31 downto 0);
+
+    signal i_stb, i_ack, d_stb, d_we, d_ack : std_logic;
+    signal i_adr, d_adr : std_logic_vector(29 downto 0);
+    signal i_cti, d_cti : std_logic_vector(2 downto 0);
+    signal d_sel : std_logic_vector(3 downto 0);
+    signal i_dat, d_dat, d_wdat : w32;
+
+    -- Start-ROM
+    signal i_rom, d_rom : w32;
+    signal io_q : w32 := (others => '0');
+    signal i_rack, d_rack, d_ioack : std_logic := '0';
+    signal i_mem, d_mem, d_io, d_isrom, i_isrom : std_logic;
+
+    -- Weg zum SDRAM: ein Auftrag zur Zeit, Schreiben wird sofort quittiert
+    type st_t is (B_IDLE, B_REQ, B_WR, B_RD);
+    signal st     : st_t := B_IDLE;
+    signal src_d  : std_logic := '0';
+    signal m_we   : std_logic := '0';
+    signal m_addr : std_logic_vector(23 downto 0) := (others => '0');
+    signal m_len  : std_logic_vector(2 downto 0) := "000";
+    signal m_wd, m_rd : w32 := (others => '0');
+    signal m_be   : std_logic_vector(3 downto 0) := "0000";
+    signal m_req, m_ready, m_wnext, m_rvalid, m_rlast : std_logic;
+
+    signal cyc, ms : unsigned(31 downto 0) := (others => '0');
+    signal ms_c    : integer range 0 to CLK_KHZ - 1 := 0;
+    signal t_we, p_we, f_we : std_logic := '0';
+    signal v_a     : std_logic_vector(14 downto 0) := (others => '0');
+    signal v_d     : w32 := (others => '0');
+    signal gfx, page, page_act : std_logic := '0';
+    signal pg_s    : std_logic_vector(1 downto 0) := "00";
+    -- Tastatur
+    type fifo_t is array (0 to 63) of std_logic_vector(7 downto 0);
+    signal fifo    : fifo_t := (others => (others => '0'));
+    signal fw, fr  : unsigned(5 downto 0) := (others => '0');
+    signal k_stb, tick16 : std_logic := '0';
+    signal k_byte  : std_logic_vector(7 downto 0);
+    -- SD-Karte
+    signal s8, s32, s_busy, crc_clr : std_logic := '0';
+    signal s_tx    : std_logic_vector(7 downto 0) := x"FF";
+    signal s_half  : std_logic_vector(7 downto 0) := x"FF";
+    signal s_rx    : w32;
+    signal s_crc   : std_logic_vector(15 downto 0);
+    -- Ton und Zeitgeber
+    signal a_we, a_en, irq : std_logic := '0';
+    signal a_gain  : std_logic_vector(7 downto 0) := (others => '0');
+    signal a_pos   : std_logic_vector(9 downto 0);
+    signal cd_s    : std_logic_vector(1 downto 0) := "11";
+begin
+    I_CPU: cpu_wrap port map(clk => clk, reset => rst, irq => irq,
+        i_stb => i_stb, i_adr => i_adr, i_cti => i_cti, i_ack => i_ack, i_dat => i_dat,
+        d_stb => d_stb, d_we => d_we, d_adr => d_adr, d_cti => d_cti, d_sel => d_sel, d_wdat => d_wdat, d_ack => d_ack, d_dat => d_dat);
+
+    i_mem   <= i_stb and i_adr(28) and not i_adr(29);
+    i_isrom <= i_stb and not i_adr(28) and not i_adr(29);
+    d_mem   <= d_stb and d_adr(28) and not d_adr(29);
+    d_isrom <= d_stb and not d_adr(28) and not d_adr(29);
+    d_io    <= d_stb and d_adr(29);
+
+    i_ack <= i_rack or (m_rvalid and not src_d);
+    i_dat <= i_rom when i_rack = '1' else m_rd;
+    d_ack <= d_rack or d_ioack or (d_io and d_we) or (m_rvalid and src_d) or (d_mem and d_we) when st = B_IDLE else
+             d_rack or d_ioack or (d_io and d_we) or (m_rvalid and src_d);
+    d_dat <= d_rom when d_rack = '1' else io_q when d_ioack = '1' else m_rd;
+
+    U_ROM: boot_rom port map(clk => clk, a_adr => i_adr(12 downto 0), b_adr => d_adr(12 downto 0), a_q => i_rom, b_q => d_rom);
+    process(clk) begin
+        if rising_edge(clk) then
+            i_rack <= i_isrom and not i_rack and not rst;
+            d_rack <= d_isrom and not d_rack and not rst;
+        end if;
+    end process;
+
+    m_req <= '1' when st = B_REQ else '0';
+    process(clk) begin
+        if rising_edge(clk) then
+            case st is
+                when B_IDLE =>
+                    m_len <= "000"; m_we <= '0'; m_wd <= d_wdat; m_be <= d_sel;
+                    if d_mem = '1' then
+                        src_d <= '1'; m_we <= d_we; m_addr <= d_adr(23 downto 0);
+                        if d_we = '0' and d_cti = "010" then m_len <= "111"; end if;
+                        st <= B_REQ;
+                    elsif i_mem = '1' then
+                        src_d <= '0'; m_addr <= i_adr(23 downto 0);
+                        if i_cti = "010" then m_len <= "111"; end if;
+                        st <= B_REQ;
+                    end if;
+                when B_REQ =>
+                    if m_ready = '1' then
+                        if m_we = '1' then st <= B_WR; else st <= B_RD; end if;
+                    end if;
+                when B_WR => if m_wnext = '1' then st <= B_IDLE; end if;
+                when B_RD => if m_rvalid = '1' and m_rlast = '1' then st <= B_IDLE; end if;
+            end case;
+            if rst = '1' then st <= B_IDLE; end if;
+        end if;
+    end process;
+
+    I_RAM: entity work.SDRAM_CTRL
+        generic map(CLK_KHZ => CLK_KHZ, CL => 2)
+        port map(clk => clk, rst => rst, init_ok => open, req => m_req, we => m_we, addr => m_addr, len => m_len, ready => m_ready,
+                 wdata => m_wd, be => m_be, wnext => m_wnext, rdata => m_rd, rvalid => m_rvalid, rlast => m_rlast,
+                 RAM_CKE => RAM_CKE, RAM_CSn => RAM_CSn, RAM_RASn => RAM_RASn, RAM_CASn => RAM_CASn, RAM_WEn => RAM_WEn,
+                 RAM_BA => RAM_BA, RAM_ADR => RAM_ADR, RAM_DQMn => RAM_DQMn, RAM_DI => RAM_DI, RAM_DO => RAM_DO, RAM_DOE => RAM_DOE);
+
+    -- Register, Bildspeicher, Tastatur, SD-Karte
+    process(clk)
+        variable wr : boolean;
+        variable ra : integer range 0 to 15;
+    begin
+        if rising_edge(clk) then
+            cyc <= cyc + 1; tick16 <= '0';
+            if ms_c = CLK_KHZ - 1 then
+                ms_c <= 0; ms <= ms + 1;
+                if ms(3 downto 0) = "1111" then tick16 <= '1'; end if;
+            else ms_c <= ms_c + 1; end if;
+            pg_s <= pg_s(0) & page_act; cd_s <= cd_s(0) & SD_CDn;
+
+            d_ioack <= d_io and not d_we and not d_ioack;
+            wr := d_io = '1' and d_we = '1';
+            ra := to_integer(unsigned(d_adr(3 downto 0)));
+            t_we <= '0'; a_we <= '0'; p_we <= '0'; f_we <= '0'; sim_we <= '0'; s8 <= '0'; s32 <= '0'; crc_clr <= '0';
+            v_a <= d_adr(14 downto 0); v_d <= d_wdat;
+            if wr then
+                if d_adr(15) = '1' then f_we <= '1';
+                elsif d_adr(14) = '0' then t_we <= '1';
+                elsif d_adr(12) = '1' then a_we <= '1';
+                elsif d_adr(11) = '1' then p_we <= '1';
+                else
+                    case ra is
+                        when 3 => led <= d_wdat(2 downto 0);
+                        when 4 => sim_we <= '1'; sim_dat <= d_wdat;
+                        when 5 => gfx <= d_wdat(0); page <= d_wdat(1);
+                        when 8 => s8 <= '1'; s_tx <= d_wdat(7 downto 0);
+                        when 9 => s32 <= '1';
+                        when 10 => SD_CSn <= d_wdat(0); SD_PWRn <= d_wdat(1); crc_clr <= d_wdat(2); s_half <= d_wdat(15 downto 8);
+                        when 11 => a_en <= d_wdat(0); a_gain <= d_wdat(15 downto 8);
+                        when 12 => irq <= '0';
+                        when others => null;
+                    end case;
+                end if;
+            end if;
+            io_q <= (others => '0');
+            case ra is
+                when 0 => io_q <= std_logic_vector(cyc);
+                when 1 => io_q <= std_logic_vector(ms);
+                when 2 => io_q <= std_logic_vector(to_unsigned(CLK_KHZ / 100, 16)) & x"000" & "00" & sim_mode;
+                when 5 => io_q(1) <= pg_s(1); io_q(0) <= gfx;
+                when 6 =>
+                    io_q(7 downto 0) <= fifo(to_integer(fr));
+                    if fr /= fw then io_q(8) <= '1'; end if;
+                when 8 | 9 => io_q <= s_rx;
+                when 10 => io_q <= s_crc & x"000" & "00" & cd_s(1) & (s_busy or s8 or s32);
+                when 11 => io_q(9 downto 0) <= a_pos;
+                when others => null;
+            end case;
+            if ms_c = 0 and ms(1 downto 0) = "00" then irq <= '1'; end if;
+            -- beim Lesen von KBD weiterschalten
+            if d_io = '1' and d_we = '0' and d_ioack = '0' and d_adr(15 downto 14) = "01" and ra = 6 and fr /= fw then fr <= fr + 1; end if;
+            if k_stb = '1' and fw + 1 /= fr then fifo(to_integer(fw)) <= k_byte; fw <= fw + 1; end if;
+            if rst = '1' then
+                cyc <= (others => '0'); ms <= (others => '0'); ms_c <= 0; led <= "000"; d_ioack <= '0';
+                a_en <= '0'; irq <= '0'; gfx <= '0'; page <= '0'; fr <= (others => '0'); fw <= (others => '0');
+                SD_CSn <= '0'; SD_PWRn <= '1';             -- Karte aus
+            end if;
+        end if;
+    end process;
+
+    I_KBD: entity work.IKBD
+        generic map(BAUD_DIV => CLK_KHZ * 10 / 78125 * 1000 + (CLK_KHZ * 10 mod 78125) * 1000 / 78125, INIT_WAIT_FRAMES => 30, MOUSE => true)
+        port map(clk => clk, rst => rst, frame_tick => tick16, rxd => KEYB_RxD, txd => KEYB_TxD,
+                 keys => open, joy0 => open, joy1 => open, mouse_strobe => open, mouse_dx => open, mouse_dy => open, mouse_btn => open,
+                 rx_strobe => k_stb, rx_byte => k_byte);
+
+    I_SD: entity work.SPI_SD
+        port map(clk => clk, rst => rst, start8 => s8, start32 => s32, tx => s_tx, half => s_half, crc_clr => crc_clr,
+                 busy => s_busy, rx => s_rx, crc => s_crc, SD_CLK => SD_CLK, SD_MOSI => SD_MOSI, SD_MISO => SD_MISO);
+
+    I_SND: entity work.SOUND
+        port map(clk => clk, rst => rst, we => a_we, waddr => v_a(10 downto 0), wdata => v_d, enable => a_en, gain => a_gain, pos => a_pos,
+                 smp_l => snd_l, smp_r => snd_r, smp_stb => snd_stb, DAC_SCLK => DAC_SCLK, DAC_SDATA => DAC_SDATA, DAC_SYNCn => DAC_SYNCn, DAC_LDACn => DAC_LDACn);
+
+    I_VID: entity work.VIDEO
+        generic map(HDMI_FORMAT => HDMI_FORMAT)
+        port map(clk => clk, t_we => t_we, p_we => p_we, f_we => f_we, waddr => v_a, wdata => v_d, gfx => gfx, page => page, page_act => page_act,
+                 pclk => pclk, rst => prst, V_R => V_R, V_G => V_G, V_B => V_B, V_HSYNC => V_HSYNC, V_VSYNC => V_VSYNC);
+end architecture;
