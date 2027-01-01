@@ -5,6 +5,7 @@
  * - Lightbox: Bilder im Inhalt per Klick groß anzeigen
  */
 document.addEventListener('DOMContentLoaded', function () {
+    const en = document.documentElement.lang === 'en';
 
     // Kopier-Buttons für <pre>-Blöcke
     if (navigator.clipboard) {
@@ -12,8 +13,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'copy-btn';
-            btn.title = 'In die Zwischenablage kopieren';
-            btn.setAttribute('aria-label', 'Code kopieren');
+            btn.title = en ? 'Copy to clipboard' : 'In die Zwischenablage kopieren';
+            btn.setAttribute('aria-label', en ? 'Copy code' : 'Code kopieren');
             btn.innerHTML = '<i class="bi bi-clipboard" aria-hidden="true"></i>';
             btn.addEventListener('click', function () {
                 const code = pre.querySelector('code') || pre;
@@ -65,15 +66,15 @@ document.addEventListener('DOMContentLoaded', function () {
     if (images.length && typeof HTMLDialogElement === 'function') {
         const dlg = document.createElement('dialog');
         dlg.className = 'lightbox';
-        dlg.setAttribute('aria-label', 'Bildansicht');
+        dlg.setAttribute('aria-label', en ? 'Image viewer' : 'Bildansicht');
         dlg.innerHTML =
             '<figure class="lightbox-figure">' +
                 '<img class="lightbox-img" alt="">' +
                 '<figcaption class="lightbox-caption"></figcaption>' +
             '</figure>' +
-            '<button type="button" class="lightbox-btn lightbox-close" aria-label="Schließen" title="Schließen (Esc)"><i class="bi bi-x-lg" aria-hidden="true"></i></button>' +
-            '<button type="button" class="lightbox-btn lightbox-prev" aria-label="Vorheriges Bild" title="Vorheriges Bild (←)"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>' +
-            '<button type="button" class="lightbox-btn lightbox-next" aria-label="Nächstes Bild" title="Nächstes Bild (→)"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>' +
+            '<button type="button" class="lightbox-btn lightbox-close" aria-label="' + (en ? 'Close' : 'Schließen') + '" title="' + (en ? 'Close' : 'Schließen') + ' (Esc)"><i class="bi bi-x-lg" aria-hidden="true"></i></button>' +
+            '<button type="button" class="lightbox-btn lightbox-prev" aria-label="' + (en ? 'Previous image' : 'Vorheriges Bild') + '" title="' + (en ? 'Previous image' : 'Vorheriges Bild') + ' (←)"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>' +
+            '<button type="button" class="lightbox-btn lightbox-next" aria-label="' + (en ? 'Next image' : 'Nächstes Bild') + '" title="' + (en ? 'Next image' : 'Nächstes Bild') + ' (→)"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>' +
             '<span class="lightbox-count" aria-live="polite"></span>';
         document.body.appendChild(dlg);
 
@@ -103,7 +104,7 @@ document.addEventListener('DOMContentLoaded', function () {
             img.classList.add('lightbox-trigger');
             img.tabIndex = 0;
             img.setAttribute('role', 'button');
-            img.setAttribute('aria-label', 'Bild vergrößern: ' + (img.title || img.alt || 'Bild'));
+            img.setAttribute('aria-label', (en ? 'Enlarge image: ' : 'Bild vergrößern: ') + (img.title || img.alt || ''));
             function open() { opener = img; show(i); dlg.showModal(); }
             img.addEventListener('click', open);
             img.addEventListener('keydown', function (e) {

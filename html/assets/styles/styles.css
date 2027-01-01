@@ -280,6 +280,12 @@ html { scroll-padding-top: 5rem; }
 .brand-retro { font-family: 'AtariST', monospace; letter-spacing: .03em; }
 .navbar .nav-link.active { color: #5fd7d7 !important; } /* Navbar ist in beiden Themes dunkel */
 .navbar { border-radius: 0 0 .5rem .5rem; }
+/* Neuester Beitrag: eine Zeile, auf mittleren Breiten gekürzt (voller Titel im title-Attribut) */
+#link-last-post { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 992px) and (max-width: 1399.98px) { .navbar-expand-lg .navbar-nav .nav-link { padding-left: .3rem; padding-right: .3rem; } }
+@media (min-width: 992px) and (max-width: 1199.98px) { .navbar-expand-lg .navbar-nav .nav-link { font-size: .9rem; } .navbar-brand { margin-right: .5rem; } }
+@media (min-width: 1200px) and (max-width: 1399.98px) { #link-last-post { max-width: 6rem; } }
+@media (min-width: 992px) and (max-width: 1199.98px) { #last-post-link { display: none !important; } }
 
 /* Menüzeile mit leichtem Glas-Effekt */
 .navbar-glass {

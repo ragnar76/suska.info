@@ -16,6 +16,13 @@ class ParsedownClasses extends Parsedown
         'hinweis'   => 'info',
         'info'      => 'info',
         'tipp'      => 'tip',
+        // Englische Seiten
+        'danger'    => 'danger',
+        'warning'   => 'danger',
+        'caution'   => 'danger',
+        'important' => 'warning',
+        'note'      => 'info',
+        'tip'       => 'tip',
     ];
 
     public function text($text)

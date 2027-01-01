@@ -18,9 +18,15 @@ define('SUSKA4_REPO', 'umatthe/suska4');
 // Release dieser Seite auf GitHub mit den Spiele-Zips. In den Markdown-Seiten steht dafür der
 // Platzhalter {RELEASE}. Bei jedem neuen Release vorher hochzählen, die Spiele-Zips gehören
 // immer mit ins Release (GitHubs „latest“-Link funktioniert bei Pre-Releases nicht).
-define('RELEASE_TAG', 'v0.0.32-alpha');
+define('RELEASE_TAG', 'v0.0.33-alpha');
 // ----------------------------------------------------
 
+
+// Sprache (de/en) und Texte der Oberfläche
+require __DIR__ . '/assets/includes/lang.php';
+if (LANG === 'en') {
+    ob_start('keep_language');
+}
 
 // 1. Parsedown einbinden (Pfad: assets/includes/Parsedown.php)
 require __DIR__ . '/assets/includes/Parsedown.php';
@@ -57,11 +63,12 @@ $base_segment = $path_parts[0] ?? '';
 $slug = $path_parts[1] ?? '';
 
 // Variablen für Content und Metadaten
+$is_untranslated = false; // Englisch gewünscht, aber es gibt nur die deutsche Fassung
 $current_content = null; // Enthält Page, Post oder Home-Content
 $meta = [
     // Standardtitel wird von der SITE_TITLE Konstante geladen
     'title' => SITE_TITLE,
-    'description' => 'Alles über die Suskas: Atari-kompatible FPGA-Computer. Anleitungen, Anschlüsse und Tipps zu Suska III-C, III-B und IV-B.',
+    'description' => t('Alles über die Suskas: Atari-kompatible FPGA-Computer. Anleitungen, Anschlüsse und Tipps zu Suska III-C, III-B und IV-B.'),
     'status' => 200 // HTTP Status
 ];
 
@@ -103,7 +110,7 @@ const CATEGORY_LABELS = ['Kuriositaeten' => 'Kuriositäten'];
 const CATEGORIES_LAST = ['Games', 'Kuriositaeten'];
 
 function category_label($category_name) {
-    return CATEGORY_LABELS[$category_name] ?? ucwords(str_replace('_', ' ', $category_name));
+    return t(CATEGORY_LABELS[$category_name] ?? ucwords(str_replace('_', ' ', $category_name)));
 }
 
 /**
@@ -121,7 +128,7 @@ function get_page_data($pages_dir) {
         
         foreach ($files as $file_path) {
             $filename_no_ext = pathinfo($file_path, PATHINFO_FILENAME);
-            $data = extract_frontmatter_and_body(file_get_contents($file_path));
+            $data = extract_frontmatter_and_body(file_get_contents(localized_path($file_path)));
 
             $title = $data['title'] !== '' ? $data['title'] : $filename_no_ext;
             $menu_items[] = [
@@ -229,7 +236,7 @@ if ($files) {
 }
 foreach ($files as $file) {
     $filename_no_ext = pathinfo($file, PATHINFO_FILENAME);
-    $content = file_get_contents($file);
+    $content = file_get_contents(localized_path($file));
     
     $data = extract_frontmatter_and_body($content); 
     
@@ -259,7 +266,8 @@ if (!empty($requested_path) && $base_segment === 'blog') {
         $file_path = $blog_dir . $clean_slug . '.md';
         
         if (file_exists($file_path)) {
-            $content = file_get_contents($file_path);
+            $content = file_get_contents(localized_path($file_path));
+            $is_untranslated = LANG === 'en' && localized_path($file_path) === $file_path;
             $data = extract_frontmatter_and_body($content);
             
             $current_content = [
@@ -284,8 +292,8 @@ if (!empty($requested_path) && $base_segment === 'blog') {
         }
         unset($post);
         $current_content = ['type' => 'blog_overview', 'posts' => $posts];
-        $meta['title'] = 'Blog-Übersicht | ' . SITE_TITLE;
-        $meta['description'] = 'Blog rund um die Suskas: Neuigkeiten, Basteleien und alles, was sich auf suska.info tut.';
+        $meta['title'] = t('Blog-Übersicht') . ' | ' . SITE_TITLE;
+        $meta['description'] = t('Blog rund um die Suskas: Neuigkeiten, Basteleien und alles, was sich auf suska.info tut.');
     }
 
 } elseif (!empty($requested_path)) {
@@ -298,7 +306,8 @@ if (!empty($requested_path) && $base_segment === 'blog') {
         if (!file_exists($file_path)) {
             $meta['status'] = 404;
         } else {
-            $content = file_get_contents($file_path);
+            $content = file_get_contents(localized_path($file_path));
+            $is_untranslated = LANG === 'en' && localized_path($file_path) === $file_path;
             $data = extract_frontmatter_and_body($content);
             
             $current_content = [
@@ -318,7 +327,7 @@ if (!empty($requested_path) && $base_segment === 'blog') {
 } else {
     // C) HOMEPAGE: index.php (oder ?p=)
     if (file_exists($home_file)) {
-        $content = file_get_contents($home_file);
+        $content = file_get_contents(localized_path($home_file));
         $data = extract_frontmatter_and_body($content); 
         
         // Parsing ohne Modifikation
@@ -343,7 +352,7 @@ if (!empty($requested_path) && $base_segment === 'blog') {
 if ($meta['status'] === 404) {
     http_response_code(404);
     $content = file_exists($not_found_file) 
-        ? file_get_contents($not_found_file)
+        ? file_get_contents(localized_path($not_found_file))
         : "# 404 Seite nicht gefunden\n\nDer angeforderte Inhalt existiert nicht.";
         
     $data = extract_frontmatter_and_body($content);
@@ -360,7 +369,7 @@ if ($meta['status'] === 404) {
 
 // 5. Lead-In Verarbeitung (nur für Home)
 if (file_exists($leadin_file)) {
-    $leadin_markdown = file_get_contents($leadin_file);
+    $leadin_markdown = file_get_contents(localized_path($leadin_file));
     $lines = explode("\n", $leadin_markdown);
     if (trim($lines[2] ?? '') === '---') { 
         $body_lines = array_slice($lines, 3);
@@ -392,9 +401,8 @@ $meta['og_type'] = $content_type === 'post' ? 'article' : 'website';
 $meta['robots'] = in_array($content_type, ['404', 'error'], true) ? 'noindex, follow' : 'index, follow';
 $meta['canonical'] = '';
 if ($meta['robots'] === 'index, follow') {
-    $meta['canonical'] = SITE_URL . '/' . ($requested_path !== ''
-        ? '?p=' . implode('/', array_map('rawurlencode', $path_parts))
-        : '');
+    // Nicht übersetzte Seiten verweisen auf das deutsche Original
+    $meta['canonical'] = SITE_URL . '/' . page_url(implode('/', $path_parts), $is_untranslated ? 'de' : LANG);
 }
 
 $image = $content_meta['image']
@@ -406,14 +414,14 @@ $meta['image_sized'] = !isset($content_meta['image']);
 // Für Vorschaukarten den reinen Titel ohne " | suska.info"
 $meta['og_title'] = !empty($current_content['title']) && $content_type !== 'home'
     ? $current_content['title']
-    : ($content_type === 'blog_overview' ? 'Suska-Blog' : SITE_TITLE);
+    : ($content_type === 'blog_overview' ? t('Suska-Blog') : SITE_TITLE);
 $meta['published'] = '';
 if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_content['date'] ?? '', $m)) {
     $meta['published'] = $m[0];
 }
 ?>
 <!DOCTYPE html>
-<html lang="de" data-bs-theme="dark" id="html-root">
+<html lang="<?= LANG ?>" data-bs-theme="dark" id="html-root">
 <head id="head-element">
     <meta charset="UTF-8" id="meta-charset">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" id="meta-viewport">
@@ -424,11 +432,15 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
     <meta name="theme-color" content="#17191a">
     <?php if ($meta['canonical'] !== ''): ?>
     <link rel="canonical" href="<?= htmlspecialchars($meta['canonical']) ?>">
+    <?php if (!$is_untranslated): ?>
+    <link rel="alternate" hreflang="de" href="<?= htmlspecialchars(SITE_URL . '/' . page_url(implode('/', $path_parts), 'de')) ?>">
+    <link rel="alternate" hreflang="en" href="<?= htmlspecialchars(SITE_URL . '/' . page_url(implode('/', $path_parts), 'en')) ?>">
+    <?php endif; ?>
     <?php endif; ?>
 
     <!-- Open Graph (Mastodon, Facebook, Messenger, ...) -->
     <meta property="og:site_name" content="<?= htmlspecialchars(SITE_TITLE) ?>">
-    <meta property="og:locale" content="de_DE">
+    <meta property="og:locale" content="<?= LANG === 'en' ? 'en_US' : 'de_DE' ?>">
     <meta property="og:type" content="<?= $meta['og_type'] ?>">
     <meta property="og:title" content="<?= htmlspecialchars($meta['og_title']) ?>">
     <meta property="og:description" content="<?= htmlspecialchars($meta['description']) ?>">
@@ -464,15 +476,15 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
 
 </head>
 <body id="body-root">
-    <a href="#main-content" class="skip-link visually-hidden-focusable" id="skip-to-content-link">Direkt zum Inhalt springen</a>
+    <a href="#main-content" class="skip-link visually-hidden-focusable" id="skip-to-content-link"><?= t('Direkt zum Inhalt springen') ?></a>
     
-    <nav class="navbar navbar-expand-lg sticky-top navbar-glass shadow container" data-bs-theme="dark" id="site-navigation" aria-label="Hauptnavigation des Blogs">
+    <nav class="navbar navbar-expand-lg sticky-top navbar-glass shadow container" data-bs-theme="dark" id="site-navigation" aria-label="<?= t('Hauptnavigation des Blogs') ?>">
         <div class="container" id="nav-container"> 
             <a class="navbar-brand text-white brand-retro" href="index.php" id="site-brand">
                 <i class="bi bi-cpu" id="brand-icon"></i> 
                 <?= SITE_BRAND ?>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Navigation umschalten" id="nav-toggler-button">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="<?= t('Navigation umschalten') ?>" id="nav-toggler-button">
                 <span class="navbar-toggler-icon" id="nav-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="main-menu">
@@ -499,18 +511,25 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                 </ul>
                 
                 <ul class="navbar-nav ms-auto align-items-center" id="nav-links-right">
+                    <?php // Sprachumschalter: dieselbe Seite in der anderen Sprache ?>
+                    <?php $other_lang = LANG === 'en' ? 'de' : 'en'; ?>
+                    <li class="nav-item me-2" id="language-switcher">
+                        <a class="nav-link text-light text-nowrap" hreflang="<?= $other_lang ?>" lang="<?= $other_lang ?>"
+                           href="./<?= htmlspecialchars(page_url($meta['status'] === 404 ? '' : implode('/', $path_parts), $other_lang)) ?>"
+                           title="<?= LANG === 'en' ? 'Diese Seite auf Deutsch' : 'This page in English' ?>"><i class="bi bi-translate" aria-hidden="true"></i> <?= strtoupper($other_lang) ?></a>
+                    </li>
                     
                     <?php if ($last_post): ?>
                         <li class="nav-item d-flex align-items-center me-3" id="last-post-link">
-                            <span class="badge text-bg-warning me-2 small" id="badge-new-post">Neu!</span>
+                            <span class="badge text-bg-warning me-2 small" id="badge-new-post"><?= t('Neu!') ?></span>
                             <a class="nav-link text-light p-0" href="?p=blog/<?= htmlspecialchars($last_post['slug']) ?>" 
-                               title="Neuester Beitrag: <?= htmlspecialchars($last_post['title']) ?>" id="link-last-post">
+                               title="<?= t('Neuester Beitrag:') ?> <?= htmlspecialchars($last_post['title']) ?>" id="link-last-post">
                                 <?= htmlspecialchars(mb_strimwidth($last_post['title'], 0, 30, '...')) ?>
                             </a>
                         </li>
                     <?php endif; ?>
                     
-                    <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Theme wechseln (Hell/Dunkel)" id="theme-control">
+                    <li class="nav-item" data-bs-toggle="tooltip" data-bs-placement="bottom" title="<?= t('Theme wechseln (Hell/Dunkel)') ?>" id="theme-control">
                         <div class="form-check form-switch" id="theme-switcher-wrapper">
                             <input class="form-check-input" type="checkbox" id="theme-switcher">
                             <label class="form-check-label" for="theme-switcher" id="theme-switcher-label"></label>
@@ -526,10 +545,10 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                 <div class="header-content" id="jumbotron-text-wrapper"> 
                     <div class="header-kicker" id="jumbotron-kicker">FPGA · Atari · Open Source</div>
                     <h1 class="display-4 fw-bold text-retro-cursor" id="jumbotron-title">
-                        <?= $current_content['type'] === 'blog_overview' ? "Suska-Blog" : "Willkommen" ?>
+                        <?= $current_content['type'] === 'blog_overview' ? t('Suska-Blog') : t('Willkommen') ?>
                     </h1>
                     <p class="lead text-shadow-sm" id="jumbotron-subtitle">
-                        <?= $current_content['type'] === 'blog_overview' ? "Aktuelle Beiträge über meine Suska-Reise" : "Alles über Suskas" ?>
+                        <?= $current_content['type'] === 'blog_overview' ? t('Aktuelle Beiträge über meine Suska-Reise') : t('Alles über Suskas') ?>
                     </p>
                 </div>
             </div>
@@ -572,7 +591,7 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                                         </div>
                                         
                                         <div class="mt-3 text-end" id="read-more-wrapper-<?= htmlspecialchars($post['slug']) ?>">
-                                            <a href="?p=blog/<?= htmlspecialchars($post['slug']) ?>" class="btn btn-sm btn-primary" aria-label="Weiterlesen: <?= htmlspecialchars($post['title']) ?>" id="button-read-more-<?= htmlspecialchars($post['slug']) ?>">Weiterlesen</a>
+                                            <a href="?p=blog/<?= htmlspecialchars($post['slug']) ?>" class="btn btn-sm btn-primary" aria-label="<?= t('Weiterlesen') ?>: <?= htmlspecialchars($post['title']) ?>" id="button-read-more-<?= htmlspecialchars($post['slug']) ?>"><?= t('Weiterlesen') ?></a>
                                         </div>
                                         
                                     </div>
@@ -611,23 +630,23 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                                 <section class="widget widget-os">
                                     <div class="widget-title"><i class="bi bi-display" aria-hidden="true"></i> System</div>
                                     <?php if ($os_hint === 'quartus'): ?>
-                                        <div class="widget-os-row"><span class="os-icons" aria-hidden="true"><i class="bi bi-ubuntu"></i><i class="bi bi-windows"></i></span> Linux und Windows</div>
-                                        <div class="widget-muted">kein Quartus für macOS/*BSD</div>
+                                        <div class="widget-os-row"><span class="os-icons" aria-hidden="true"><i class="bi bi-ubuntu"></i><i class="bi bi-windows"></i></span> <?= t('Linux und Windows') ?></div>
+                                        <div class="widget-muted"><?= t('kein Quartus für macOS/*BSD') ?></div>
                                     <?php else: ?>
                                         <div class="widget-os-row"><span class="os-icons" aria-hidden="true"><i class="bi bi-ubuntu"></i><i class="bi bi-apple"></i></span> Linux</div>
-                                        <div class="widget-muted">*BSD/macOS mit Anpassungen, kein Windows</div>
+                                        <div class="widget-muted"><?= t('*BSD/macOS mit Anpassungen, kein Windows') ?></div>
                                     <?php endif; ?>
                                 </section>
                             <?php endif; ?>
                             <?php if ($page_note !== ''): ?>
                                 <section class="widget widget-note">
-                                    <div class="widget-title"><i class="bi bi-info-circle" aria-hidden="true"></i> Hinweis</div>
+                                    <div class="widget-title"><i class="bi bi-info-circle" aria-hidden="true"></i> <?= t('Hinweis') ?></div>
                                     <div><?= $page_note ?></div>
                                 </section>
                             <?php endif; ?>
                             <?php if ($see_also): ?>
                                 <section class="widget">
-                                    <div class="widget-title"><i class="bi bi-link-45deg" aria-hidden="true"></i> Siehe auch</div>
+                                    <div class="widget-title"><i class="bi bi-link-45deg" aria-hidden="true"></i> <?= t('Siehe auch') ?></div>
                                     <ul class="widget-links">
                                         <?php foreach ($see_also as $link): ?>
                                             <li><a href="?p=<?= htmlspecialchars($link['slug']) ?>"><?= htmlspecialchars($link['title']) ?></a></li>
@@ -666,12 +685,12 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                             <?php if ($os_hint === 'linux'): ?>
                                 <div class="os-banner" role="note" id="os-banner">
                                     <div class="os-icons" aria-hidden="true"><i class="bi bi-ubuntu"></i><i class="bi bi-apple"></i></div>
-                                    <div><strong>Geschrieben für Linux.</strong> Unter *BSD und macOS klappt es mit etwas Gebastel: andere Gerätenamen (z.&nbsp;B. <code>/dev/cu.usbserial-…</code> statt <code>/dev/ttyUSB0</code>) und eine andere Paketverwaltung. Windows wird hier nicht beschrieben.</div>
+                                    <div><?= t('<strong>Geschrieben für Linux.</strong> Unter *BSD und macOS klappt es mit etwas Gebastel: andere Gerätenamen (z.&nbsp;B. <code>/dev/cu.usbserial-…</code> statt <code>/dev/ttyUSB0</code>) und eine andere Paketverwaltung. Windows wird hier nicht beschrieben.') ?></div>
                                 </div>
                             <?php elseif ($os_hint === 'quartus'): ?>
                                 <div class="os-banner" role="note" id="os-banner">
                                     <div class="os-icons" aria-hidden="true"><i class="bi bi-ubuntu"></i><i class="bi bi-windows"></i></div>
-                                    <div><strong>Quartus gibt es nur für Linux und Windows.</strong> Unter macOS und *BSD läuft es nicht. Dort tauscht man den Core über die <a href="?p=Dokumentation/fpga-shell">FPGA-Shell</a> oder nimmt eine virtuelle Maschine mit Linux oder Windows.</div>
+                                    <div><?= t('<strong>Quartus gibt es nur für Linux und Windows.</strong> Unter macOS und *BSD läuft es nicht. Dort tauscht man den Core über die <a href="?p=Dokumentation/fpga-shell">FPGA-Shell</a> oder nimmt eine virtuelle Maschine mit Linux oder Windows.') ?></div>
                                 </div>
                             <?php endif; ?>
 
@@ -681,7 +700,7 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
 
                             <?php if ($show_toc): ?>
                                 <details class="toc-inline d-lg-none" id="toc-inline">
-                                    <summary><i class="bi bi-list-ul" aria-hidden="true"></i> Inhalt</summary>
+                                    <summary><i class="bi bi-list-ul" aria-hidden="true"></i> <?= t('Inhalt') ?></summary>
                                     <ul>
                                         <?php foreach ($toc as $t): if ($t['level'] !== 2) continue; ?>
                                             <li><a href="#<?= htmlspecialchars($t['id']) ?>"><?= htmlspecialchars($t['label']) ?></a></li>
@@ -690,27 +709,34 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                                 </details>
                             <?php endif; ?>
                             
-                            <div class="card-text<?= $current_content['type'] === 'home' ? ' home-section' : '' ?>" id="content-text-body">
+                            <?php if ($is_untranslated): ?>
+                                <div class="os-banner" role="note" id="untranslated-banner">
+                                    <div class="os-icons" aria-hidden="true"><i class="bi bi-translate"></i></div>
+                                    <div><strong>Not translated yet.</strong> This page is only available in German so far.</div>
+                                </div>
+                            <?php endif; ?>
+
+                            <div<?= $is_untranslated ? ' lang="de"' : '' ?> class="card-text<?= $current_content['type'] === 'home' ? ' home-section' : '' ?>" id="content-text-body">
                                 <?= $current_content['body'] ?>
                             </div>
                             <?php if ($current_content['type'] === 'post'): ?>
-                                <a href="?p=blog" class="btn btn-sm btn-outline-secondary mt-3" id="button-back-to-blog">← Zurück zur Blog-Übersicht</a>
+                                <a href="?p=blog" class="btn btn-sm btn-outline-secondary mt-3" id="button-back-to-blog"><?= t('← Zurück zur Blog-Übersicht') ?></a>
                             <?php endif; ?>
 
                         </div>
                     </article>
                     <?php if ($has_sidebar): ?>
-                        <aside class="col-lg-3 d-none d-lg-block toc-col" id="toc-sidebar" aria-label="Seitenleiste">
+                        <aside class="col-lg-3 d-none d-lg-block toc-col" id="toc-sidebar" aria-label="<?= t('Seitenleiste') ?>">
                             <?php if ($has_widgets || $os_hint !== ''): ?>
                                 <div class="sidebar-widgets"><?= $render_widgets(true) ?></div>
                             <?php endif; ?>
                             <?php if ($show_toc): ?>
-                            <nav class="toc" id="toc-nav" aria-label="Inhaltsverzeichnis">
-                                <div class="toc-title">Inhalt</div>
+                            <nav class="toc" id="toc-nav" aria-label="<?= t('Inhaltsverzeichnis') ?>">
+                                <div class="toc-title"><?= t('Inhalt') ?></div>
                                 <?php foreach ($toc as $t): ?>
                                     <a class="toc-link toc-h<?= $t['level'] ?>" href="#<?= htmlspecialchars($t['id']) ?>"><?= htmlspecialchars($t['label']) ?></a>
                                 <?php endforeach; ?>
-                                <a class="toc-link toc-top" href="#body-root"><i class="bi bi-arrow-up" aria-hidden="true"></i> nach oben</a>
+                                <a class="toc-link toc-top" href="#body-root"><i class="bi bi-arrow-up" aria-hidden="true"></i> <?= t('nach oben') ?></a>
                             </nav>
                             <?php endif; ?>
                         </aside>
@@ -730,15 +756,15 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                     
                     <a href="https://mastodon.social/@zwangseinweisung" target="_blank" rel="noopener noreferrer" 
                        class="text-decoration-none text-light border border-1 border-light-subtle rounded-3 p-1 me-2 footer-social-button" 
-                       data-bs-toggle="tooltip" data-bs-placement="top" title="Folge mir auf Mastodon"
-                       aria-label="Mastodon Profil (öffnet in neuem Fenster)" id="link-mastodon">
+                       data-bs-toggle="tooltip" data-bs-placement="top" title="<?= t('Folge mir auf Mastodon') ?>"
+                       aria-label="<?= t('Mastodon Profil (öffnet in neuem Fenster)') ?>" id="link-mastodon">
                         <i class="bi bi-mastodon fs-5" id="icon-mastodon"></i>
                     </a>
                     
                     <a href="https://git.theragnarbay.org/explore/repos" target="_blank" rel="noopener noreferrer" 
                        class="text-decoration-none text-light border border-1 border-light-subtle rounded-3 p-1 footer-social-button" 
-                       data-bs-toggle="tooltip" data-bs-placement="top" title="Quellcode (Git Repository)"
-                       aria-label="Git Repository (öffnet in neuem Fenster)" id="link-git">
+                       data-bs-toggle="tooltip" data-bs-placement="top" title="<?= t('Quellcode (Git Repository)') ?>"
+                       aria-label="<?= t('Git Repository (öffnet in neuem Fenster)') ?>" id="link-git">
                         <i class="bi bi-git fs-5" id="icon-git"></i>
                     </a>
                     
@@ -751,7 +777,7 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                 </div>
                 
                 <div class="col-4 text-end small" id="footer-copyright-col">
-                    &copy; <span id="copyright-year"><?= date("Y") ?></span> Minimalistisches PHP CMS.
+                    &copy; <span id="copyright-year"><?= date("Y") ?></span> <?= t('Minimalistisches PHP CMS.') ?>
                 </div>
                 
             </div>
