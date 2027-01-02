@@ -18,7 +18,7 @@ define('SUSKA4_REPO', 'umatthe/suska4');
 // Release dieser Seite auf GitHub mit den Spiele-Zips. In den Markdown-Seiten steht dafür der
 // Platzhalter {RELEASE}. Bei jedem neuen Release vorher hochzählen, die Spiele-Zips gehören
 // immer mit ins Release (GitHubs „latest“-Link funktioniert bei Pre-Releases nicht).
-define('RELEASE_TAG', 'v0.0.39-alpha');
+define('RELEASE_TAG', 'v0.0.40-alpha');
 // ----------------------------------------------------
 
 
@@ -27,6 +27,9 @@ require __DIR__ . '/assets/includes/lang.php';
 if (LANG === 'en') {
     ob_start('keep_language');
 }
+
+// Blog-Kommentare mit Freischaltung
+require __DIR__ . '/assets/includes/comments.php';
 
 // 1. Parsedown einbinden (Pfad: assets/includes/Parsedown.php)
 require __DIR__ . '/assets/includes/Parsedown.php';
@@ -328,6 +331,21 @@ if (!empty($requested_path) && $base_segment === 'blog') {
             ];
             $meta['title'] = $data['title'] ? $data['title'] . ' | ' . SITE_TITLE : SITE_TITLE;
             $meta['description'] = $data['meta']['description'] ?? $meta['description'];
+
+            if (comments_enabled()) {
+                // Das Captcha gilt nur einmal, die Seite darf deshalb nicht aus dem Cache kommen
+                header('Cache-Control: no-store');
+                $comment_error = '';
+                if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                    $comment_error = comment_submit($clean_slug);
+                    if ($comment_error === '') {
+                        // Weiterleiten, damit Neuladen den Kommentar nicht noch einmal schickt
+                        header('Location: ' . page_url("blog/$clean_slug", LANG) . '&comment=sent#comments', true, 303);
+                        exit;
+                    }
+                }
+                $current_content['comments'] = render_comments($clean_slug, $comment_error);
+            }
 
         } else {
             $meta['status'] = 404;
@@ -791,6 +809,7 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                             <?php endif; ?>
                             <?php if ($current_content['type'] === 'post'): ?>
                                 <a href="?p=blog" class="btn btn-sm btn-outline-secondary mt-3" id="button-back-to-blog"><?= t('← Zurück zur Blog-Übersicht') ?></a>
+                            <?= $current_content['comments'] ?? '' ?>
                             <?php endif; ?>
 
                         </div>

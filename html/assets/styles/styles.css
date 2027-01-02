@@ -716,3 +716,13 @@ a.header-jumbotron:focus-visible { outline: 3px solid var(--suska-accent); outli
 }
 .timeline > .timeline-gap::before { background: var(--bs-body-bg); border: 2px solid var(--suska-accent); }
 .timeline-date { display: block; font-weight: 600; color: var(--suska-accent); }
+
+/* Blog-Kommentare */
+.comment { margin-bottom: 1rem; padding: .75rem 1rem; border-left: 3px solid var(--suska-accent); background: var(--bs-tertiary-bg); border-radius: 0 .5rem .5rem 0; }
+.comment-head { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; margin-bottom: .25rem; overflow-wrap: anywhere; }
+.comment-head time { font-size: .85rem; opacity: .75; }
+.comment-text { overflow-wrap: anywhere; }
+.comment-form { max-width: 42rem; margin-top: 1.25rem; }
+.comment-answer { max-width: 6rem; }
+/* Falle für Spam-Bots, für Menschen nicht sichtbar */
+.comment-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

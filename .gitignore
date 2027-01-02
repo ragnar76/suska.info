@@ -16,3 +16,6 @@ release/
 
 # Zugangsdaten für deploy.sh
 deploy.local
+
+# Kommentare beim lokalen Testen
+/comments/
