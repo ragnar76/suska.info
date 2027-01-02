@@ -48,7 +48,7 @@ Geladen wird wie bei den anderen Spielen per JTAG. Nach dem Aus- und Einschalten
 
 Hier stand zuerst, was noch fehlt: Spielstände, die das Ausschalten überleben, und etwas mehr Tempo. Beides gibt es jetzt.
 
-* **Tempo:** Ein eigenes Zeichenwerk im FPGA malt Wände, Böden und Figuren, und der Prozessor läuft mit 86 statt 64,5 MHz. Auf dem Board sind es jetzt fast durchgängig **60 Bilder pro Sekunde**, mit einzelnen Einbrüchen auf etwa 40. Der Platzbedarf steigt auf rund 11 % der Logik und 78 % des internen Speichers.
+* **Tempo:** Ein eigenes Zeichenwerk im FPGA malt Wände, Böden und Figuren, und der Prozessor läuft mit 86 statt 64,5 MHz. Auf dem Board gemessen sind es in den ersten beiden Levels des originalen Doom im Mittel **knapp 60 Bilder pro Sekunde**, im ersten Level von Freedoom **53**. Der Platzbedarf steigt auf rund 12 % der Logik und 78 % des internen Speichers.
 * **Spielstände** liegen als Dateien auf der SD-Karte.
 * **Mehr Spiele und Level:** Doom II, Final Doom und Zusatz-WADs wie die Master Levels laufen auch, SIGIL sogar als fünfte Episode.
 * **Steuerung:** W, A, S, D und die Maus, dazu Neustart mit Strg + Alt + Entf.

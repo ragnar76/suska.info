@@ -11,6 +11,7 @@
 #define SIMOUT  REG(0x80010010)
 #define VIDEO   REG(0x80010014)
 #define KBD     REG(0x80010018)
+#define UART    REG(0x8001001C)     /* schreiben: Zeichen senden, lesen: Bit 0 = alles gesendet */
 #define SPI8    REG(0x80010020)
 #define SPI32   REG(0x80010024)
 #define SPICTL  REG(0x80010028)

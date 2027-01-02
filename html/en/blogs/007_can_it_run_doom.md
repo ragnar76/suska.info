@@ -48,7 +48,7 @@ It is loaded via JTAG like the other games. After switching off and on again, th
 
 This section used to list what was still missing: saved games that survive switching off, and a bit more speed. Both are here now.
 
-* **Speed:** A dedicated drawing engine in the FPGA paints walls, floors and figures, and the processor runs at 86 instead of 64.5 MHz. The board now reaches **60 frames per second** almost all the time, with occasional drops to about 40. The space needed rises to around 11 % of the logic and 78 % of the internal memory.
+* **Speed:** A dedicated drawing engine in the FPGA paints walls, floors and figures, and the processor runs at 86 instead of 64.5 MHz. Measured on the board, the first two levels of the original Doom now average **just under 60 frames per second**, the first level of Freedoom **53**. The space needed rises to around 12 % of the logic and 78 % of the internal memory.
 * **Saved games** are stored as files on the SD card.
 * **More games and levels:** Doom II, Final Doom and add-on WADs such as the Master Levels work too, SIGIL even as a fifth episode.
 * **Controls:** W, A, S, D and the mouse, plus a restart with Ctrl + Alt + Del.

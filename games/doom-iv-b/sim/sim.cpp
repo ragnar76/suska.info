@@ -55,6 +55,7 @@ int main(int argc, char **argv) {
     FILE *wav = fopen("ton.raw", "wb");                       // 16 Bit stereo, 49769 Hz
     // PROF=n: ab n Millionen Takten Stichproben des Programmzaehlers nach prof.txt
     bool prof = getenv("PROF"); long pfrom = prof ? atol(getenv("PROF")) : 0; std::vector<u32> hist(1 << 20);
+    int ub = -1, uc = 0, uv = 0; FILE *uf = fopen("uart.txt", "wb");   // serieller Ausgang, 2240 Takte je Bit
     long tb = 0; const int getenv_wp = getenv("WP") ? 1 : 0;
     long limit = getenv("LIMIT") ? atol(getenv("LIMIT")) : 0;   // Fehlersuche: nach so vielen Takten aufhoeren
     for (n = 0; n < (limit ? limit : 4000000000L); n++) {
@@ -70,6 +71,8 @@ int main(int argc, char **argv) {
             else { u32 k = 0; for (int i = 0; i < 4; i++) if (!(t->RAM_DQMn >> i & 1)) k |= 255u << 8 * i; w = (w & ~k) | (t->RAM_DO & k); }
         } else if (c == 2) { if (a & 1024) open[0] = open[1] = open[2] = open[3] = false; else open[b] = false; }
         t->clk = 1; t->eval();
+        if (ub < 0) { if (!t->UART_TxD) { ub = 0; uc = 1120; uv = 0; } }
+        else if (--uc == 0) { uc = 2240; if (ub && ub < 9) uv |= t->UART_TxD << (ub - 1); if (ub == 9) { fputc(t->UART_TxD ? uv : '#', uf); fflush(uf); ub = -1; } else ub++; }
         t->SD_CDn = !slot; t->SD_WP = getenv_wp; if (slot) { if (!t->SD_PWRn) t->SD_MISO = card.step(t->SD_CSn, t->SD_CLK, t->SD_MOSI); }
         if (kbit < 0) { if (ki < keys.size() && (keys[ki].first < 0 ? n >= -keys[ki].first * 1000000 : frames >= keys[ki].first)) { kb = keys[ki++].second << 1 | 0x600; kbit = 0; kt = 0; } }
         else { t->KEYB_RxD = kb >> kbit & 1; if (++kt == 11008) { kt = 0; if (++kbit == 11) kbit = -1; } }

@@ -11,6 +11,7 @@
 --   0x80010010  SIMOUT  Zeichen fuer die Simulation, Bit 31 beendet sie
 --   0x80010014  VIDEO   Bit 0: Grafik; lesen: Bit 2 Zeichenwerk beschaeftigt
 --   0x80010018  KBD     Byte vom AVR, Bit 8 = gueltig, Lesen holt das naechste
+--   0x8001001C  UART    schreiben: Zeichen senden (38400 Baud, 8N1); lesen: Bit 0 = alles gesendet
 --   0x80010020  SPI8    schreiben: Byte senden; lesen: Ergebnis
 --   0x80010024  SPI32   schreiben: vier Bytes lesen; lesen: Ergebnis
 --   0x80010028  SPICTL  schreiben: Bit 0 CSn, 1 PWRn, 2 CRC loeschen, 15..8 Teiler
@@ -47,6 +48,7 @@ entity SOC is
         V_HSYNC, V_VSYNC : out std_logic;
         KEYB_RxD : in  std_logic;
         KEYB_TxD : out std_logic;
+        UART_TxD : out std_logic;
         SD_CDn, SD_WP, SD_MISO : in std_logic;
         SD_PWRn, SD_CSn, SD_CLK, SD_MOSI : out std_logic;
         sim_mode : in  std_logic_vector(1 downto 0);
@@ -119,6 +121,7 @@ architecture rtl of SOC is
     signal fw, fr  : unsigned(5 downto 0) := (others => '0');
     signal k_stb, tick16 : std_logic := '0';
     signal k_byte  : std_logic_vector(7 downto 0);
+    signal u_we, u_empty : std_logic := '0';
     -- SD-Karte
     signal s8, s32, s_busy, crc_clr : std_logic := '0';
     signal s_tx    : std_logic_vector(7 downto 0) := x"FF";
@@ -236,7 +239,7 @@ begin
                 dv_n <= dv_n - 1; if dv_n = 1 then dv_run <= '0'; end if;
             end if;
             ra := to_integer(unsigned(d_adr(3 downto 0)));
-            restart <= '0'; t_we <= '0'; a_we <= '0'; p_we <= '0'; sim_we <= '0'; s8 <= '0'; s32 <= '0'; crc_clr <= '0';
+            restart <= '0'; u_we <= '0'; t_we <= '0'; a_we <= '0'; p_we <= '0'; sim_we <= '0'; s8 <= '0'; s32 <= '0'; crc_clr <= '0';
             v_a <= d_adr(14 downto 0); v_d <= d_wdat;
             if wr then
                 if d_adr(15) = '1' or (d_adr(14) = '1' and d_adr(13) = '1') then null;      -- Zeichenwerk
@@ -249,6 +252,7 @@ begin
                         when 3 => led <= d_wdat(2 downto 0);
                         when 4 => sim_we <= '1'; sim_dat <= d_wdat;
                         when 5 => gfx <= d_wdat(0);
+                        when 7 => u_we <= '1';
                         when 8 => s8 <= '1'; s_tx <= d_wdat(7 downto 0);
                         when 9 => s32 <= '1';
                         when 10 => SD_CSn <= d_wdat(0); SD_PWRn <= d_wdat(1); crc_clr <= d_wdat(2); s_half <= d_wdat(15 downto 8);
@@ -271,6 +275,7 @@ begin
                 when 6 =>
                     io_q(7 downto 0) <= fifo(to_integer(fr));
                     if fr /= fw then io_q(8) <= '1'; end if;
+                when 7 => io_q(0) <= u_empty and not u_we;
                 when 8 | 9 => io_q <= s_rx;
                 when 10 => io_q <= s_crc & x"000" & '0' & wp_s(1) & cd_s(1) & (s_busy or s8 or s32);
                 when 11 => io_q(9 downto 0) <= a_pos;
@@ -294,6 +299,10 @@ begin
         port map(clk => clk, rst => rst, frame_tick => tick16, rxd => KEYB_RxD, txd => KEYB_TxD,
                  keys => keys, joy0 => open, joy1 => open, mouse_strobe => open, mouse_dx => open, mouse_dy => open, mouse_btn => open,
                  rx_strobe => k_stb, rx_byte => k_byte);
+
+    I_UART: entity work.UART_TX
+        generic map(DIV => (CLK_KHZ * 10 + 192) / 384)
+        port map(clk => clk, rst => rst, we => u_we, data => v_d(7 downto 0), empty => u_empty, txd => UART_TxD);
 
     I_SD: entity work.SPI_SD
         port map(clk => clk, rst => rst, start8 => s8, start32 => s32, tx => s_tx, half => s_half, crc_clr => crc_clr,

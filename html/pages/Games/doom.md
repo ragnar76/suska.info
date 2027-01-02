@@ -52,10 +52,11 @@ Auch zusätzliche Level laufen, zum Beispiel die Master Levels für Doom II oder
 
 ## Gut zu wissen
 
-* **Tempo:** Auf dem Board sind es fast durchgängig 60 Bilder pro Sekunde, mit einzelnen Einbrüchen auf etwa 40. Wird es doch einmal zu langsam, hilft die Minustaste (kleineres Bild) oder F5 (gröbere Grafik).
+* **Tempo:** Auf dem Board gemessen sind es in den ersten beiden Levels des originalen Doom im Mittel knapp 60 Bilder pro Sekunde, mit kurzen Einbrüchen auf 35 bis 40. Das erste Level von Freedoom ist aufwendiger und schafft im Mittel 53, im schlechtesten Moment 24. Wird es zu langsam, hilft die Minustaste (kleineres Bild) oder F5 (gröbere Grafik).
 * **Spielstände** landen als Dateien auf der SD-Karte, je Spiel mit eigenem Namen, zum Beispiel `FREE1SV0.DSG`. Der Schreibschutz-Schieber muss dafür offen sein. Nimm am besten eine eigene Karte und nicht die vom Atari.
 * **Beenden:** Nach „Quit Game“ bringt dich jede Taste zurück zur Auswahl.
 * **Tastatur und Maus gleichzeitig:** Dabei kann die Tastatur ausfallen. Die Ursache liegt vermutlich in der AVR-Firmware des Boards. Dann hilft nur, das Board kurz stromlos zu machen.
+* **Bildrate mitschneiden:** Am Stecker UART_MFP gibt Doom jede Sekunde die Bildrate aus (38400 Baud, 8N1). Das Skript `fps.py` aus dem Download berechnet daraus Durchschnitt und Minimum je Level, die Anleitung steht in der README.
 * **Musik** klingt wie auf einer frühen PC-Soundkarte mit FM-Synthesizer. Die Lautstärke stellst du im Menü ein.
 * Klappt etwas mit der Karte nicht, steht die Ursache in Rot auf dem Bildschirm, zum Beispiel „DOOM.BIN NOT FOUND“.
 
@@ -76,6 +77,6 @@ Alles außer den Spieldaten steckt in **[doom-iv-b.zip](https://github.com/ragna
 * **Speicher:** die 64 MB SDRAM des Boards mit eigenem Controller, rund 220 MB pro Sekunde in Blöcken
 * **Bild:** 320 × 200 mit 256 Farben aus zwei Bildspeichern im FPGA, auf 640 × 400 verdoppelt. Ein Zeichenwerk im FPGA malt Wände, Böden und Figuren
 * **Ton:** FM-Synthesizer mit 18 Stimmen für die Musik, dazu acht Kanäle für Effekte
-* **Platz:** etwa 9.300 Logikelemente, rund 11 % des FPGA, aber 78 % des internen Speichers
+* **Platz:** etwa 9.400 Logikelemente, rund 12 % des FPGA, aber 78 % des internen Speichers
 
 Der Doom-Teil steht unter der GPL 2, VexRiscv unter der MIT-Lizenz. Grundlage der Portierung ist [doomgeneric](https://github.com/ozkl/doomgeneric).

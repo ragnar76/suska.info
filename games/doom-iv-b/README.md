@@ -64,20 +64,44 @@ Benutzt man Tastatur und Maus gleichzeitig, kann die Tastatur ausfallen. Die Urs
 - Ein Divisionswerk rechnet neben dem Prozessor her.
 - Die häufigsten Routinen stehen schneller in `sw/fast.c`.
 
-Auf dem Board sind es fast durchgängig 60 Bilder pro Sekunde, mit einzelnen Einbrüchen auf etwa 40.
+Auf dem Board mit `fps.py` gemessen (siehe unten):
+
+| Spiel | Level | Mittel | niedrigster Sekundenwert |
+|---|---|---|---|
+| The Ultimate Doom | E1M1 | 59,7 | 40,7 |
+| The Ultimate Doom | E1M2 | 59,6 | 36,7 |
+| Freedoom 1 | E1M1 | 53,0 | 24,1 |
 
 Simulation, gleiche Szenen aus drei Demos von Freedoom 1: 12,0 / 12,6 / 15,2 Bilder pro Sekunde vorher, 29,8 / 33,2 / 40,3 nachher. Die verglichenen Bilder sind identisch.
 
+## Bildrate mitschneiden
+
+Der Stecker UART_MFP gibt einmal pro Sekunde eine Zeile aus, mit 38400 Baud, 8N1, ohne Flusskontrolle:
+
+```
+time_s;level;mode;frames;fps;worst_ms
+12;E1M1;demo;60;60.0;17.0
+```
+
+`mode` ist `demo`, `play` oder `-` (Titel, Auswertung), `worst_ms` das langsamste Bild der Sekunde. Gebraucht wird ein USB-Seriell-Adapter mit 3,3 V. Pin 1 ist TxD des Boards und gehört an RxD des Adapters, Pin 3 ist GND. Pin 2 (RxD) bleibt frei.
+
+```bash
+minicom -D /dev/ttyUSB0 -b 38400 -C doom-fps.csv
+python3 fps.py doom-fps.csv
+```
+
+`fps.py` rechnet je Level Durchschnitt, Minimum, langsamstes Bild und den Zeitanteil unter 59 Bildern pro Sekunde aus.
+
 ## Aufbau
 
-- `rtl/`: `soc.vhd` (Speicherplan am Dateianfang), `sdram_ctrl.vhd`, `draw.vhd` (Zeichenwerk), `video.vhd` (Text und 320 x 200 mit 256 Farben, zwei Seiten), `sound.vhd` (FM-Synthesizer mit 18 Stimmen, Effekte, DAC), `spi_sd.vhd`, `ikbd.vhd`, `VexRiscv.v` (Caches auf 16 KB vergrößert)
+- `rtl/`: `soc.vhd` (Speicherplan am Dateianfang), `sdram_ctrl.vhd`, `draw.vhd` (Zeichenwerk), `video.vhd` (Text und 320 x 200 mit 256 Farben, zwei Seiten), `sound.vhd` (FM-Synthesizer mit 18 Stimmen, Effekte, DAC), `spi_sd.vhd`, `uart_tx.vhd`, `ikbd.vhd`, `VexRiscv.v` (Caches auf 16 KB vergrößert)
 - `loader/`: Ladeprogramm im ROM, holt `DOOM.BIN` und die WAD-Datei ins SDRAM
 - `sw/`: Anpassung von Doom an diesen Rechner, Spielstände in `sd.c` und `fat.c`
 - `doomgeneric/`: Doom-Quellcode, unverändert. `sw/build.sh` ändert nur eine Kopie: Episode 5 (`sw/episode5.patch`), höhere feste Grenzen, WASD und Breitbilder
 - `sim/`: Simulation des ganzen Systems mit Verilator, `fat_test.c` prüft `sw/fat.c` mit Kartenabbildern auf dem PC
 - `quartus/`: Projekt für Quartus Prime Lite 24.1
 
-Der Core belegt 9.272 Logikelemente (11 %) und 78 % des internen Speichers.
+Der Core belegt 9.384 Logikelemente (12 %) und 78 % des internen Speichers.
 
 ## Selbst bauen
 

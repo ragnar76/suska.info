@@ -52,10 +52,11 @@ Additional levels work too, for example the Master Levels for Doom II or SIGIL. 
 
 ## Good to know
 
-* **Speed:** The board reaches 60 frames per second almost all the time, with occasional drops to about 40. If it does get too slow, the minus key (smaller picture) or F5 (coarser graphics) helps.
+* **Speed:** Measured on the board, the first two levels of the original Doom average just under 60 frames per second, with short drops to between 35 and 40. The first level of Freedoom is more demanding and averages 53, with 24 at the worst moment. If it gets too slow, the minus key (smaller picture) or F5 (coarser graphics) helps.
 * **Saved games** are stored as files on the SD card, with separate names for each game, for example `FREE1SV0.DSG`. The write-protect slider must be open for this. It is best to use a separate card and not the one from your Atari.
 * **Quitting:** After "Quit Game", any key takes you back to the selection.
 * **Keyboard and mouse at the same time:** The keyboard may stop working. The cause is probably in the AVR firmware of the board. The only remedy is to disconnect the board from power for a moment.
+* **Logging the frame rate:** Doom sends the frame rate to the UART_MFP connector every second (38400 baud, 8N1). The script `fps.py` from the download calculates the average and minimum per level from it, the instructions are in the README (in German).
 * **Music** sounds like an early PC sound card with an FM synthesizer. You set the volume in the menu.
 * If something is wrong with the card, the cause is shown in red on the screen, for example "DOOM.BIN NOT FOUND".
 
@@ -76,6 +77,6 @@ The `.sof` and `DOOM.BIN` belong together. So always replace both after an updat
 * **Memory:** the 64 MB SDRAM of the board with a custom controller, around 220 MB per second in blocks
 * **Picture:** 320 × 200 with 256 colours from two frame buffers in the FPGA, doubled to 640 × 400. A drawing engine in the FPGA paints walls, floors and figures
 * **Sound:** FM synthesizer with 18 voices for the music, plus eight channels for effects
-* **Space:** about 9,300 logic elements, around 11 % of the FPGA, but 78 % of the internal memory
+* **Space:** about 9,400 logic elements, around 12 % of the FPGA, but 78 % of the internal memory
 
 The Doom part is under the GPL 2, VexRiscv under the MIT licence. The port is based on [doomgeneric](https://github.com/ozkl/doomgeneric).

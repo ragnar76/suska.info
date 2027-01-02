@@ -23,6 +23,7 @@ set_global_assignment -name VHDL_FILE ../rtl/pll_sys.vhd
 set_global_assignment -name VHDL_FILE ../rtl/font_pkg.vhd
 set_global_assignment -name VHDL_FILE ../rtl/sdram_ctrl.vhd
 set_global_assignment -name VHDL_FILE ../rtl/ikbd.vhd
+set_global_assignment -name VHDL_FILE ../rtl/uart_tx.vhd
 set_global_assignment -name VHDL_FILE ../rtl/spi_sd.vhd
 set_global_assignment -name VHDL_FILE ../rtl/video.vhd
 set_global_assignment -name VHDL_FILE ../rtl/fm_pkg.vhd
@@ -222,6 +223,7 @@ set_instance_assignment -name FAST_OUTPUT_ENABLE_REGISTER ON -to RAM_D[*]
 # Tastatur (AVR) und grosser SD-Slot
 set_location_assignment PIN_M2 -to KEYB_RxD
 set_location_assignment PIN_M1 -to KEYB_TxD
+set_location_assignment PIN_AA19 -to MFP_TxD
 set_location_assignment PIN_U17 -to SDC1_CLK
 set_location_assignment PIN_R16 -to SDC1_PWRn
 set_location_assignment PIN_T16 -to SDC1_MOSI

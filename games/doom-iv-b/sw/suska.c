@@ -271,10 +271,22 @@ static void digit(int x, int d) {                           /* 3 x 5 Punkte, dop
     for (int c = 0; c < 4; c++) draw_column(t[d][c], 320 + x * 4 + c, 10);
 }
 static int frames, fps, skip, nosum;
+/* Bildrate ueber UART_MFP, 38400 Baud 8N1, eine CSV-Zeile je Sekunde. Die Zeile
+   passt in die Warteschlange der Hardware, gewartet wird nie. */
+extern boolean demoplayback; extern gamestate_t gamestate; extern int gameepisode, gamemap; extern GameMode_t gamemode;
+static void fps_log(uint32_t now, uint32_t dt, int n, uint32_t worst) {
+    static int head; char s[64], lv[8] = "-"; if (!(UART & 1)) return;
+    if (!head) { head = 1; for (const char *p = "time_s;level;mode;frames;fps;worst_ms\r\n"; *p; p++) UART = *p; return; }
+    if (gamestate == GS_LEVEL) { if (gamemode == commercial) snprintf(lv, 8, "MAP%02d", gamemap); else snprintf(lv, 8, "E%dM%d", gameepisode, gamemap); }
+    uint32_t f = (n * 10000u + dt / 2) / dt, w = worst / ((INFO >> 16) * 10);   /* Zehntel Bilder je Sekunde, Zehntel Millisekunden */
+    snprintf(s, 64, "%u;%s;%s;%d;%u.%u;%u.%u\r\n", (unsigned)(now / 1000), lv, gamestate != GS_LEVEL ? "-" : demoplayback ? "demo" : "play", n, (unsigned)(f / 10), (unsigned)(f % 10), (unsigned)(w / 10), (unsigned)(w % 10));
+    for (char *p = s; *p; p++) UART = *p;
+}
 void I_FinishUpdate(void) {
-    static uint32_t t0; uint32_t t = MILLIS;
-    frames++;
-    if (t - t0 >= 1000) { fps = (frames * 1000 + (t - t0) / 2) / (t - t0); frames = 0; t0 = t; }
+    static uint32_t t0, l0, worst; uint32_t t = MILLIS, l = CYCLES;
+    frames++; if (l - l0 > worst) worst = l - l0;
+    l0 = l;
+    if (t - t0 >= 1000) { fps = (frames * 1000 + (t - t0) / 2) / (t - t0); fps_log(t, t - t0, frames, worst); frames = 0; worst = 0; t0 = t; }
     if (sim) { static uint32_t c0; uint32_t c = CYCLES; SIMOUT = 0x40000000 | (c - c0); c0 = c; }
     if (skip && !nosum) { uint32_t q = 0, *w = (uint32_t *)I_VideoBuffer; for (int i = 0; i < 16000; i++) q = q * 31 + w[i]; printf("B%08x\n", (unsigned)q); SIMOUT = 0x30000000; }
     if (show_fps) { digit(0, fps / 10 % 10); digit(1, fps % 10); }
