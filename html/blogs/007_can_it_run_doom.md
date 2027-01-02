@@ -26,7 +26,7 @@ Mit einem Atari hat dieser Rechner nichts zu tun. Er nutzt nur das Board: das FP
 
 ## Wie schnell ist es?
 
-Beim ersten Versuch waren es je nach Szene zwischen 4 und 39 Bilder pro Sekunde. Vor allem draußen, mit viel Fläche und vielen Gegnern, wurde es zur Diashow. Geholfen haben größere Caches (je 16 KB für Befehle und Daten) und schnellere Zeichenroutinen. Jetzt sind es in der Anfangsdemo **14 bis 35 Bilder pro Sekunde**. Mit dem `*` im Ziffernblock lässt sich die Bildrate einblenden.
+Beim ersten Versuch waren es je nach Szene zwischen 4 und 39 Bilder pro Sekunde. Vor allem draußen, mit viel Fläche und vielen Gegnern, wurde es zur Diashow. Geholfen haben größere Caches (je 16 KB für Befehle und Daten) und schnellere Zeichenroutinen. Danach waren es in der Anfangsdemo **14 bis 35 Bilder pro Sekunde**. Mit dem `*` im Ziffernblock lässt sich die Bildrate einblenden.
 
 Erstaunlich wenig Platz braucht die Logik: Der ganze Rechner belegt nur etwa 7 % der Logik im FPGA, weniger als Himmelswacht. Dafür braucht er 59 % des internen Speichers, vor allem für Bild und Caches.
 
@@ -46,7 +46,7 @@ Geladen wird wie bei den anderen Spielen per JTAG. Nach dem Aus- und Einschalten
 
 Hier stand zuerst, was noch fehlt: Spielstände, die das Ausschalten überleben, und etwas mehr Tempo. Beides gibt es jetzt.
 
-* **Tempo:** Ein eigenes Zeichenwerk im FPGA malt Wände, Böden und Figuren, und der Prozessor läuft mit 86 statt 64,5 MHz. In der Simulation ist das in kurzen Ausschnitten aus drei Demos mehr als doppelt so schnell wie vorher. Der Platzbedarf steigt auf rund 11 % der Logik und 78 % des internen Speichers.
+* **Tempo:** Ein eigenes Zeichenwerk im FPGA malt Wände, Böden und Figuren, und der Prozessor läuft mit 86 statt 64,5 MHz. Auf dem Board sind es jetzt fast durchgängig **60 Bilder pro Sekunde**, mit einzelnen Einbrüchen auf etwa 40. Der Platzbedarf steigt auf rund 11 % der Logik und 78 % des internen Speichers.
 * **Spielstände** liegen als Dateien auf der SD-Karte.
 * **Mehr Spiele und Level:** Doom II, Final Doom und Zusatz-WADs wie die Master Levels laufen auch, SIGIL sogar als fünfte Episode.
 * **Steuerung:** W, A, S, D und die Maus, dazu Neustart mit Strg + Alt + Entf.

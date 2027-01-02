@@ -26,7 +26,7 @@ This computer has nothing to do with an Atari. It only uses the board: the FPGA,
 
 ## How fast is it?
 
-On the first attempt it managed between 4 and 39 frames per second, depending on the scene. Outdoors in particular, with large areas and many enemies, it became a slide show. Larger caches (16 KB each for instructions and data) and faster drawing routines helped. Now it reaches **14 to 35 frames per second** in the opening demo. The `*` key on the numeric keypad shows the frame rate.
+On the first attempt it managed between 4 and 39 frames per second, depending on the scene. Outdoors in particular, with large areas and many enemies, it became a slide show. Larger caches (16 KB each for instructions and data) and faster drawing routines helped. After that it reached **14 to 35 frames per second** in the opening demo. The `*` key on the numeric keypad shows the frame rate.
 
 The logic takes up surprisingly little space: the whole computer uses only about 7 % of the logic in the FPGA, less than Himmelswacht. In return it needs 59 % of the internal memory, mainly for the picture and the caches.
 
@@ -46,7 +46,7 @@ It is loaded via JTAG like the other games. After switching off and on again, th
 
 This section used to list what was still missing: saved games that survive switching off, and a bit more speed. Both are here now.
 
-* **Speed:** A dedicated drawing engine in the FPGA paints walls, floors and figures, and the processor runs at 86 instead of 64.5 MHz. In the simulation, short excerpts from three demos run more than twice as fast as before. The space needed rises to around 11 % of the logic and 78 % of the internal memory.
+* **Speed:** A dedicated drawing engine in the FPGA paints walls, floors and figures, and the processor runs at 86 instead of 64.5 MHz. The board now reaches **60 frames per second** almost all the time, with occasional drops to about 40. The space needed rises to around 11 % of the logic and 78 % of the internal memory.
 * **Saved games** are stored as files on the SD card.
 * **More games and levels:** Doom II, Final Doom and add-on WADs such as the Master Levels work too, SIGIL even as a fifth episode.
 * **Controls:** W, A, S, D and the mouse, plus a restart with Ctrl + Alt + Del.

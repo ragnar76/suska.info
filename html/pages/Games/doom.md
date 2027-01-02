@@ -52,7 +52,7 @@ Auch zusätzliche Level laufen, zum Beispiel die Master Levels für Doom II oder
 
 ## Gut zu wissen
 
-* **Tempo:** In kurzen Ausschnitten aus den Demos von Freedoom sind es in der Simulation rund 27 bis 40 Bilder pro Sekunde, mehr als doppelt so viele wie in der ersten Version. Große Außenbereiche mit vielen Gegnern sind langsamer. Dann hilft die Minustaste (kleineres Bild) oder F5 (gröbere Grafik).
+* **Tempo:** Auf dem Board sind es fast durchgängig 60 Bilder pro Sekunde, mit einzelnen Einbrüchen auf etwa 40. Wird es doch einmal zu langsam, hilft die Minustaste (kleineres Bild) oder F5 (gröbere Grafik).
 * **Spielstände** landen als Dateien auf der SD-Karte, je Spiel mit eigenem Namen, zum Beispiel `FREE1SV0.DSG`. Der Schreibschutz-Schieber muss dafür offen sein. Nimm am besten eine eigene Karte und nicht die vom Atari.
 * **Beenden:** Nach „Quit Game“ bringt dich jede Taste zurück zur Auswahl.
 * **Tastatur und Maus gleichzeitig:** Dabei kann die Tastatur ausfallen. Die Ursache liegt vermutlich in der AVR-Firmware des Boards. Dann hilft nur, das Board kurz stromlos zu machen.

@@ -52,7 +52,7 @@ Additional levels work too, for example the Master Levels for Doom II or SIGIL. 
 
 ## Good to know
 
-* **Speed:** In short excerpts from the Freedoom demos, the simulation reaches around 27 to 40 frames per second, more than twice as many as the first version. Large outdoor areas with many enemies are slower. In that case, the minus key (smaller picture) or F5 (coarser graphics) helps.
+* **Speed:** The board reaches 60 frames per second almost all the time, with occasional drops to about 40. If it does get too slow, the minus key (smaller picture) or F5 (coarser graphics) helps.
 * **Saved games** are stored as files on the SD card, with separate names for each game, for example `FREE1SV0.DSG`. The write-protect slider must be open for this. It is best to use a separate card and not the one from your Atari.
 * **Quitting:** After "Quit Game", any key takes you back to the selection.
 * **Keyboard and mouse at the same time:** The keyboard may stop working. The cause is probably in the AVR firmware of the board. The only remedy is to disconnect the board from power for a moment.
