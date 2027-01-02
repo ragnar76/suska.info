@@ -18,7 +18,7 @@ define('SUSKA4_REPO', 'umatthe/suska4');
 // Release dieser Seite auf GitHub mit den Spiele-Zips. In den Markdown-Seiten steht dafür der
 // Platzhalter {RELEASE}. Bei jedem neuen Release vorher hochzählen, die Spiele-Zips gehören
 // immer mit ins Release (GitHubs „latest“-Link funktioniert bei Pre-Releases nicht).
-define('RELEASE_TAG', 'v0.0.40-alpha');
+define('RELEASE_TAG', 'v0.0.41-alpha');
 // ----------------------------------------------------
 
 
@@ -543,9 +543,9 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='currentColor' d='M5 5.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5z'/><path fill='currentColor' d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1m1 3.5H7.5A1.5 1.5 0 0 0 6 5.5v5A1.5 1.5 0 0 0 7.5 12H9z'/></svg>" id="favicon-link">
 
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" id="link-bootstrap-css">
+    <link rel="stylesheet" href="assets/vendor/bootstrap-5.3.3/bootstrap.min.css" id="link-bootstrap-css">
     
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" id="link-bootstrap-icons">
+    <link rel="stylesheet" href="assets/vendor/bootstrap-icons-1.11.3/bootstrap-icons.min.css" id="link-bootstrap-icons">
     
     <link rel="stylesheet" href="assets/styles/styles.css?v=<?= filemtime(__DIR__ . '/assets/styles/styles.css') ?>" id="link-custom-styles"> 
 
@@ -873,7 +873,7 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
             <p class="text-center small mt-3 mb-0" id="footer-origin"><?= t('Unabhängiges, privates Hobbyprojekt. Das originale Suska-Projekt stammt von Wolfgang Förster: <a class="link-light" href="https://experiment-s.de/de/" target="_blank" rel="noopener">experiment-S</a>') ?></p>
         </div>
     </footer>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" id="script-bootstrap-js"></script>
+    <script src="assets/vendor/bootstrap-5.3.3/bootstrap.bundle.min.js" id="script-bootstrap-js"></script>
     
     <script src="assets/scripts/theme-switcher.js" id="script-theme-switcher"></script>
     <script src="assets/scripts/site.js?v=<?= filemtime(__DIR__ . '/assets/scripts/site.js') ?>" id="script-site"></script>
