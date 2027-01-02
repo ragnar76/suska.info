@@ -27,6 +27,7 @@ set_global_assignment -name VHDL_FILE ../rtl/spi_sd.vhd
 set_global_assignment -name VHDL_FILE ../rtl/video.vhd
 set_global_assignment -name VHDL_FILE ../rtl/fm_pkg.vhd
 set_global_assignment -name VHDL_FILE ../rtl/sound.vhd
+set_global_assignment -name VHDL_FILE ../rtl/draw.vhd
 set_global_assignment -name VHDL_FILE ../rtl/soc.vhd
 set_global_assignment -name VHDL_FILE ../rtl/doom_iv_b.vhd
 set_global_assignment -name VERILOG_FILE ../rtl/boot_rom.v
@@ -226,9 +227,11 @@ set_location_assignment PIN_R16 -to SDC1_PWRn
 set_location_assignment PIN_T16 -to SDC1_MOSI
 set_location_assignment PIN_U19 -to SDC1_CSn
 set_location_assignment PIN_T17 -to SDC1_CDn
+set_location_assignment PIN_T18 -to SDC1_WP
 set_location_assignment PIN_U15 -to SDC1_MISO
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to KEYB_RxD
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to SDC1_CDn
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to SDC1_WP
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to SDC1_MISO
 
 # Audio-DAC AD5302

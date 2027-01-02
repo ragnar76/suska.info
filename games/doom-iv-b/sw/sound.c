@@ -17,7 +17,7 @@
 #define OPA     ((volatile uint32_t *)0x80015000)
 #define OPB     ((volatile uint32_t *)0x80015100)
 #define CHN     ((volatile uint32_t *)0x80015200)
-#define CPU_KHZ 64500u
+#define CPU_KHZ 86000u
 #define LEAD    220                     /* Vorlauf im Ring: 20 ms */
 
 static uint32_t lock(void) { uint32_t o; asm volatile(".option push\n.option arch, +zicsr\ncsrrci %0, mstatus, 8\n.option pop" : "=r"(o)); return o & 8; }

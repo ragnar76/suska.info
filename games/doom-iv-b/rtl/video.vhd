@@ -20,6 +20,8 @@ entity VIDEO is
         t_we, p_we, f_we : in std_logic;                    -- Text, Palette, Bildspeicher
         waddr    : in  std_logic_vector(14 downto 0);
         wdata    : in  std_logic_vector(31 downto 0);
+        faddr    : in  std_logic_vector(14 downto 0);
+        fdata    : in  std_logic_vector(31 downto 0);
         gfx, page : in std_logic;
         page_act : out std_logic;                           -- im Pixeltakt
         pclk, rst : in std_logic;
@@ -58,7 +60,7 @@ begin
     end process;
     process(clk) begin
         if rising_edge(clk) then
-            if f_we = '1' then fram(to_integer(unsigned(waddr))) <= wdata; end if;
+            if f_we = '1' then fram(to_integer(unsigned(faddr))) <= fdata; end if;
         end if;
     end process;
     process(clk) begin

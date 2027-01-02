@@ -1,6 +1,6 @@
 Doom
 ---
-description: Doom auf der Suska-IV-B: ein eigener RISC-V-Rechner im FPGA, auf dem der freigegebene Doom-Quellcode läuft, mit Musik, Effekten und SD-Karte
+description: Doom auf der Suska-IV-B: ein eigener RISC-V-Rechner im FPGA, auf dem der freigegebene Doom-Quellcode läuft, mit Musik, Effekten, Spielständen und Zusatz-WADs von der SD-Karte
 status: 200
 order: 70
 siehe: Games/spinnennetz, Games/lindwurm, Suska_IV-B/hardware, Dokumentation/quartus_flashen
@@ -19,14 +19,24 @@ Die Bilder zeigen [Freedoom](https://freedoom.github.io/), freie Spieldaten mit 
 Eine SD-Karte mit FAT16 oder FAT32 im großen Slot „SD-Card“ (siehe [zwei SD-Slots](?p=Suska_IV-B/anschluesse#zwei-sd-slots)). Ins Hauptverzeichnis kommen:
 
 * `DOOM.BIN` aus dem Download unten
-* mindestens eine Spieldatei bis 30 MB: `freedoom1.wad` oder `freedoom2.wad` von der [Freedoom-Seite](https://freedoom.github.io/download.html), oder die `DOOM.WAD` beziehungsweise `DOOM2.WAD` aus deinem eigenen Doom
+* mindestens eine Spieldatei bis 30 MB: `freedoom1.wad` oder `freedoom2.wad` von der [Freedoom-Seite](https://freedoom.github.io/download.html), oder die WAD-Datei aus deinem eigenen Doom (The Ultimate Doom, Doom II, Final Doom)
 
-Spieldaten sind im Download nicht enthalten. Liegen mehrere Spieldateien auf der Karte, erscheint beim Start eine Auswahl. Das Laden dauert knapp 20 Sekunden.
+Spieldaten sind im Download nicht enthalten. Liegen mehrere Spiele auf der Karte, erscheint beim Start eine Auswahl. Das Ladeprogramm erkennt sie am Inhalt und zeigt ihren Titel, der Dateiname ist egal. Große Spieldateien brauchen knapp 20 Sekunden zum Laden.
+
+## Zusatz-WADs
+
+Auch zusätzliche Level laufen, zum Beispiel die Master Levels für Doom II oder SIGIL. Kopiere die WAD-Dateien einfach mit ins Hauptverzeichnis. Nach der Wahl des Spiels erscheint eine zweite Liste mit allem, was dazu passt, und daneben stehen die ersetzten Level.
+
+* Es geht immer eine Zusatz-WAD auf einmal. Bis 14 MB passt sie immer, größere nur, wenn sie mit dem Spiel zusammen unter 30 MB bleibt.
+* **SIGIL** (`sigil.wad`) braucht The Ultimate Doom und steht im Menü als fünfte Episode.
+* Ersetzt eine WAD nicht das erste Level, kommst du mit dem Cheat `idclev` hin, zum Beispiel `idclev07` für MAP07.
+* Mods für andere Engines (Boom, GZDoom) und DEHACKED-Änderungen gehen nicht.
 
 ## Steuerung
 
 | Eingabe | Wirkung |
 |---|---|
+| W, A, S, D | gehen und seitwärts gehen |
 | Cursortasten, Joystick | gehen und drehen |
 | Maus waagerecht | drehen |
 | Control, Joystick-Feuer, linke Maustaste | schießen |
@@ -34,13 +44,18 @@ Spieldaten sind im Download nicht enthalten. Liegen mehrere Spieldateien auf der
 | `,` und `.` oder Alternate + Cursor | seitwärts gehen |
 | Shift | rennen |
 | 1 bis 7 | Waffe wählen |
+| Q, E | vorige, nächste Waffe |
 | Tab, Esc | Karte, Menü |
+| F2, F3 | speichern, laden |
+| Strg + Alt + Entf | Neustart, jederzeit |
 | `*` im Ziffernblock | Bilder pro Sekunde anzeigen |
 
 ## Gut zu wissen
 
-* **Tempo:** In der Anfangsdemo von Freedoom sind es auf dem Board 14 bis 35 Bilder pro Sekunde. Große Außenbereiche mit vielen Gegnern sind langsamer. Dann hilft die Minustaste (kleineres Bild) oder F5 (gröbere Grafik).
-* **Spielstände** gelten nur bis zum Reset oder Ausschalten. Das Spiel schreibt nie auf die Karte.
+* **Tempo:** In kurzen Ausschnitten aus den Demos von Freedoom sind es in der Simulation rund 27 bis 40 Bilder pro Sekunde, mehr als doppelt so viele wie in der ersten Version. Große Außenbereiche mit vielen Gegnern sind langsamer. Dann hilft die Minustaste (kleineres Bild) oder F5 (gröbere Grafik).
+* **Spielstände** landen als Dateien auf der SD-Karte, je Spiel mit eigenem Namen, zum Beispiel `FREE1SV0.DSG`. Der Schreibschutz-Schieber muss dafür offen sein. Nimm am besten eine eigene Karte und nicht die vom Atari.
+* **Beenden:** Nach „Quit Game“ bringt dich jede Taste zurück zur Auswahl.
+* **Tastatur und Maus gleichzeitig:** Dabei kann die Tastatur ausfallen. Die Ursache liegt vermutlich in der AVR-Firmware des Boards. Dann hilft nur, das Board kurz stromlos zu machen.
 * **Musik** klingt wie auf einer frühen PC-Soundkarte mit FM-Synthesizer. Die Lautstärke stellst du im Menü ein.
 * Klappt etwas mit der Karte nicht, steht die Ursache in Rot auf dem Bildschirm, zum Beispiel „DOOM.BIN NOT FOUND“.
 
@@ -57,10 +72,10 @@ Alles außer den Spieldaten steckt in **[doom-iv-b.zip](https://github.com/ragna
 
 ## Technik
 
-* **Prozessor:** VexRiscv, ein freier RISC-V-Core (RV32IM) mit 64,5 MHz und je 16 KB Cache für Befehle und Daten
+* **Prozessor:** VexRiscv, ein freier RISC-V-Core (RV32IM) mit 86 MHz und je 16 KB Cache für Befehle und Daten
 * **Speicher:** die 64 MB SDRAM des Boards mit eigenem Controller, rund 220 MB pro Sekunde in Blöcken
-* **Bild:** 320 × 200 mit 256 Farben aus zwei Bildspeichern im FPGA, auf 640 × 400 verdoppelt
+* **Bild:** 320 × 200 mit 256 Farben aus zwei Bildspeichern im FPGA, auf 640 × 400 verdoppelt. Ein Zeichenwerk im FPGA malt Wände, Böden und Figuren
 * **Ton:** FM-Synthesizer mit 18 Stimmen für die Musik, dazu acht Kanäle für Effekte
-* **Platz:** etwa 5.800 Logikelemente, rund 7 % des FPGA, aber 59 % des internen Speichers
+* **Platz:** etwa 9.300 Logikelemente, rund 11 % des FPGA, aber 78 % des internen Speichers
 
 Der Doom-Teil steht unter der GPL 2, VexRiscv unter der MIT-Lizenz. Grundlage der Portierung ist [doomgeneric](https://github.com/ozkl/doomgeneric).

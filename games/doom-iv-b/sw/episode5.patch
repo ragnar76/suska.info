@@ -1,0 +1,229 @@
+diff --color -u a/f_finale.c b/f_finale.c
+--- a/f_finale.c	2027-01-01 23:45:22.101237258 +0100
++++ b/f_finale.c	2027-01-01 23:45:22.125237669 +0100
+@@ -54,6 +54,7 @@
+ 
+ unsigned int finalecount;
+ 
++extern const char *lump_text(char *name);
+ #define	TEXTSPEED	3
+ #define	TEXTWAIT	250
+ 
+@@ -145,6 +146,12 @@
+         }
+     }
+ 
++    if (logical_gamemission == doom && gameepisode > 4)
++    {
++        finaletext = (char *)lump_text("E5TEXT");
++        finaleflat = "SFLR6_1";
++    }
++
+     // Do dehacked substitutions of strings
+   
+     finaletext = DEH_String(finaletext);
+@@ -686,6 +693,9 @@
+             case 4:
+                 lumpname = "ENDPIC";
+                 break;
++            case 5:
++                lumpname = W_CheckNumForName("SIGILEND") >= 0 ? "SIGILEND" : "CREDIT";
++                break;
+             default:
+                 return;
+         }
+diff --color -u a/g_game.c b/g_game.c
+--- a/g_game.c	2027-01-01 23:45:22.101237258 +0100
++++ b/g_game.c	2027-01-01 23:45:22.125237669 +0100
+@@ -97,6 +97,7 @@
+ gamestate_t     gamestate; 
+ skill_t         gameskill; 
+ boolean		respawnmonsters;
++extern int has_ep5(void); extern const char *umap_cur(const char *key); extern const char *umap_lump(const char *key);
+ int             gameepisode; 
+ int             gamemap; 
+ 
+@@ -634,7 +635,9 @@
+ 
+         skytexturename = DEH_String(skytexturename);
+ 
+-        skytexture = R_TextureNumForName(skytexturename);
++        if (umap_cur("skytexture") && R_CheckTextureNumForName((char *)umap_cur("skytexture")) >= 0)
++        skytexturename = (char *)umap_cur("skytexture");
++    skytexture = R_TextureNumForName(skytexturename);
+     }
+ 
+     levelstarttic = gametic;        // for time calculation
+@@ -1444,6 +1447,9 @@
+ 	      case 4:
+ 		wminfo.next = 2;
+ 		break;
++	      case 5:
++		wminfo.next = 6;
++		break;
+ 	    }                
+ 	} 
+ 	else 
+@@ -1877,6 +1883,9 @@
+           case 4:        // Special Edition sky
+             skytexturename = "SKY4";
+             break;
++          case 5:        // SIGIL
++            skytexturename = R_CheckTextureNumForName("SKY5") >= 0 ? "SKY5" : "SKY4";
++            break;
+         }
+     }
+ 
+diff --color -u a/hu_stuff.c b/hu_stuff.c
+--- a/hu_stuff.c	2027-01-01 23:45:22.101237258 +0100
++++ b/hu_stuff.c	2027-01-01 23:45:22.125237669 +0100
+@@ -44,6 +44,7 @@
+ //
+ // Locally used constants, shortcuts.
+ //
++extern const char *umap_cur(const char *key);
+ #define HU_TITLE	(mapnames[(gameepisode-1)*9+gamemap-1])
+ #define HU_TITLE2	(mapnames_commercial[gamemap-1])
+ #define HU_TITLEP	(mapnames_commercial[gamemap-1 + 32])
+@@ -359,6 +360,11 @@
+         s = HU_TITLE_CHEX;
+     }
+ 
++    if (umap_cur("levelname"))
++        s = (char *)umap_cur("levelname");
++    else if (logical_gamemission == doom && gameepisode > 4)
++        s = "";
++
+     // dehacked substitution to get modified level name
+ 
+     s = DEH_String(s);
+diff --color -u a/m_menu.c b/m_menu.c
+--- a/m_menu.c	2027-01-01 23:45:22.101237258 +0100
++++ b/m_menu.c	2027-01-01 23:45:22.125237669 +0100
+@@ -261,6 +261,7 @@
+ };
+ 
+ 
++extern int has_ep5(void);
+ //
+ // EPISODE SELECT
+ //
+@@ -270,6 +271,7 @@
+     ep2,
+     ep3,
+     ep4,
++    ep5,
+     ep_end
+ } episodes_e;
+ 
+@@ -278,7 +280,8 @@
+     {1,"M_EPI1", M_Episode,'k'},
+     {1,"M_EPI2", M_Episode,'t'},
+     {1,"M_EPI3", M_Episode,'i'},
+-    {1,"M_EPI4", M_Episode,'t'}
++    {1,"M_EPI4", M_Episode,'t'},
++    {1,"M_EPI5", M_Episode,'s'}
+ };
+ 
+ menu_t  EpiDef =
+@@ -2115,9 +2118,11 @@
+     // three episodes; if we're emulating one of those then don't try
+     // to show episode four. If we are, then do show episode four
+     // (should crash if missing).
++    if (!has_ep5() || W_CheckNumForName("M_EPI5") < 0)
++	EpiDef.numitems = ep5;
+     if (gameversion < exe_ultimate)
+     {
+-	EpiDef.numitems--;
++	EpiDef.numitems = ep4;
+     }
+ 
+     //opldev = M_CheckParm("-opldev") > 0;
+diff --color -u a/s_sound.c b/s_sound.c
+--- a/s_sound.c	2027-01-01 23:45:22.105237327 +0100
++++ b/s_sound.c	2027-01-01 23:45:22.125237669 +0100
+@@ -188,6 +188,7 @@
+ //  determines music if any, changes music.
+ //
+ 
++extern const char *umap_lump(const char *key);
+ void S_Start(void)
+ {
+     int cnum;
+@@ -237,6 +238,17 @@
+         }
+     }        
+ 
++    // Musik aus der Zusatz-WAD (UMAPINFO), dafuer dient ein freier Eintrag der Liste
++    if (umap_lump("music"))
++    {
++        static char own[9];
++        S_StopMusic();
++        M_StringCopy(own, umap_lump("music") + 2, sizeof(own));
++        mnum = gamemode == commercial ? mus_e1m1 : mus_ultima;
++        S_music[mnum].name = own;
++        S_music[mnum].lumpnum = 0;
++    }
++
+     S_ChangeMusic(mnum, true);
+ }        
+ 
+diff --color -u a/st_stuff.c b/st_stuff.c
+--- a/st_stuff.c	2027-01-01 23:45:22.105237327 +0100
++++ b/st_stuff.c	2027-01-01 23:45:22.125237669 +0100
+@@ -32,6 +32,7 @@
+ #include "deh_main.h"
+ #include "deh_misc.h"
+ #include "doomdef.h"
++extern int has_ep5(void);
+ #include "doomkeys.h"
+ 
+ #include "g_game.h"
+@@ -635,7 +636,7 @@
+ 
+       // Ohmygod - this is not going to work.
+       if ((gamemode == retail)
+-	  && ((epsd > 4) || (map > 9)))
++	  && ((epsd > (has_ep5() ? 5 : 4)) || (map > 9)))
+ 	return false;
+ 
+       if ((gamemode == registered)
+diff --color -u a/wi_stuff.c b/wi_stuff.c
+--- a/wi_stuff.c	2027-01-01 23:45:22.105237327 +0100
++++ b/wi_stuff.c	2027-01-01 23:45:22.125237669 +0100
+@@ -58,6 +58,7 @@
+ // This is supposedly ignored for commercial
+ //  release (aka DOOM II), which had 34 maps
+ //  in one episode. So there.
++extern const char *umap_lump(const char *key);
+ #define NUMEPISODES	4
+ #define NUMMAPS		9
+ 
+@@ -1687,7 +1688,7 @@
+     {
+         M_StringCopy(name, DEH_String("INTERPIC"), sizeof(name));
+     }
+-    else if (gamemode == retail && wbs->epsd == 3)
++    else if (gamemode == retail && wbs->epsd >= 3)
+     {
+         M_StringCopy(name, DEH_String("INTERPIC"), sizeof(name));
+     }
+@@ -1696,6 +1697,9 @@
+ 	DEH_snprintf(name, sizeof(name), "WIMAP%d", wbs->epsd);
+     }
+ 
++    if (umap_lump("exitpic"))
++        M_StringCopy(name, umap_lump("exitpic"), sizeof(name));
++
+     // Draw backdrop and save to a temporary buffer
+ 
+     callback(name, &background);
+@@ -1782,7 +1786,7 @@
+     if (gamemode != commercial)
+     {
+       if ( gamemode == retail )
+-	RNGCHECK(wbs->epsd, 0, 3);
++	RNGCHECK(wbs->epsd, 0, 4);
+       else
+ 	RNGCHECK(wbs->epsd, 0, 2);
+     }

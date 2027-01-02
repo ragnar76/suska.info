@@ -25,7 +25,7 @@ use ieee.numeric_std.all;
 
 entity SDRAM_CTRL is
     generic(
-        CLK_KHZ  : integer := 64500;
+        CLK_KHZ  : integer := 86000;
         CL       : integer range 2 to 3 := 2;
         INIT_US  : integer := 200             -- Pause nach dem Einschalten
     );

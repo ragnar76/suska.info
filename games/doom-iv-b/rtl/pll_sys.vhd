@@ -1,6 +1,6 @@
 -- PLL aus CLK_IN6 (16 MHz), alle Takte aus einem VCO mit 1032 MHz:
 --   c0 : Pixeltakt   16 * 129 / 82 = 25,171 MHz
---   c1 : Systemtakt  16 * 129 / 32 = 64,5 MHz
+--   c1 : Systemtakt  16 * 129 / 24 = 86 MHz
 --   c2 : RAM_CLK     wie c1, laeuft 3 ns voraus
 
 library ieee;
@@ -109,11 +109,11 @@ begin
             clk0_multiply_by        => 129,
             clk0_duty_cycle         => 50,
             clk0_phase_shift        => "0",
-            clk1_divide_by          => 32,
+            clk1_divide_by          => 24,
             clk1_multiply_by        => 129,
             clk1_duty_cycle         => 50,
             clk1_phase_shift        => "0",
-            clk2_divide_by          => 32,
+            clk2_divide_by          => 24,
             clk2_multiply_by        => 129,
             clk2_duty_cycle         => 50,
             clk2_phase_shift        => "-3000",

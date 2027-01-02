@@ -7,7 +7,8 @@
 --     den der Prozessor mit 11025 Hz fuellt, linear interpoliert
 --   * Ausgabe ueber den AD5302 (2 x 8 Bit) mit dreifacher Abtastrate und
 --     Rueckfuehrung des Rundungsfehlers
--- Ein Durchgang dauert 1296 Takte: 64,5 MHz / 1296 = 49769 Hz.
+-- Ein Durchgang dauert DIV Takte, das muss etwa 49769 Hz ergeben
+-- (86 MHz / 1728 = 49769 Hz).
 --
 -- Schreibadressen (Worte):
 --   0x000..0x3FF Ringspeicher
@@ -25,6 +26,7 @@ use ieee.numeric_std.all;
 use work.fm_pkg.all;
 
 entity SOUND is
+    generic(DIV : integer := 1296);                           -- Takte je Abtastwert, durch 3 teilbar, mindestens 1200
     port(
         clk, rst : in  std_logic;
         we       : in  std_logic;
@@ -60,7 +62,7 @@ architecture rtl of SOUND is
     signal qf, wf : std_logic_vector(25 downto 0) := (others => '0');
     signal s_we, f_we : std_logic := '0';
 
-    signal cnt  : integer range 0 to 1295 := 0;
+    signal cnt  : integer range 0 to DIV - 1 := 0;
     signal op   : unsigned(5 downto 0) := (others => '0');
     signal stp  : integer range 0 to 15 := 0;
     signal run  : std_logic := '0';
@@ -105,7 +107,7 @@ architecture rtl of SOUND is
 
     signal el, er : signed(8 downto 0) := (others => '0');
     signal word   : std_logic_vector(31 downto 0) := (others => '0');
-    signal dc     : integer range 0 to 431 := 0;
+    signal dc     : integer range 0 to DIV / 3 - 1 := 0;
 
     function sat16(x : signed) return signed is
     begin
@@ -147,6 +149,7 @@ begin
         variable k   : unsigned(14 downto 0);
         variable z   : unsigned(14 downto 0);
         variable p   : std_logic;
+        variable ev : unsigned(8 downto 0);
         variable e10 : unsigned(10 downto 0);
         variable am  : signed(13 downto 0);
         variable m   : signed(13 downto 0);
@@ -155,7 +158,7 @@ begin
     begin
         if rising_edge(clk) then
             s_we <= '0'; f_we <= '0'; smp_stb <= '0';
-            if cnt = 1295 then
+            if cnt = DIV - 1 then
                 cnt <= 0; run <= '1'; op <= (others => '0'); stp <= 0; al <= (others => '0'); ar <= (others => '0');
                 eg <= eg + 1; vibc <= vibc + 1;
                 if trd = 63 then
@@ -219,11 +222,13 @@ begin
                         end if;
                     when 4 =>
                         ph <= ph + inc(18 downto 0);
+                        -- env * einc / 8, einc ist immer 0, 1, 2, 4 oder 8
+                        if einc(3) = '1' then ev := env; elsif einc(2) = '1' then ev := shift_right(env, 1); elsif einc(1) = '1' then ev := shift_right(env, 2); else ev := shift_right(env, 3); end if;
                         if st = 0 then
                             if rate >= 60 then env <= (others => '0'); st <= "01";
                             elsif env = 0 then st <= "01";
                             else
-                                m := resize(signed('0' & env), 14) - signed(resize(shift_right(env * einc, 3), 14)) - 1;   -- exponentiell ansteigend
+                                m := resize(signed('0' & env), 14) - signed(resize(ev, 14)) - 1;   -- exponentiell ansteigend
                                 if einc /= 0 then
                                     if m < 0 then env <= (others => '0'); else env <= unsigned(m(8 downto 0)); end if;
                                 end if;
@@ -289,8 +294,8 @@ begin
             end case;
 
             -- AD5302: zwei Worte, Datenwechsel mit steigender, Uebernahme mit fallender Flanke
-            if dc = 431 then dc <= 0; else dc <= dc + 1; end if;
-            if cnt = 1295 then dc <= 0; end if;
+            if dc = DIV / 3 - 1 then dc <= 0; else dc <= dc + 1; end if;
+            if cnt = DIV - 1 then dc <= 0; end if;
             case dc is
                 when 0 =>
                     v := resize(sl, 17) + el; if v > 32767 then v := to_signed(32767, 17); elsif v < -32768 then v := to_signed(-32768, 17); end if;

@@ -42,9 +42,16 @@ The game data is not included, because only the source code was released. If you
 
 It is loaded via JTAG like the other games. After switching off and on again, the Suska is a perfectly normal Atari once more.
 
-## What is still missing
+## Update, 2 January 2027
 
-Saved games do not survive switching off, because the game never writes to the card. And in large outdoor areas it could still be a bit faster.
+This section used to list what was still missing: saved games that survive switching off, and a bit more speed. Both are here now.
+
+* **Speed:** A dedicated drawing engine in the FPGA paints walls, floors and figures, and the processor runs at 86 instead of 64.5 MHz. In the simulation, short excerpts from three demos run more than twice as fast as before. The space needed rises to around 11 % of the logic and 78 % of the internal memory.
+* **Saved games** are stored as files on the SD card.
+* **More games and levels:** Doom II, Final Doom and add-on WADs such as the Master Levels work too, SIGIL even as a fifth episode.
+* **Controls:** W, A, S, D and the mouse, plus a restart with Ctrl + Alt + Del.
+
+The details are on the [Doom](?p=Games/doom) page.
 
 ## Thanks
 

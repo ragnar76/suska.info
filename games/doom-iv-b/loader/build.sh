@@ -5,8 +5,8 @@ $P-gcc --specs=picolibc.specs -march=rv32im -mabi=ilp32 -mcmodel=medany -O2 -Wal
 $P-objcopy -O binary -j .boot -j .prog $B/l.elf $B/l.bin; $P-size $B/l.elf
 python3 - $B/l.bin <<'PY'
 import struct,sys
-d=open(sys.argv[1],'rb').read(); d+=b'\0'*(-len(d)%4); assert len(d)<=32768, 'ROM voll'
+d=open(sys.argv[1],'rb').read(); d+=b'\0'*(-len(d)%4); assert len(d)<=16384, 'ROM voll'
 w=struct.unpack('<%dI'%(len(d)//4),d)
-open('../rtl/boot.hex','w').write(''.join('%08X\n'%x for x in w+(0,)*(8192-len(w))))
+open('../rtl/boot.hex','w').write(''.join('%08X\n'%x for x in w+(0,)*(4096-len(w))))
 PY
 rm -r $B

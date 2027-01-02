@@ -42,9 +42,16 @@ Die Spieldaten sind nicht dabei, denn freigegeben wurde nur der Quellcode. Wer e
 
 Geladen wird wie bei den anderen Spielen per JTAG. Nach dem Aus- und Einschalten ist die Suska wieder ein ganz normaler Atari.
 
-## Was noch fehlt
+## Nachtrag vom 2. Januar 2027
 
-Spielstände überleben das Ausschalten nicht, denn das Spiel schreibt nie auf die Karte. Und in großen Außenbereichen dürfte es gerne noch etwas flotter sein.
+Hier stand zuerst, was noch fehlt: Spielstände, die das Ausschalten überleben, und etwas mehr Tempo. Beides gibt es jetzt.
+
+* **Tempo:** Ein eigenes Zeichenwerk im FPGA malt Wände, Böden und Figuren, und der Prozessor läuft mit 86 statt 64,5 MHz. In der Simulation ist das in kurzen Ausschnitten aus drei Demos mehr als doppelt so schnell wie vorher. Der Platzbedarf steigt auf rund 11 % der Logik und 78 % des internen Speichers.
+* **Spielstände** liegen als Dateien auf der SD-Karte.
+* **Mehr Spiele und Level:** Doom II, Final Doom und Zusatz-WADs wie die Master Levels laufen auch, SIGIL sogar als fünfte Episode.
+* **Steuerung:** W, A, S, D und die Maus, dazu Neustart mit Strg + Alt + Entf.
+
+Die Einzelheiten stehen auf der Seite [Doom](?p=Games/doom).
 
 ## Danke
 

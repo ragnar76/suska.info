@@ -15,7 +15,7 @@ entity DOOM_IV_B is
         V_HSYNC, V_VSYNC, VDAC_CLK : out std_logic;
         KEYB_RxD : in  std_logic;
         KEYB_TxD : out std_logic;
-        SDC1_CDn, SDC1_MISO : in std_logic;
+        SDC1_WP, SDC1_CDn, SDC1_MISO : in std_logic;
         SDC1_PWRn, SDC1_CSn, SDC1_CLK, SDC1_MOSI : out std_logic;
         DAC_SCLK, DAC_SDATA, DAC_SYNCn, DAC_LDACn : out std_logic;
         LED1, LED2, LED3, LED4 : out std_logic
@@ -48,11 +48,11 @@ begin
         RAM_D(i) <= dq_o(i) when dq_oe(i) = '1' else 'Z';
     end generate;
     I_SOC: entity work.SOC
-        port map(clk => clk, rst => rst, pclk => pclk, prst => prst,
+        port map(clk => clk, rst_i => rst, pclk => pclk, prst => prst,
                  RAM_CKE => RAM_CKE, RAM_CSn => RAM_CSn, RAM_RASn => RAM_RASn, RAM_CASn => RAM_CASn, RAM_WEn => RAM_WEn,
                  RAM_BA => RAM_BA, RAM_ADR => RAM_ADR, RAM_DQMn => RAM_DQMn, RAM_DI => RAM_D, RAM_DO => dq_o, RAM_DOE => dq_oe,
                  V_R => V_R, V_G => V_G, V_B => V_B, V_HSYNC => V_HSYNC, V_VSYNC => V_VSYNC,
-                 KEYB_RxD => KEYB_RxD, KEYB_TxD => KEYB_TxD, SD_CDn => SDC1_CDn, SD_MISO => SDC1_MISO,
+                 KEYB_RxD => KEYB_RxD, KEYB_TxD => KEYB_TxD, SD_CDn => SDC1_CDn, SD_WP => SDC1_WP, SD_MISO => SDC1_MISO,
                  SD_PWRn => SDC1_PWRn, SD_CSn => SDC1_CSn, SD_CLK => SDC1_CLK, SD_MOSI => SDC1_MOSI, sim_mode => "00",
                  DAC_SCLK => DAC_SCLK, DAC_SDATA => DAC_SDATA, DAC_SYNCn => DAC_SYNCn, DAC_LDACn => DAC_LDACn, snd_l => open, snd_r => open, snd_stb => open,
                  led => led, sim_we => open, sim_dat => open);

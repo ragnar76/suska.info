@@ -1,5 +1,5 @@
 // Gegenueber dem Original sind beide Caches von 4 auf 16 KB vergroessert (nur die
-// Breiten der Zeilennummern), Lizenz: ../licenses/VexRiscv.txt (MIT).
+// Breiten der Zeilennummern), siehe VexRiscv-LICENSE.txt fuer die Lizenz.
 // Generator : SpinalHDL v1.9.4    git head : 270018552577f3bb8e5339ee2583c9c22d324215
 // Component : VexRiscv
 // Git hash  : 63430af99f84cc1d11d58b556debe1cc3f238c67
