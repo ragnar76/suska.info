@@ -9,6 +9,8 @@ Nach sechs eigenen Spielen für die Suska IV-B kam irgendwann die Frage, die bei
 
 <img src="assets/images/games-doom-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Freedoom auf der Suska IV-B: Titelbild" alt="Titelbild von Freedoom Phase 1: ein Kämpfer in grüner Rüstung mit Kettensäge vor rotem Hintergrund, daneben ein Monster mit blauen Hörnern.">
 
+<img src="assets/images/games-doom-board.jpg" class="img-fluid mx-auto d-block mb-3" width="1130" height="900" loading="lazy" title="Doom auf der Suska IV-B" alt="Schreibtisch mit vielen Kabeln: vorne links die Suska IV-B, daneben USB-Blaster, Joystick und Tastatur, dahinter ein Monitor, auf dem Doom läuft.">
+
 ## Ein Rechner statt eines Spiels
 
 Pong, Lindwurm und die anderen sind direkt in VHDL geschrieben. Bei Doom geht das nicht sinnvoll, dafür ist das Spiel viel zu groß. Zum Glück hat id Software den Quellcode vor vielen Jahren unter der GPL freigegeben. Man braucht also „nur“ einen Rechner, auf dem er läuft. Und den kann man in das FPGA hineinbauen.

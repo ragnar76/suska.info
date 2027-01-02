@@ -9,6 +9,8 @@ After six games of my own for the Suska IV-B, the question came up that sooner o
 
 <img src="assets/images/games-doom-titel.png" class="img-fluid mx-auto d-block mb-3" width="640" height="480" loading="lazy" title="Freedoom on the Suska IV-B: title screen" alt="Title screen of Freedoom Phase 1: a fighter in green armour with a chainsaw in front of a red background, next to a monster with blue horns.">
 
+<img src="assets/images/games-doom-board.jpg" class="img-fluid mx-auto d-block mb-3" width="1130" height="900" loading="lazy" title="Doom on the Suska IV-B" alt="Desk with lots of cables: the Suska IV-B at the front left, next to it a USB-Blaster, joystick and keyboard, behind them a monitor running Doom.">
+
 ## A computer instead of a game
 
 Pong, Lindwurm and the others are written directly in VHDL. For Doom that makes no sense, the game is far too big. Fortunately, id Software released the source code under the GPL many years ago. So all you need is a computer to run it on. And that can be built into the FPGA.
