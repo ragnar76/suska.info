@@ -64,6 +64,8 @@ Benutzt man Tastatur und Maus gleichzeitig, kann die Tastatur ausfallen. Die Urs
 - Ein Divisionswerk rechnet neben dem Prozessor her.
 - Die häufigsten Routinen stehen schneller in `sw/fast.c`.
 
+Auf dem Board sind es fast durchgängig 60 Bilder pro Sekunde, mit einzelnen Einbrüchen auf etwa 40.
+
 Simulation, gleiche Szenen aus drei Demos von Freedoom 1: 12,0 / 12,6 / 15,2 Bilder pro Sekunde vorher, 29,8 / 33,2 / 40,3 nachher. Die verglichenen Bilder sind identisch.
 
 ## Aufbau
