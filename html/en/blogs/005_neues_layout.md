@@ -3,7 +3,7 @@
 ---
 description: suska.info has a new layout: modern dark, with a pinch of Atari
 author: ragnar
-tags: [atari, suska, website, layout]
+tags: [Atari, Suska, Webseite, Webdesign]
 ---
 I announced it in the last post, and now it is here: **suska.info has a new layout.** Or, as my daughter would say: the site has been *prettified*.
 

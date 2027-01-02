@@ -3,7 +3,7 @@
 ---
 description: All pages on suska.info now have content, the layout is still being worked on
 author: ragnar
-tags: [atari, suska, suska 3c, suska 3b, suska 4b]
+tags: [Atari, Suska, Suska III-C, Suska III-B, Suska IV-B, Webseite]
 ---
 For a long time, almost every page here just said Lorem ipsum. That is over now: **all pages have content!**
 

@@ -3,7 +3,7 @@
 ---
 description: Pong, Ziegelei, Himmelswacht und seit dem Edit auch Grenzflug, Lindwurm und Spinnennetz: eigene FPGA-Cores machen die Suska IV-B zur Spielkonsole
 author: ragnar
-tags: [atari, suska, suska 4b, fpga, vhdl, spiele]
+tags: [Atari, Suska, Suska IV-B, FPGA, VHDL, Spiele]
 ---
 Eigentlich wollte ich nur wissen, ob ich überhaupt einen eigenen Core auf die Suska IV-B bekomme. Am Anfang stand ein Testbild mit Farbbalken. Ein paar Abende später sind daraus **drei Spiele** geworden, die es jetzt unter dem neuen Menüpunkt *Games* gibt.
 

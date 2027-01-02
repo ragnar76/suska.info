@@ -674,3 +674,28 @@ html[data-bs-theme="dark"] .lightbox-img.lightbox-plan { filter: invert(.88) hue
 }
 /* Seite hinter der offenen Lightbox nicht mitscrollen */
 html:has(dialog.lightbox[open]) { overflow: hidden; }
+
+/* Blog-Schlagwörter: bunte Pillen, der Farbton kommt als --tag-hue aus index.php */
+.tag-list { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+html[data-bs-theme] a.tag-pill:not(.btn) {
+    display: inline-block;
+    padding: .15rem .65rem;
+    border: 1px solid hsl(var(--tag-hue) 55% 42%);
+    border-radius: 50rem;
+    background-color: hsl(var(--tag-hue) 50% 20%);
+    color: hsl(var(--tag-hue) 85% 84%);
+    font-size: .8rem;
+    line-height: 1.5;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color .2s ease;
+}
+html[data-bs-theme] a.tag-pill:not(.btn):hover { background-color: hsl(var(--tag-hue) 50% 30%); }
+html[data-bs-theme="light"] a.tag-pill:not(.btn) {
+    border-color: hsl(var(--tag-hue) 50% 65%);
+    background-color: hsl(var(--tag-hue) 75% 91%);
+    color: hsl(var(--tag-hue) 80% 21%);
+}
+html[data-bs-theme="light"] a.tag-pill:not(.btn):hover { background-color: hsl(var(--tag-hue) 75% 83%); }
+html[data-bs-theme] a.tag-pill.active:not(.btn) { box-shadow: 0 0 0 2px var(--suska-accent); font-weight: 600; }
+.tag-count { opacity: .75; }

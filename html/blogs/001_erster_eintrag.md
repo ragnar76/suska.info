@@ -3,7 +3,7 @@
 ---
 description: Ein neues Design auf suska.info
 author: ragnar
-tags: [apache, php, markdown, webdesign]
+tags: [Webseite, Webdesign, PHP, Markdown, Apache]
 ---
 Ich war mal wieder angepisst, Wordpress nervt mich schon seit einiger, daher
 fing ich an die Seite hier auf einelne statische, Webseiten umzubauen was

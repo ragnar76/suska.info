@@ -18,7 +18,7 @@ define('SUSKA4_REPO', 'umatthe/suska4');
 // Release dieser Seite auf GitHub mit den Spiele-Zips. In den Markdown-Seiten steht dafür der
 // Platzhalter {RELEASE}. Bei jedem neuen Release vorher hochzählen, die Spiele-Zips gehören
 // immer mit ins Release (GitHubs „latest“-Link funktioniert bei Pre-Releases nicht).
-define('RELEASE_TAG', 'v0.0.35-alpha');
+define('RELEASE_TAG', 'v0.0.36-alpha');
 // ----------------------------------------------------
 
 
@@ -111,6 +111,36 @@ const CATEGORIES_LAST = ['Games', 'Kuriositaeten'];
 
 function category_label($category_name) {
     return t(CATEGORY_LABELS[$category_name] ?? ucwords(str_replace('_', ' ', $category_name)));
+}
+
+/**
+ * Schlagwörter eines Beitrags aus dem Frontmatter: "tags: [Doom, Spiele]".
+ * Ergebnis: Adresse (slug) => deutscher Name.
+ */
+function parse_tags($value) {
+    $tags = [];
+    foreach (explode(',', trim($value, "[] \t\r")) as $name) {
+        $name = trim($name);
+        $slug = strtr(mb_strtolower($name), ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss']);
+        $slug = trim(preg_replace('/[^a-z0-9]+/', '-', $slug), '-');
+        if ($slug !== '') {
+            $tags[$slug] = $name;
+        }
+    }
+    return $tags;
+}
+
+/** Bunte Pillen mit Link auf die gefilterte Blog-Übersicht. $active: gerade gewähltes Schlagwort */
+function render_tags($tags, $all_tags, $show_count = false, $active = '') {
+    $html = '';
+    foreach ($tags as $slug => $name) {
+        $html .= '<a class="tag-pill' . ($slug === $active ? ' active" aria-current="page' : '') . '"'
+            . ' style="--tag-hue: ' . $all_tags[$slug]['hue'] . '" href="?p=blog/tag/' . $slug . '">'
+            . htmlspecialchars(t($name))
+            . ($show_count ? ' <span class="tag-count">' . $all_tags[$slug]['count'] . '</span>' : '')
+            . '</a>';
+    }
+    return $html;
 }
 
 /**
@@ -246,8 +276,21 @@ foreach ($files as $file) {
         // Markdown wird erst bei Bedarf (Blog-Übersicht) in HTML umgewandelt
         'body_markdown' => $data['body_markdown'],
         'slug'  => $filename_no_ext,
-        'meta'  => $data['meta']
+        'meta'  => $data['meta'],
+        // Immer aus der deutschen Datei, damit die Adressen in beiden Sprachen gleich sind.
+        // Übersetzt werden die Namen in lang.php.
+        'tags'  => parse_tags(extract_frontmatter_and_body(file_get_contents($file))['meta']['tags'] ?? '')
     ];
+}
+
+// Alle Schlagwörter mit Anzahl und Farbe. Der goldene Winkel (137,5°) verteilt die Farbtöne
+// gleichmäßig. Gezählt wird ab dem ältesten Beitrag, so behalten Schlagwörter ihre Farbe.
+$all_tags = [];
+foreach ($posts as $post) {
+    foreach ($post['tags'] as $tag_slug => $name) {
+        $all_tags[$tag_slug] ??= ['name' => $name, 'count' => 0, 'hue' => (int)round(count($all_tags) * 137.5) % 360];
+        $all_tags[$tag_slug]['count']++;
+    }
 }
 
 // Array umkehren, sodass der neueste (höchste Nummer) oben steht.
@@ -260,7 +303,11 @@ $last_post = !empty($posts) ? $posts[0] : null;
 if (!empty($requested_path) && $base_segment === 'blog') {
     // A) BLOG-POST ODER BLOG-ÜBERSICHT
     
-    if (!empty($slug)) {
+    $active_tag = $slug === 'tag' ? ($path_parts[2] ?? '') : '';
+
+    if ($slug === 'tag' && (!isset($all_tags[$active_tag]) || count($path_parts) > 3)) {
+        $meta['status'] = 404;
+    } elseif (!empty($slug) && $slug !== 'tag') {
         // Einzelpost: ?p=blog/post-slug
         $clean_slug = basename($slug); 
         $file_path = $blog_dir . $clean_slug . '.md';
@@ -276,6 +323,7 @@ if (!empty($requested_path) && $base_segment === 'blog') {
                 'date' => $data['date'],
                 // Parsing ohne Modifikation
                 'body' => $Parsedown->text($data['body_markdown']), 
+                'tags' => array_column($posts, 'tags', 'slug')[$clean_slug] ?? [],
                 'meta' => $data['meta']
             ];
             $meta['title'] = $data['title'] ? $data['title'] . ' | ' . SITE_TITLE : SITE_TITLE;
@@ -286,7 +334,10 @@ if (!empty($requested_path) && $base_segment === 'blog') {
         }
 
     } else {
-        // Blog-Übersicht: ?p=blog
+        // Blog-Übersicht: ?p=blog, nach Schlagwort gefiltert: ?p=blog/tag/doom
+        if ($active_tag !== '') {
+            $posts = array_filter($posts, fn($post) => isset($post['tags'][$active_tag]));
+        }
         foreach ($posts as &$post) {
             $post['excerpt'] = make_excerpt($Parsedown->text($post['body_markdown']), 300);
         }
@@ -294,6 +345,11 @@ if (!empty($requested_path) && $base_segment === 'blog') {
         $current_content = ['type' => 'blog_overview', 'posts' => $posts];
         $meta['title'] = t('Blog-Übersicht') . ' | ' . SITE_TITLE;
         $meta['description'] = t('Blog rund um die Suskas: Neuigkeiten, Basteleien und alles, was sich auf suska.info tut.');
+        if ($active_tag !== '') {
+            $current_content['tag'] = $active_tag;
+            $current_content['title'] = t('Beiträge zum Thema') . ' ' . t($all_tags[$active_tag]['name']);
+            $meta['title'] = $current_content['title'] . ' | ' . SITE_TITLE;
+        }
     }
 
 } elseif (!empty($requested_path)) {
@@ -573,6 +629,24 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
             <div class="mt-3 mb-4 col-12" id="content-wrapper">
                 
                 <?php if ($current_content['type'] === 'blog_overview'): ?>
+                    <?php $active_tag = $current_content['tag'] ?? ''; ?>
+                    <?php if ($all_tags): ?>
+                        <?php
+                            // Häufigste zuerst, bei Gleichstand alphabetisch
+                            $tag_cloud = array_map(fn($tag) => $tag['name'], $all_tags);
+                            uksort($tag_cloud, fn($a, $b) => [$all_tags[$b]['count'], $a] <=> [$all_tags[$a]['count'], $b]);
+                        ?>
+                        <nav class="tag-list mb-4" id="tag-cloud" aria-label="<?= t('Schlagwörter') ?>">
+                            <i class="bi bi-tags" aria-hidden="true"></i>
+                            <?= render_tags($tag_cloud, $all_tags, true, $active_tag) ?>
+                        </nav>
+                    <?php endif; ?>
+                    <?php if ($active_tag !== ''): ?>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3" id="tag-filter">
+                            <h2 class="h4 mb-0" id="tag-filter-title"><?= htmlspecialchars($current_content['title']) ?></h2>
+                            <a href="?p=blog" class="btn btn-sm btn-outline-secondary" id="button-clear-tag"><i class="bi bi-x-lg" aria-hidden="true"></i> <?= t('Alle Beiträge') ?></a>
+                        </div>
+                    <?php endif; ?>
                     <section class="row gx-0" id="post-list">
                         <?php foreach ($posts as $index => $post): ?>
                             <article class="col-12 mb-4" id="post-<?= htmlspecialchars($post['slug']) ?>">
@@ -590,8 +664,9 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                                             <?= htmlspecialchars($post['excerpt']) ?>
                                         </div>
                                         
-                                        <div class="mt-3 text-end" id="read-more-wrapper-<?= htmlspecialchars($post['slug']) ?>">
-                                            <a href="?p=blog/<?= htmlspecialchars($post['slug']) ?>" class="btn btn-sm btn-primary" aria-label="<?= t('Weiterlesen') ?>: <?= htmlspecialchars($post['title']) ?>" id="button-read-more-<?= htmlspecialchars($post['slug']) ?>"><?= t('Weiterlesen') ?></a>
+                                        <div class="mt-3 d-flex justify-content-between align-items-end gap-3" id="read-more-wrapper-<?= htmlspecialchars($post['slug']) ?>">
+                                            <div class="tag-list"><?= render_tags($post['tags'], $all_tags, false, $active_tag) ?></div>
+                                            <a href="?p=blog/<?= htmlspecialchars($post['slug']) ?>" class="btn btn-sm btn-primary flex-shrink-0" aria-label="<?= t('Weiterlesen') ?>: <?= htmlspecialchars($post['title']) ?>" id="button-read-more-<?= htmlspecialchars($post['slug']) ?>"><?= t('Weiterlesen') ?></a>
                                         </div>
                                         
                                     </div>
@@ -719,6 +794,12 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                             <div<?= $is_untranslated ? ' lang="de"' : '' ?> class="card-text<?= $current_content['type'] === 'home' ? ' home-section' : '' ?>" id="content-text-body">
                                 <?= $current_content['body'] ?>
                             </div>
+                            <?php if (!empty($current_content['tags'])): ?>
+                                <nav class="tag-list mt-4 pt-3 border-top" id="post-tags" aria-label="<?= t('Schlagwörter') ?>">
+                                    <i class="bi bi-tags" aria-hidden="true"></i>
+                                    <?= render_tags($current_content['tags'], $all_tags) ?>
+                                </nav>
+                            <?php endif; ?>
                             <?php if ($current_content['type'] === 'post'): ?>
                                 <a href="?p=blog" class="btn btn-sm btn-outline-secondary mt-3" id="button-back-to-blog"><?= t('← Zurück zur Blog-Übersicht') ?></a>
                             <?php endif; ?>

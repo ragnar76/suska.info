@@ -3,7 +3,7 @@
 ---
 description: Alle Seiten auf suska.info sind jetzt gefüllt, am Layout wird noch gebastelt
 author: ragnar
-tags: [atari, suska, suska 3c, suska 3b, suska 4b]
+tags: [Atari, Suska, Suska III-C, Suska III-B, Suska IV-B, Webseite]
 ---
 Lange stand hier fast überall nur Lorem ipsum. Das ist jetzt vorbei: **Alle Seiten sind gefüllt!**
 

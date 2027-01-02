@@ -40,7 +40,7 @@ def facts(text):
         'externe Links': sorted(set(re.findall(r'https?://[^\s)"<>]+', text))),
         'Hexwerte': sorted(re.findall(r'\b0x[0-9A-Fa-f]+', text)),
         'interne Links': sorted(re.findall(r'\?p=([^)"#\s]+)', text)),
-        'Frontmatter': re.findall(r'^(?:status|order|os|siehe): .*$', text, re.M),
+        'Frontmatter': re.findall(r'^(?:status|order|os|siehe|tags): .*$', text, re.M),
     }
 
 

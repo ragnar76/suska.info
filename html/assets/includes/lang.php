@@ -63,6 +63,12 @@ const UI_EN = [
     'Blog-Übersicht' => 'Blog overview',
     'Blog rund um die Suskas: Neuigkeiten, Basteleien und alles, was sich auf suska.info tut.'
         => 'A blog about the Suskas: news, tinkering and everything that happens on suska.info.',
+    // Blog-Schlagwörter (nur die, die auf Englisch anders heißen)
+    'Spiele' => 'Games',
+    'Webseite' => 'Website',
+    'Schlagwörter' => 'Tags',
+    'Beiträge zum Thema' => 'Posts about',
+    'Alle Beiträge' => 'All posts',
     // Seite und Seitenleiste
     'Weiterlesen' => 'Read more',
     'System' => 'System',

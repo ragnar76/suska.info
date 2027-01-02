@@ -3,7 +3,7 @@
 ---
 description: suska.info hat ein neues Layout: modern dunkel, mit einer Prise Atari
 author: ragnar
-tags: [atari, suska, webseite, layout]
+tags: [Atari, Suska, Webseite, Webdesign]
 ---
 Im letzten Beitrag hatte ich es angekündigt, jetzt ist es da: **suska.info hat ein neues Layout.** Oder, wie meine Tochter sagen würde: Die Seite ist jetzt *behübschert*.
 

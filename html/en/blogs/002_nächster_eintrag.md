@@ -3,7 +3,7 @@
 ---
 description: The content still has to be written
 author: ragnar
-tags: [atari, suska, suska 4b]
+tags: [Atari, Suska, Suska IV-B]
 ---
 Well, it is what it is. Unfortunately, work and family life do not leave me
 much time for writing. And to be honest, I am not always in the mood for it

@@ -3,7 +3,7 @@
 ---
 description: A new design on suska.info
 author: ragnar
-tags: [apache, php, markdown, webdesign]
+tags: [Webseite, Webdesign, PHP, Markdown, Apache]
 ---
 I was fed up once again. WordPress has been getting on my nerves for quite
 some time, so I started converting this site to individual static web pages.

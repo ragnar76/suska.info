@@ -3,7 +3,7 @@
 ---
 description: Doom runs on the Suska IV-B, on a custom RISC-V computer inside the FPGA, with music, sound effects and SD card
 author: ragnar
-tags: [atari, suska, suska 4b, fpga, vhdl, risc-v, doom, games]
+tags: [Atari, Suska, Suska IV-B, FPGA, VHDL, RISC-V, Doom, Spiele]
 ---
 After six games of my own for the Suska IV-B, the question came up that sooner or later comes up for any piece of hardware: **Can it run Doom?** The answer is: yes!
 

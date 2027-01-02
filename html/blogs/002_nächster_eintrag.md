@@ -3,7 +3,7 @@
 ---
 description: Der Inhalt muss noch geschrieben werden
 author: ragnar
-tags: [atari, suska, suska 4b]
+tags: [Atari, Suska, Suska IV-B]
 ---
 Tja, et kütt wie et kütt. Leider lassen mir die Arbeit und mein
 Familienleben nicht viel zeit zum schreiben. Und ehrlich gesagt, hab ich

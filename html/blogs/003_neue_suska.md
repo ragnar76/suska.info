@@ -3,7 +3,7 @@
 ---
 description: Kurzes Review der neuen Suska IV-B
 author: ragnar
-tags: [atari, suska, suska 4b]
+tags: [Atari, Suska, Suska IV-B]
 ---
 Wolfgang Förster hat ende August die neue Suska IV-B vorgestellt die ich
 gleich bestellt habe. Ein ausführliches Review folgt noch.
