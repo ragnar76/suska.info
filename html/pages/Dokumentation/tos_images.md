@@ -122,6 +122,6 @@ Ein neues TOS kann man testen, ohne den Flash anzufassen, siehe [Shadow-TOS](?p=
 
 ## Quellen
 
-* [umatthe/suska4](https://github.com/umatthe/suska4): `Tos/README.md`, `Documents/mkrom-b4`, `Documents/howto-EmuTOS.txt`, `Documents/howto-patch-tos404.txt`
+* [umatthe/suska4](https://github.com/umatthe/suska4): `Tos/README.md`, `Documents/008_mkrom-b4.md`, `Documents/009_howto-emutos.md`, `Documents/010_howto-patch-tos404.md`
 * [umatthe/emutos-suska](https://github.com/umatthe/emutos-suska/tree/suska), Branch `suska`: `localconf.h.cur`, `.dbg`, `.cli`, `.etos`, `makeall`
 * Daten-CD Suska-III-B (Januar 2022): `tos_suska-iii-b_bf.txt`

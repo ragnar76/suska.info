@@ -53,5 +53,5 @@ Binary, switch 3 = MSB, switch 6 = LSB, so 16 slots of 512 KB each. Example: Off
 ## Sources
 
 * Readme of the Suska-III-B data CD (Wolfgang, 2020)
-* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/firmware-readme.txt`, `firmware-userguide.txt`
+* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/005_firmware-readme.md`, `006_firmware-userguide.md`
 * Emails (2022, 2024)

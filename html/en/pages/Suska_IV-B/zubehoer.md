@@ -88,4 +88,4 @@ Included are the Pico W, fixing dowels and a short guide.
 ## Sources
 
 * [shop.inventronik.de](https://shop.inventronik.de/), product pages (as of December 2026)
-* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/A leaflet.txt`, `howto-WIFI.txt`, `Keyboards and Mice.txt`
+* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/000_a_leaflet.md`, `015_howto-wifi.md`, `016_keyboards_and_mice.md`

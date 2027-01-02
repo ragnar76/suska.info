@@ -173,6 +173,6 @@ The shell still starts normally. The number after `fres` tells you what the reas
 
 ## Sources
 
-* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/firmware-userguide.txt`
+* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/006_firmware-userguide.md`
 * Emails
 * our own tests on an IV-B (December 2026): `init.txt`, error codes

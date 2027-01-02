@@ -243,7 +243,7 @@ Current cores can load a TOS from the hard disk into the RAM behind the ROM, whe
 
 ## Sources
 
-- [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/firmware-readme.txt`, `firmware-userguide.txt`, `Shadow RAM.txt`
+- [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/005_firmware-readme.md`, `006_firmware-userguide.md`, `012_shadow_ram.md`
 - Emails (2021–2024)
 - Suska-III-C user manual, Rev. 1.4 (Inventronik, 2013): connectors, SW1 table, suska-flasher
 - Suska-III-B setup procedure (Inventronik, 2016): `-B 10` for a brand-new AVR

@@ -13,12 +13,12 @@ define('SITE_BRAND', 'suska.info'); // Wird in der Navbar als Name/Logo verwende
 define('SITE_URL', 'https://suska.info'); // Öffentliche Adresse, für Canonical- und Open-Graph-URLs (ohne / am Ende)
 define('SITE_IMAGE', 'assets/images/og-default.jpg'); // Vorschaubild für Seiten ohne eigenes Bild (1200x630)
 // GitHub-Repository der Suska-IV-Doku. In den Markdown-Seiten steht dafür der Platzhalter {SUSKA4}.
-// Die Dateinamen auf den Seiten (Documents/*.txt) sind die des Originals.
+// Die Dateinamen auf den Seiten (Documents/*.md) sind die des Originals.
 define('SUSKA4_REPO', 'umatthe/suska4');
 // Release dieser Seite auf GitHub mit den Spiele-Zips. In den Markdown-Seiten steht dafür der
 // Platzhalter {RELEASE}. Bei jedem neuen Release vorher hochzählen, die Spiele-Zips gehören
 // immer mit ins Release (GitHubs „latest“-Link funktioniert bei Pre-Releases nicht).
-define('RELEASE_TAG', 'v0.0.36-alpha');
+define('RELEASE_TAG', 'v0.0.37-alpha');
 // ----------------------------------------------------
 
 

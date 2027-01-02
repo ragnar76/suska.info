@@ -102,5 +102,5 @@ Auch hier leuchtet die LED am picoWifi, sobald es im WLAN ist. Zugangsdaten such
 ## Quellen
 
 * [czietz/picowifi](https://github.com/czietz/picowifi): `README.md` (Firmware, Zugangsdaten, uIP-Tool, STinG, MiNTNet)
-* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/howto-WIFI.txt`, `howto-USB-subsystem.txt`
+* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/015_howto-wifi.md`, `014_howto-usb-subsystem.md`
 * Mails aus dem Jahr 2025 zur Inbetriebnahme des picoWifi an der IV-B

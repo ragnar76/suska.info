@@ -87,4 +87,4 @@ The switches are behind the **sys config** opening in the case. You do not have 
 
 ## Sources
 
-* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/README.md`, `A first time attachment to Suska-IV-B.txt`, `howto-USB-subsystem.txt`, `howto-WIFI.txt`, placement plan `Suska-IV-B Series-Cyclone-2025_Toplabels.pdf`
+* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/Readme.md`, `001_a_first_time_attachment_to_suska-iv-b.md`, `014_howto-usb-subsystem.md`, `015_howto-wifi.md`, placement plan `Suska-IV-B Series-Cyclone-2025_Toplabels.pdf`

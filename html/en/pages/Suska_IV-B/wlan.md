@@ -102,5 +102,5 @@ Here too, the LED on the picoWifi lights up as soon as it is connected to the Wi
 ## Sources
 
 * [czietz/picowifi](https://github.com/czietz/picowifi): `README.md` (firmware, credentials, uIP tool, STinG, MiNTNet)
-* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/howto-WIFI.txt`, `howto-USB-subsystem.txt`
+* [{SUSKA4}](https://github.com/{SUSKA4}): `Documents/015_howto-wifi.md`, `014_howto-usb-subsystem.md`
 * Emails from 2025 about setting up the picoWifi on the IV-B

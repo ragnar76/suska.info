@@ -24,7 +24,7 @@ Diese stehen auf der Webseite als Warnung für die Leser („im Zweifel ausprobi
 
 ## Am Board ausprobieren
 
-- [ ] **IV-B WLAN mit STinG:** `USB_NET.STX`, USBether, `ROUTE.TAB` wie auf der Seite beschrieben. Laut `howto-WIFI.txt` sollte es wie mit jedem Lightning-USB laufen, getestet ist auf der Suska bisher nur das uIP-Tool.
+- [ ] **IV-B WLAN mit STinG:** `USB_NET.STX`, USBether, `ROUTE.TAB` wie auf der Seite beschrieben. Laut `015_howto-wifi.md` sollte es wie mit jedem Lightning-USB laufen, getestet ist auf der Suska bisher nur das uIP-Tool.
   Betrifft: `Suska_IV-B/wlan.md` (Hinweis oben auf der Seite)
 - [ ] **IV-B WLAN mit FreeMiNT:** `picowifi.xif`, `pwi0`, mit den USB1164-Treibern. Im Howto steht dazu noch „to be done“.
   Betrifft: `Suska_IV-B/wlan.md`
@@ -46,5 +46,5 @@ Diese Punkte lassen sich erst am Board prüfen, wenn ein passender Monitor da is
 
 ## Fehler in den Upstream-Howtos (umatthe/suska4)
 
-- [ ] `Documents/howto-SD-cards.txt`: TOS 4 bootet angeblich über ACSI, seit Core 260409 nur noch über SCSI.
-- [ ] `Documents/tos_suska-iv-b.txt`: Endadressen der letzten Cartridge-Bereiche falsch (z. B. „0x740000 to 0x64ffff“).
+- [ ] `Documents/013_howto-sd-cards.md`: TOS 4 bootet angeblich über ACSI, seit Core 260409 nur noch über SCSI.
+- [ ] `Documents/007_tos_suska-iv-b.md`: Endadressen der letzten Cartridge-Bereiche falsch (z. B. „0x740000 to 0x64ffff“).
