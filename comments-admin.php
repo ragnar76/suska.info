@@ -8,8 +8,11 @@ function clean($text) {
     return preg_replace('/[^\P{C}\n\t]/u', '?', (string)$text);
 }
 
-function show($dir) {
+function show($dir, $ids) {
     $files = glob("$dir/*.json");
+    if ($ids) {
+        $files = array_filter($files, fn($file) => in_array(basename($file, '.json'), $ids, true));
+    }
     foreach ($files as $file) {
         $c = json_decode(file_get_contents($file), true);
         if (!is_array($c)) {
@@ -27,8 +30,15 @@ if (!is_dir("$dir/pending") || !is_readable("$dir/pending")) {
     fwrite(STDERR, "Kein Zugriff auf $dir. Zuerst ./comments.sh setup aufrufen.\n");
     exit(1);
 }
+// Nur die IDs, für die Benachrichtigung auf dem Desktop
+if ($cmd === 'ids') {
+    foreach (glob("$dir/pending/*.json") as $file) {
+        echo basename($file, '.json'), "\n";
+    }
+    exit(0);
+}
 if ($cmd === 'list' || $cmd === 'online') {
-    $n = show($dir . ($cmd === 'list' ? '/pending' : '/approved'));
+    $n = show($dir . ($cmd === 'list' ? '/pending' : '/approved'), $ids);
     echo $n, $cmd === 'list' ? " wartend\n" : " online\n";
     exit(0);
 }
