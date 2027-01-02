@@ -699,3 +699,20 @@ html[data-bs-theme="light"] a.tag-pill:not(.btn) {
 html[data-bs-theme="light"] a.tag-pill:not(.btn):hover { background-color: hsl(var(--tag-hue) 75% 83%); }
 html[data-bs-theme] a.tag-pill.active:not(.btn) { box-shadow: 0 0 0 2px var(--suska-accent); font-weight: 600; }
 .tag-count { opacity: .75; }
+
+/* Headerbild ist ein Link zur Startseite */
+html[data-bs-theme] a.header-jumbotron:not(.btn), html[data-bs-theme] a.header-jumbotron:not(.btn):hover { color: #ffffff; text-decoration: none; }
+a.header-jumbotron:focus-visible { outline: 3px solid var(--suska-accent); outline-offset: 3px; }
+#leadin-wrapper p:last-child { margin-bottom: 0; }
+
+/* Zeitleiste (Kuriositäten) */
+.timeline { list-style: none; margin: 1.5rem 0; padding: 0 0 0 1.5rem; border-left: 2px solid var(--suska-accent); }
+.timeline > li { position: relative; margin-bottom: 1.75rem; }
+.timeline > li:last-child { margin-bottom: 0; }
+.timeline > li::before {
+    content: ""; position: absolute; left: calc(-1.5rem - 1px); top: .35em;
+    width: .8rem; height: .8rem; transform: translateX(-50%);
+    border-radius: 50%; background: var(--suska-accent);
+}
+.timeline > .timeline-gap::before { background: var(--bs-body-bg); border: 2px solid var(--suska-accent); }
+.timeline-date { display: block; font-weight: 600; color: var(--suska-accent); }

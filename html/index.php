@@ -18,7 +18,7 @@ define('SUSKA4_REPO', 'umatthe/suska4');
 // Release dieser Seite auf GitHub mit den Spiele-Zips. In den Markdown-Seiten steht dafür der
 // Platzhalter {RELEASE}. Bei jedem neuen Release vorher hochzählen, die Spiele-Zips gehören
 // immer mit ins Release (GitHubs „latest“-Link funktioniert bei Pre-Releases nicht).
-define('RELEASE_TAG', 'v0.0.37-alpha');
+define('RELEASE_TAG', 'v0.0.38-alpha');
 // ----------------------------------------------------
 
 
@@ -68,7 +68,7 @@ $current_content = null; // Enthält Page, Post oder Home-Content
 $meta = [
     // Standardtitel wird von der SITE_TITLE Konstante geladen
     'title' => SITE_TITLE,
-    'description' => t('Alles über die Suskas: Atari-kompatible FPGA-Computer. Anleitungen, Anschlüsse und Tipps zu Suska III-C, III-B und IV-B.'),
+    'description' => t('Private Dokumentationsseite zu den Atari-kompatiblen Suska-Computern. Anleitungen, Hardwareinformationen und Erfahrungsberichte. Das originale Suska-Projekt stammt von Wolfgang Förster (experiment-S).'),
     'status' => 200 // HTTP Status
 ];
 
@@ -435,9 +435,9 @@ if (file_exists($leadin_file)) {
     // Parsedown verwenden, um Markdown in HTML umzuwandeln
     $leadin_html = $Parsedown->text($leadin_markdown); 
     
-    // Erlaubt sind nur grundlegende Inline-Tags (a, b, i, strong, em, br).
-    $allowed_leadin_tags = '<a><b><i><strong><em><br>';
-    $leadin_content = strip_tags($leadin_html, $allowed_leadin_tags);
+    // Erlaubt sind nur Absätze und grundlegende Inline-Tags.
+    $allowed_leadin_tags = '<p><a><b><i><strong><em><br>';
+    $leadin_content = str_replace('<p>', '<p class="lead">', strip_tags($leadin_html, $allowed_leadin_tags));
 }
 
 // ----------------------------------------------------
@@ -521,6 +521,7 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
     <!-- Mastodon: Profil-Verknüpfung (verified link) -->
     <link rel="me" href="https://mastodon.social/@zwangseinweisung">
 
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='currentColor' d='M5 5.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5z'/><path fill='currentColor' d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1m1 3.5H7.5A1.5 1.5 0 0 0 6 5.5v5A1.5 1.5 0 0 0 7.5 12H9z'/></svg>" id="favicon-link">
 
 
@@ -597,25 +598,24 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
     </nav>
     <?php if (isset($current_content['type']) && ($current_content['type'] === 'home' || $current_content['type'] === 'blog_overview')): ?>
         <header class="container-no-padding" id="site-header">
-            <div class="header-jumbotron mt-3 mb-3" id="jumbotron-wrapper"> 
+            <?php // Das ganze Headerbild führt zur Startseite ?>
+            <a class="header-jumbotron mt-3 mb-3" href="<?= LANG === 'en' ? '/?lang=en' : '/' ?>" id="jumbotron-wrapper">
                 <div class="header-content" id="jumbotron-text-wrapper"> 
                     <div class="header-kicker" id="jumbotron-kicker">FPGA · Atari · Open Source</div>
                     <h1 class="display-4 fw-bold text-retro-cursor" id="jumbotron-title">
                         <?= $current_content['type'] === 'blog_overview' ? t('Suska-Blog') : t('Willkommen') ?>
                     </h1>
                     <p class="lead text-shadow-sm" id="jumbotron-subtitle">
-                        <?= $current_content['type'] === 'blog_overview' ? t('Aktuelle Beiträge über meine Suska-Reise') : t('Alles über Suskas') ?>
+                        <?= $current_content['type'] === 'blog_overview' ? t('Aktuelle Beiträge über meine Suska-Reise') : t('Unabhängige Dokumentation der Suska-Computer') ?>
                     </p>
                 </div>
-            </div>
+            </a>
         </header>
         
         <?php if ($current_content['type'] === 'home' && !empty($leadin_content)): ?>
             <section class="container-no-padding mt-4 mb-4" id="leadin-section">
                 <div class="col-12 p-3 bg-body-tertiary rounded-3 shadow-sm leadin-text-justify" id="leadin-wrapper">
-                    <p class="lead mb-0" id="leadin-paragraph">
-                        <?= $leadin_content ?>
-                    </p>
+                    <?= $leadin_content ?>
                 </div>
             </section>
         <?php endif; ?>
@@ -630,17 +630,6 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                 
                 <?php if ($current_content['type'] === 'blog_overview'): ?>
                     <?php $active_tag = $current_content['tag'] ?? ''; ?>
-                    <?php if ($all_tags): ?>
-                        <?php
-                            // Häufigste zuerst, bei Gleichstand alphabetisch
-                            $tag_cloud = array_map(fn($tag) => $tag['name'], $all_tags);
-                            uksort($tag_cloud, fn($a, $b) => [$all_tags[$b]['count'], $a] <=> [$all_tags[$a]['count'], $b]);
-                        ?>
-                        <nav class="tag-list mb-4" id="tag-cloud" aria-label="<?= t('Schlagwörter') ?>">
-                            <i class="bi bi-tags" aria-hidden="true"></i>
-                            <?= render_tags($tag_cloud, $all_tags, true, $active_tag) ?>
-                        </nav>
-                    <?php endif; ?>
                     <?php if ($active_tag !== ''): ?>
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3" id="tag-filter">
                             <h2 class="h4 mb-0" id="tag-filter-title"><?= htmlspecialchars($current_content['title']) ?></h2>
@@ -862,6 +851,7 @@ if ($content_type === 'post' && preg_match('/^\d{4}-\d{2}-\d{2}/', $current_cont
                 </div>
                 
             </div>
+            <p class="text-center small mt-3 mb-0" id="footer-origin"><?= t('Unabhängiges, privates Hobbyprojekt. Das originale Suska-Projekt stammt von Wolfgang Förster: <a class="link-light" href="https://experiment-s.de/de/" target="_blank" rel="noopener">experiment-S</a>') ?></p>
         </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" id="script-bootstrap-js"></script>

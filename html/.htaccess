@@ -153,4 +153,9 @@ deny from all
 </Files>
 </IfModule>
 
+# Ältere iPhones und iPads fragen nach Touch-Icons in eigenen Größen
+<IfModule mod_alias.c>
+RedirectMatch 301 ^/apple-touch-icon-.+\.png$ /apple-touch-icon.png
+</IfModule>
+
 # End of file

@@ -37,7 +37,9 @@ def facts(text):
         'Tabellenzeilen': len(re.findall(r'^\s*\|', text, re.M)),
         'Codeblöcke': len(re.findall(r'^\s*```', text, re.M)),
         'Bilder': sorted(re.findall(r'src="([^"]+)"', text)),
-        'externe Links': sorted(set(re.findall(r'https?://[^\s)"<>]+', text))),
+        'externe Links': sorted(set(re.findall(r'https?://[^\s)"<>]+',
+                                               # experiment-S ist zweisprachig: /en/ zählt wie /de/
+                                               text.replace('experiment-s.de/en/', 'experiment-s.de/de/')))),
         'Hexwerte': sorted(re.findall(r'\b0x[0-9A-Fa-f]+', text)),
         'interne Links': sorted(re.findall(r'\?p=([^)"#\s]+)', text)),
         'Frontmatter': re.findall(r'^(?:status|order|os|siehe|tags): .*$', text, re.M),

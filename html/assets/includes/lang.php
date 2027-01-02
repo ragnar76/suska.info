@@ -54,12 +54,12 @@ const UI_EN = [
     'Neuester Beitrag:' => 'Latest post:',
     'Theme wechseln (Hell/Dunkel)' => 'Switch theme (light/dark)',
     'Willkommen' => 'Welcome',
-    'Alles über Suskas' => 'All about Suskas',
+    'Unabhängige Dokumentation der Suska-Computer' => 'Independent documentation of the Suska computers',
     'Suska-Blog' => 'Suska blog',
     'Aktuelle Beiträge über meine Suska-Reise' => 'The latest posts from my Suska journey',
     // Beschreibungen für Suchmaschinen
-    'Alles über die Suskas: Atari-kompatible FPGA-Computer. Anleitungen, Anschlüsse und Tipps zu Suska III-C, III-B und IV-B.'
-        => 'All about the Suskas: Atari-compatible FPGA computers. Guides, connectors and tips for the Suska III-C, III-B and IV-B.',
+    'Private Dokumentationsseite zu den Atari-kompatiblen Suska-Computern. Anleitungen, Hardwareinformationen und Erfahrungsberichte. Das originale Suska-Projekt stammt von Wolfgang Förster (experiment-S).'
+        => 'Private documentation site about the Atari-compatible Suska computers. Guides, hardware information and first-hand experience. The original Suska project is by Wolfgang Förster (experiment-S).',
     'Blog-Übersicht' => 'Blog overview',
     'Blog rund um die Suskas: Neuigkeiten, Basteleien und alles, was sich auf suska.info tut.'
         => 'A blog about the Suskas: news, tinkering and everything that happens on suska.info.',
@@ -91,5 +91,7 @@ const UI_EN = [
     'Mastodon Profil (öffnet in neuem Fenster)' => 'Mastodon profile (opens in a new window)',
     'Quellcode (Git Repository)' => 'Source code (Git repository)',
     'Git Repository (öffnet in neuem Fenster)' => 'Git repository (opens in a new window)',
+    'Unabhängiges, privates Hobbyprojekt. Das originale Suska-Projekt stammt von Wolfgang Förster: <a class="link-light" href="https://experiment-s.de/de/" target="_blank" rel="noopener">experiment-S</a>'
+        => 'Independent, private hobby project. The original Suska project is by Wolfgang Förster: <a class="link-light" href="https://experiment-s.de/en/" target="_blank" rel="noopener">experiment-S</a>',
     'Minimalistisches PHP CMS.' => 'Minimalist PHP CMS.',
 ];

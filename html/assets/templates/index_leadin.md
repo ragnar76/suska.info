@@ -1,1 +1,9 @@
-Willkommen auf meiner kleinen Webseite die voll und ganz der Suska Reihe gewidmet ist. Hier möchte ich ein wenig Wissen rund um die Geräte verbreiten und werde ich im laufe der Zeit die diversen Suskas dokumentieren, Anleitungen schreiben und mein Bastelprojekt vorstellen. Doch zunächst zu der spannendsten Frage….
+Willkommen auf meiner privaten Suska-Dokumentationsseite.
+
+Diese Website ist ein unabhängiges Hobbyprojekt und beschäftigt sich mit der Dokumentation der Atari-kompatiblen Suska-Computer. Hier sammle ich eigene Erfahrungen, technische Informationen, Anleitungen und Tipps rund um die verschiedenen Suska-Generationen.
+
+Das Suska-Projekt wurde von Wolfgang Förster (experiment-S) entwickelt. Die ursprüngliche Entwicklung, die FPGA-Implementierung und die offizielle Projektbeschreibung findet ihr auf seiner Website:
+
+<a href="https://experiment-s.de/de/" target="_blank">experiment-S – Das originale Suska-Projekt</a>
+
+Doch zunächst zu der spannendsten Frage….

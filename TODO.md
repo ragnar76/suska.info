@@ -48,3 +48,44 @@ Diese Punkte lassen sich erst am Board prüfen, wenn ein passender Monitor da is
 
 - [ ] `Documents/013_howto-sd-cards.md`: TOS 4 bootet angeblich über ACSI, seit Core 260409 nur noch über SCSI.
 - [ ] `Documents/007_tos_suska-iv-b.md`: Endadressen der letzten Cartridge-Bereiche falsch (z. B. „0x740000 to 0x64ffff“).
+
+## Webseitenoptimierung
+- [x] `Apple Touchicons fehlen, in den logs stehen dazu 404 fehler'
+- [x] `Hauptseite umsortiert. board-grid unter den Abschnitt Was sind Suskas gesetzt`
+- [x] `Leadin neu geschrieben`
+- [x] `description meta tag in folgendes ändern:
+
+```
+<meta name="description"
+content="Private Dokumentationsseite zu den Atari-kompatiblen
+Suska-Computern. Anleitungen, Hardwareinformationen und
+Erfahrungsberichte. Das originale Suska-Projekt stammt von
+Wolfgang Förster (experiment-S).">
+```
+
+- [x] `Ziel soll sein eine unabhängige Suska-Dokumentation positionieren und experiment-S als ursprüngliche Entwicklungsquelle klar herausstellen.`
+- [x] `tag pillen unter dem Headerbild im blog entfernen`
+- [x] `ein Klick auf das Headerbild soll nach / verlinken`
+
+## Kuriositäten
+- [x] `Die Domain suska.info hat schon eine gewisse Historie. Vor mir hatte
+  ein tschechischer Künster, Čestmír Suška, die Domain und danach ein Ungarischs
+Projekt um Produkte und Dienstleistungen untereinander tauschen können. laut
+archive.org
+
+```
+Die Geschichte von suska.info
+1. 19.09.2002 – Čestmír Suška. Die älteste bisher gefundene Website zeigt das Portfolio des tschechischen Bildhauers Čestmír Suška. Persönliche Künstlerwebsite mit virtueller Galerie.
+
+2. 05.02.2003 – Domainregistrierung. Laut dem gefundenen WHOIS-Datensatz wird suska.info registriert. Als Inhaber ist Cestmir Suska angegeben.
+
+3. 22.12.2014 – Ungarischer Suska-Kreis. Erster bisher gefundener Wayback-Snapshot der ungarischen Tauschgemeinschaft „Suska kör“.
+
+4. 19.08.2019 – Website nicht mehr erreichbar. Statt der Tauschgemeinschaft erscheint eine generische Apache-Fehlerseite des Hostingproviders. Das deutet auf ein Hosting- oder Konfigurationsproblem hin, beweist aber noch keine endgültige Aufgabe.
+
+5. 18.01.2022 – Deine Nutzung. Mein erster dokumentierter Eintrag erscheint. Damit beginnt die Atari-Ära von SUSKA.
+```
+
+Der Wechsel von einer Künstlerwebsite zu einem ungarischen Tauschkreis muss irgendwann zwischen 2003 und 2014 erfolgt sein. Das ist momentan unser größtes unbekanntes Zeitfenster.
+
+in der Timeline soll auf den Künstler mit seiner aktuellen Webseite suska.cz verlinkt werden.
